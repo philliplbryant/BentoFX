@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import static software.coley.bentofx.demo.persistence.provider.DockableProperties.*;
+import static software.coley.bentofx.persistence.core.api.provider.BentoProvider.createBentoProvider;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
 /**
@@ -84,7 +85,7 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 	private final DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider =
 			new BoxAppDockContainerLeafMenuFactoryProvider();
 
-	private final BentoProvider bentoProvider = BentoProvider.of(bento);
+	private final BentoProvider bentoProvider = createBentoProvider(bento);
 
 	private @Nullable Stage stage;
 

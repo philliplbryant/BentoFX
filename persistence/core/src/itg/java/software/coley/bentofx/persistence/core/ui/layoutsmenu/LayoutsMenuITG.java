@@ -49,6 +49,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static software.coley.bentofx.persistence.core.api.provider.BentoProvider.createBentoProvider;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.*;
 
 /**
@@ -159,7 +160,7 @@ class LayoutsMenuITG {
 			root.addContainer(bento.dockBuilding().leaf("leaf"));
 			// A root branch registers with its Bento once it is in a Scene.
 			new Scene(root);
-			restorable.bentoProvider = BentoProvider.of(bento);
+			restorable.bentoProvider = createBentoProvider(bento);
 			menu = new LayoutsMenu(owner, restorable);
 		});
 		repopulate();

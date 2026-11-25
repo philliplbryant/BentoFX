@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static javafx.geometry.Orientation.VERTICAL;
 import static javafx.geometry.Side.BOTTOM;
 import static org.assertj.core.api.Assertions.assertThat;
+import static software.coley.bentofx.persistence.core.api.provider.BentoProvider.createBentoProvider;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.DEFAULT_LAYOUT_IDENTIFIER;
 
 /**
@@ -50,7 +51,7 @@ class LayoutArrangementsITG {
 			LayoutPersistenceProfile.of(DEFAULT_LAYOUT_IDENTIFIER);
 
 	private final Bento bento = new Bento("arrangements-bento");
-	private final BentoProvider bentoProvider = BentoProvider.of(bento);
+	private final BentoProvider bentoProvider = createBentoProvider(bento);
 	private final DefaultDockingLayoutPersistenceProvider persistenceProvider =
 			new DefaultDockingLayoutPersistenceProvider(
 					List.of(codecProvider(new InMemoryLayoutCodec())),

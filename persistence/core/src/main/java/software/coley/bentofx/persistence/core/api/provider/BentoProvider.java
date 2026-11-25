@@ -7,41 +7,38 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * Resolves the {@link Bento} instances whose layouts are saved and restored.
+ * Resolves the application-managed {@link Bento} instances, whose layouts are
+ * saved and restored.
  *
- * <p>Supplied by the application, which passes an instance to
- * {@link DockingLayoutPersistenceProvider}'s {@code getLayoutSaver} and
- * {@code getLayoutRestorer}. This is a registry of live objects, so the
- * application has to hand over the instance it populated - only the application
- * knows how long its {@link Bento}s live and how they are keyed, which is why the
- * framework asks for one rather than supplying one.</p>
+ * <p>The application must provide and manage the {@link Bento} instances because
+ * it alone knows how long its {@link Bento}s live and how they are keyed.</p>
  *
- * <p>When the set of {@link Bento}s is known up front, {@link #of(Bento...)} saves
- * writing an implementation. Implement this interface directly when they are
- * created, replaced or discarded while the application runs.</p>
+ * <p>When an application's set of {@link Bento}s is known,
+ * {@link #createBentoProvider(Bento...)} can be used to create a default
+ * implementation. Otherwise, when the {@link Bento}s are created, replaced or
+ * discarded during application execution, implement this interface directly.</p>
  *
  * @author Phil Bryant
  */
 public interface BentoProvider {
 
 	/**
-	 * {@return a {@link BentoProvider} holding the given {@link Bento}s, keyed on
-	 * their identifiers.}
+	 * {@return the default {@link BentoProvider} implementation.}
 	 *
-	 * <p>For the common case of a fixed set of {@link Bento}s known at start-up.
-	 * The result is not mutable through this interface, so an application that adds
-	 * or removes {@link Bento}s later should implement {@link BentoProvider} itself
-	 * rather than call this.</p>
+	 * <p>This method should only be used for the case in which a fixed set of
+	 * {@link Bento}s is known at application start-up. The collection of managed
+	 * {@link Bento}s is not mutable through this interface, so an application
+	 * that adds or removes {@link Bento}s after start-up should implement the
+	 * {@link BentoProvider} interface itself.</p>
 	 *
-	 * <p><b>The caller must keep its own reference to each {@link Bento}.</b> They
-	 * are held weakly here, so a {@link Bento} the application no longer references
-	 * becomes collectable and drops out of the saved layout without warning.
-	 * Passing a freshly constructed {@link Bento} straight into this method and
-	 * keeping no field for it is therefore a mistake.</p>
+	 * <p><b>The callers of this method must maintain references to each
+	 * {@link Bento}</b>, because they are held weakly. When a {@link Bento} the
+	 * application no longer references becomes collectable, it is removed from
+	 * the saved layout without warning.</p>
 	 *
 	 * @param bentos the {@link Bento}s whose layouts are to be saved and restored.
 	 */
-	static BentoProvider of(final Bento... bentos) {
+	static BentoProvider createBentoProvider(final Bento... bentos) {
 		return new DefaultBentoProvider(bentos);
 	}
 
