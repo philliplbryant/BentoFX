@@ -11,7 +11,8 @@ import java.util.Optional;
  * saved and restored.
  *
  * <p>The application must provide and manage the {@link Bento} instances because
- * it alone knows how long its {@link Bento}s live and how they are keyed.</p>
+ * the framework cannot find them on its own and only the application knows how
+ * long they live.</p>
  *
  * <p>When an application's set of {@link Bento}s is known,
  * {@link #createBentoProvider(Bento...)} can be used to create a default
@@ -43,8 +44,8 @@ public interface BentoProvider {
 	}
 
 	/**
-	 * {@return an {@link Optional<Bento>} with the given identifier.}
-	 * Implementations should return an empty {@link Optional<Bento>} when a
+	 * {@return an {@code Optional<Bento>} with the given identifier.}
+	 * Implementations should return an empty {@code Optional<Bento>} when a
 	 * {@link Bento} with the specified identifier cannot be found.
 	 *
 	 * @param identifier the identifier of the {@link Bento} to be returned.
