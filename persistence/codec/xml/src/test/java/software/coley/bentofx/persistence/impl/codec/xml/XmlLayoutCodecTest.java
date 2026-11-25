@@ -45,7 +45,7 @@ class XmlLayoutCodecTest {
 	void encodeWrapsAnIOExceptionAsBentoStateException() {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 		final IOException writeFailure = new IOException("disk full");
-		try(final OutputStream failingOutputStream = new OutputStream()) {
+		final OutputStream failingOutputStream = new OutputStream() {
 			@Override
 			public void write(final int b) throws IOException {
 				throw writeFailure;
