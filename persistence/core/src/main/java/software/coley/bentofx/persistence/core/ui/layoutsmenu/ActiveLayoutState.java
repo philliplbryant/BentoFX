@@ -7,7 +7,7 @@ import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCatalog;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -75,7 +75,7 @@ class ActiveLayoutState {
 
 	/**
 	 * Sets the active layout and records it through
-	 * {@link PersistedDockingLayoutOrganizationProvider}, when the persistence
+	 * {@link LayoutCatalog}, when the persistence
 	 * provider supports it.
 	 *
 	 * <p>The only way {@link #activeCustomLayoutProfile} changes — every
@@ -94,7 +94,7 @@ class ActiveLayoutState {
 
 	/**
 	 * {@return the named layout to show as active from the moment the menu
-	 * opens, read through {@link PersistedDockingLayoutOrganizationProvider}, or
+	 * opens, read through {@link LayoutCatalog}, or
 	 * {@code null} when none is recorded, it no longer exists, or the
 	 * persistence provider does not support this.}
 	 *
@@ -105,7 +105,7 @@ class ActiveLayoutState {
 	 * again after a restart, rather than {@code Default}.</p>
 	 */
 	private @Nullable LayoutPersistenceProfile findActiveLayoutProfile() {
-		final Optional<PersistedDockingLayoutOrganizationProvider> extendedProvider =
+		final Optional<LayoutCatalog> extendedProvider =
 				extendedPersistenceProvider();
 
 		if (extendedProvider.isEmpty()) {
@@ -142,7 +142,7 @@ class ActiveLayoutState {
 
 	/**
 	 * Records which named layout is active through
-	 * {@link PersistedDockingLayoutOrganizationProvider}, so
+	 * {@link LayoutCatalog}, so
 	 * {@link #findActiveLayoutProfile()} can read it back on the next launch.
 	 * Does nothing when the persistence provider does not support this.
 	 *
@@ -192,11 +192,11 @@ class ActiveLayoutState {
 
 	/**
 	 * {@return {@link #persistenceProvider()}, narrowed to
-	 * {@link PersistedDockingLayoutOrganizationProvider}, or an empty
+	 * {@link LayoutCatalog}, or an empty
 	 * {@link Optional} when it does not implement that too.}
 	 */
-	private Optional<PersistedDockingLayoutOrganizationProvider> extendedPersistenceProvider() {
-		return persistenceProvider() instanceof PersistedDockingLayoutOrganizationProvider extendedProvider
+	private Optional<LayoutCatalog> extendedPersistenceProvider() {
+		return persistenceProvider() instanceof LayoutCatalog extendedProvider
 				? Optional.of(extendedProvider)
 				: Optional.empty();
 	}

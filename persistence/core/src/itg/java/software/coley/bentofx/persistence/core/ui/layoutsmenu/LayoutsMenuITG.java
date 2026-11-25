@@ -35,7 +35,7 @@ import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMen
 import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCatalog;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
@@ -241,7 +241,7 @@ class LayoutsMenuITG {
 	/**
 	 * An application that restores the session layout at startup - which
 	 * carries no memory of which named layout it mirrors - has this menu read
-	 * the identifier back through {@link PersistedDockingLayoutOrganizationProvider} at
+	 * the identifier back through {@link LayoutCatalog} at
 	 * construction instead. This is what lets {@code Custom} and the layout's
 	 * own item show selected from the moment the menu opens, without a
 	 * restore having gone through this menu at all. {@code Restore} itself
@@ -1409,8 +1409,7 @@ class LayoutsMenuITG {
 
 	/** {@link DockingLayoutPersistenceProvider} test double; only the members {@link LayoutsMenu} calls do anything. */
 	private static final class RecordingPersistenceProvider
-			implements DockingLayoutPersistenceProvider,
-			PersistedDockingLayoutOrganizationProvider {
+			implements LayoutCatalog {
 
 		private final List<LayoutPersistenceProfile> storedLayouts = new ArrayList<>();
 		private final Set<String> storedIdentifiers = new HashSet<>();

@@ -9,13 +9,12 @@ import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
+import software.coley.bentofx.persistence.core.api.provider.Candidate;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCatalog;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
-import software.coley.bentofx.persistence.core.api.provider.Candidate;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
-import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.LayoutState;
@@ -45,8 +44,7 @@ import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifi
  * @author Phil Bryant
  */
 public class DefaultDockingLayoutPersistenceProvider
-		implements DockingLayoutPersistenceProvider,
-		PersistedDockingLayoutOrganizationProvider {
+		implements LayoutCatalog {
 
 	private static final Logger logger =
 			LoggerFactory.getLogger(DefaultDockingLayoutPersistenceProvider.class);

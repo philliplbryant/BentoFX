@@ -5,24 +5,18 @@ import javafx.scene.image.Image;
 import java.util.Collection;
 
 /**
- * Supplies the icon {@link Image}s for a restored {@code Stage}.
+ * Supplies the icon {@link Image}s for restored {@code DragDropStage}s.
  *
- * <p>Implemented and supplied by the application, which passes an instance to
- * {@link DockingLayoutPersistenceProvider}'s {@code getLayoutRestorer}. It is
- * optional - passing {@code null} there leaves a restored {@code Stage}'s
- * icons unset.</p>
+ * <p>Every restored {@code DragDropStage} receives the same icons, so stages
+ * restored from one layout cannot have different icons from each other.</p>
  *
  * @author Phil Bryant
  */
 public interface StageIconImageProvider {
 
 	/**
-	 * Returns a collection of varying sizes for the {@link Image} to be used
-	 * for {@code Stage} and {@code DragDropStage} instances. Assumes all
-	 * {@code Stage} implementations use the same icons.
-	 *
-	 * @return a collection of varying sizes for the {@link Image} to be used
-	 * for {@code Stage} and {@code DragDropStage} instances.
+	 * {@return the icon {@link Image}s for a restored {@code DragDropStage}, in
+	 * the sizes the application provides.}
 	 */
 	Collection<Image> getStageIcons();
 }

@@ -31,7 +31,7 @@ class ActiveLayoutStateTest {
 
 	/**
 	 * Happy path: switching to a named layout records its identifier through
-	 * {@link software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider#setActiveLayoutIdentifier}.
+	 * {@code LayoutCatalog.setActiveLayoutIdentifier}.
 	 */
 	@Test
 	void setActiveCustomLayoutProfileRecordsTheIdentifierThroughTheProvider()

@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCatalog;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 
 import java.util.List;
@@ -92,7 +92,7 @@ class DefaultArrangementState {
 	 * before it could tell.</p>
 	 */
 	boolean isDefaultLayoutShowing() {
-		final Optional<PersistedDockingLayoutOrganizationProvider> extendedProvider =
+		final Optional<LayoutCatalog> extendedProvider =
 				extendedPersistenceProvider();
 
 		if (extendedProvider.isEmpty()) {
@@ -132,7 +132,7 @@ class DefaultArrangementState {
 	 * queued behind this task is handled after it.</p>
 	 *
 	 * <p>Does nothing when the persistence provider does not implement
-	 * {@link PersistedDockingLayoutOrganizationProvider}, because without it the
+	 * {@link LayoutCatalog}, because without it the
 	 * arrangement cannot be read back.</p>
 	 */
 	void recordDefaultArrangementLater() {
@@ -189,11 +189,11 @@ class DefaultArrangementState {
 
 	/**
 	 * {@return {@link #persistenceProvider()}, narrowed to
-	 * {@link PersistedDockingLayoutOrganizationProvider}, or an empty
+	 * {@link LayoutCatalog}, or an empty
 	 * {@link Optional} when it does not implement that too.}
 	 */
-	private Optional<PersistedDockingLayoutOrganizationProvider> extendedPersistenceProvider() {
-		return persistenceProvider() instanceof PersistedDockingLayoutOrganizationProvider extendedProvider
+	private Optional<LayoutCatalog> extendedPersistenceProvider() {
+		return persistenceProvider() instanceof LayoutCatalog extendedProvider
 				? Optional.of(extendedProvider)
 				: Optional.empty();
 	}

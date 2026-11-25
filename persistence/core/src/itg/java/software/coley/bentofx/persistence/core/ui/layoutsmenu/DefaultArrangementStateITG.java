@@ -64,7 +64,7 @@ class DefaultArrangementStateITG {
 	/**
 	 * Edge case: {@link DefaultArrangementState#isDefaultLayoutShowing()} returns
 	 * {@code true} when the provider does not implement
-	 * {@link software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider},
+	 * {@code LayoutCatalog},
 	 * because there is no way to read back what the default arrangement is.
 	 */
 	@Test
@@ -140,7 +140,7 @@ class DefaultArrangementStateITG {
 	/**
 	 * {@return a {@link DockingLayoutOwner} backed by a provider that does
 	 * NOT implement
-	 * {@link software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider}.}
+	 * {@code LayoutCatalog}.}
 	 */
 	private static DockingLayoutOwner nonExtendedLayoutOwner() {
 		return createLayoutOwner(new NonExtendedProvider());
@@ -171,7 +171,7 @@ class DefaultArrangementStateITG {
 
 	/**
 	 * A {@link DockingLayoutPersistenceProvider} that does NOT implement
-	 * {@link software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider},
+	 * {@code LayoutCatalog},
 	 * used to exercise the short-circuit path in
 	 * {@link DefaultArrangementState#isDefaultLayoutShowing()}.
 	 */

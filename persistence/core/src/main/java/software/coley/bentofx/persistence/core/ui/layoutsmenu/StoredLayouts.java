@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCatalog;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers;
 
 import java.util.Comparator;
@@ -75,7 +75,7 @@ final class StoredLayouts {
 	 * name — see {@link LayoutGroups#mergeGroupNames}. Callers that could not
 	 * list the layouts must not call this at all, because a catalog on its own
 	 * would report groups for a list of layouts the caller does not have. A
-	 * provider with no {@link PersistedDockingLayoutOrganizationProvider}
+	 * provider with no {@link LayoutCatalog}
 	 * support has no catalog to read, so this reports only the groups the
 	 * layouts themselves name.</p>
 	 *
@@ -86,7 +86,7 @@ final class StoredLayouts {
 			final DockingLayoutPersistenceProvider provider,
 			final List<LayoutPersistenceProfile> storedLayouts
 	) {
-		if (!(provider instanceof PersistedDockingLayoutOrganizationProvider extendedProvider)) {
+		if (!(provider instanceof LayoutCatalog extendedProvider)) {
 			return Optional.of(
 					LayoutGroups.mergeGroupNames(List.of(), storedLayouts)
 			);

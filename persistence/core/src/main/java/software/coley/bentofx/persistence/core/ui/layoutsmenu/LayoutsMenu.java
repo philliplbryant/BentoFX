@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCatalog;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifierProblem;
 
 import java.util.List;
@@ -37,7 +37,7 @@ import static software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu
  *
  * <p>This menu owns which named layout is showing, reading and writing which
  * one through its persistence provider's optional
- * {@link PersistedDockingLayoutOrganizationProvider} support. A provider that does not
+ * {@link LayoutCatalog} support. A provider that does not
  * implement it still restores and saves layouts normally, but this menu
  * offers no group management and starts every launch with no named layout
  * active.</p>

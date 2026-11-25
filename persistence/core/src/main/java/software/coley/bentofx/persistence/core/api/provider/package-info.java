@@ -10,8 +10,8 @@
  * written to. Each is a {@code Candidate}, one of possibly several
  * implementations.</li>
  * <li>{@code DockingLayoutPersistenceProvider}, which provides layout savers
- * and restorers, and an optional extension of it for organizing stored
- * layouts.</li>
+ * and restorers, and {@code LayoutCatalog}, which extends it with a catalog of
+ * the stored layouts.</li>
  * <li>{@code DockingLayoutOwner}, the owner of an application's docking
  * layout.</li>
  * </ul>
