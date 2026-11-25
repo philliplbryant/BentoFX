@@ -2,7 +2,6 @@ package software.coley.bentofx.persistence.core.api.provider;
 
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.DockingLayoutPersistence;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
@@ -17,7 +16,7 @@ import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfi
  * about any existing layouts that are already stored.
  *
  * <p>Obtain the default instance using
- * {@link DockingLayoutPersistence#getDockingLayoutPersistenceProvider()}.</p>
+ * {@code DockingLayoutPersistence.getDockingLayoutPersistenceProvider()}.</p>
  *
  * @author Phil Bryant
  */
