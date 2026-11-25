@@ -184,7 +184,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 		private final List<String> dockableIdentifiers = new ArrayList<>();
 		private @Nullable Boolean pruneWhenEmpty;
 		private @Nullable Side side;
-		private @Nullable String selectedDockableStateIdentifier;
+		private @Nullable String selectedDockableIdentifier;
 		private @Nullable Boolean isResizableWithParent;
 		private @Nullable Boolean isCanSplit;
 		private @Nullable Double uncollapsedSizePx;
@@ -237,14 +237,14 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 
 		/**
 		 * {@return this builder for chaining method calls.}
-		 * @param selectedDockableStateIdentifier the identifier of the selected
+		 * @param selectedDockableIdentifier the identifier of the selected
 		 * {@code Dockable}, {@code null} leaves the selection unspecified.
 		 */
-		public DockContainerLeafStateBuilder setSelectedDockableStateIdentifier(
-				final @Nullable String selectedDockableStateIdentifier
+		public DockContainerLeafStateBuilder setSelectedDockableIdentifier(
+				final @Nullable String selectedDockableIdentifier
 		) {
-			this.selectedDockableStateIdentifier =
-					selectedDockableStateIdentifier;
+			this.selectedDockableIdentifier =
+					selectedDockableIdentifier;
 			return this;
 		}
 
@@ -308,7 +308,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 					pruneWhenEmpty,
 					dockableIdentifiers,
 					side,
-					selectedDockableStateIdentifier,
+					selectedDockableIdentifier,
 					isResizableWithParent,
 					isCanSplit,
 					uncollapsedSizePx,

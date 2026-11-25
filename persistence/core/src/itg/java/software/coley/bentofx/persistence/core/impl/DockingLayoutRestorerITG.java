@@ -148,7 +148,7 @@ class DockingLayoutRestorerITG {
 		leafBuilder.setSide(expectedLeafSide);
 		leafBuilder.setCanSplit(expectedLeafCanSplit);
 		leafBuilder.setResizableWithParent(expectedLeafResizableWithParent);
-		leafBuilder.setSelectedDockableStateIdentifier(expectedDockableId);
+		leafBuilder.setSelectedDockableIdentifier(expectedDockableId);
 		leafBuilder.setUncollapsedSizePx(expectedLeafUncollapsedSizePx);
 		leafBuilder.setCollapsed(expectedLeafIsCollapsed);
 		leafBuilder.setPruneWhenEmpty(expectedLeafPruneWhenEmpty);

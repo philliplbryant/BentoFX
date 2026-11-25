@@ -27,7 +27,7 @@ class DockContainerLeafStateBuilderTest {
 		DockContainerLeafState leafState = new DockContainerLeafStateBuilder(expectedLeafId)
 				.setPruneWhenEmpty(expectedPruneWhenEmpty)
 				.setSide(expectedSide)
-				.setSelectedDockableStateIdentifier(expectedSelectedDockableId)
+				.setSelectedDockableIdentifier(expectedSelectedDockableId)
 				.setResizableWithParent(expectedResizableWithParent)
 				.setCanSplit(expectedCanSplit)
 				.setUncollapsedSizePx(expectedUncollapsedSizePx)

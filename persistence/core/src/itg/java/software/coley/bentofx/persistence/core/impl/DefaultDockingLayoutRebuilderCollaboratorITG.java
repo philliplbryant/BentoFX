@@ -417,7 +417,7 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 		leafStateBuilder.setSide(LEFT);
 		leafStateBuilder.setCanSplit(false);
 		leafStateBuilder.setResizableWithParent(false);
-		leafStateBuilder.setSelectedDockableStateIdentifier(DOCKABLE_ID);
+		leafStateBuilder.setSelectedDockableIdentifier(DOCKABLE_ID);
 		leafStateBuilder.setPruneWhenEmpty(false);
 		leafStateBuilder.addDockableIdentifier(DOCKABLE_ID);
 

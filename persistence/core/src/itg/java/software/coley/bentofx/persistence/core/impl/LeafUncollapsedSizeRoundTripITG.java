@@ -177,7 +177,7 @@ class LeafUncollapsedSizeRoundTripITG {
 		robot.interact(() -> {
 			final DockingLayout dockingLayout = new DefaultDockingLayoutRebuilder(
 					new DefaultBentoProvider(new Bento(BENTO_ID)),
-					LeafUncollapsedSizeRoundTripITG::findDockableContent,
+					LeafUncollapsedSizeRoundTripITG::getDockableContent,
 					null,
 					null
 			).rebuild(List.of(persistedBentoState()));
@@ -243,7 +243,7 @@ class LeafUncollapsedSizeRoundTripITG {
 				.build();
 	}
 
-	private static Optional<DockableContent> findDockableContent(
+	private static Optional<DockableContent> getDockableContent(
 			final String identifier
 	) {
 		if (COLLAPSED_DOCKABLE_ID.equals(identifier)

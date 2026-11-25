@@ -141,10 +141,15 @@ A persistent application should separate two concerns:
 The persistence demo shows this separation. It statically defines stable dockable identifiers in `DockableProperties` as `enum` values, resolves those identifiers through `BoxAppDockableContentProvider`, and then builds runtime `Dockable` instances from the resolved `DockableContent`.
 
 ```java
-dockableContentProvider.findDockableContent(dockableProperties.getIdentifier())
-        .ifPresent(dockableContent ->
-                container.addDockable(
-                        buildDockable(dockableProperties.getIdentifier(), dockableContent)));
+dockableContentProvider.getDockableContent(dockableProperties.getIdentifier())
+        .ifPresent(dockableContent -> {
+            final Dockable dockable =
+                    buildDockable(dockableProperties.getIdentifier(), dockableContent);
+            if (container.addDockable(dockable)) {
+                dockableContent.getDockableConsumer()
+                        .ifPresent(consumer -> consumer.accept(dockable));
+            }
+        });
 ```
 
 That same provider is passed to the `LayoutRestorer`, so the default layout and the restored layout use one dockable resolution strategy between them. The default layout places dockables for the first run; the restored layout uses persisted placement and asks the same provider to recreate each dockable by identifier.
@@ -260,7 +265,7 @@ private DockingLayout getDockingLayout() {
 
 Unlike a saver, a restorer holds no scheduler and no listeners, so building one per restore is inexpensive.
 
-An empty `Optional` from `findDockableContent` is not an error. The restorer logs a warning naming the identifier, skips that one dockable, and restoration continues. The leaf is still created and added, and divider positions, collapsed state, sibling dockables and drag/drop stages all restore normally.
+An empty `Optional` from `getDockableContent` is not an error. The restorer logs a warning naming the identifier, skips that one dockable, and restoration continues. The leaf is still created and added, and divider positions, collapsed state, sibling dockables and drag/drop stages all restore normally.
 
 Two consequences follow:
 

@@ -113,7 +113,7 @@ class LeafResizableWithParentRoundTripITG {
 
 			final DockingLayout restoredLayout = new DefaultDockingLayoutRebuilder(
 					new DefaultBentoProvider(new Bento(BENTO_ID + "-restored")),
-					LeafResizableWithParentRoundTripITG::findDockableContent,
+					LeafResizableWithParentRoundTripITG::getDockableContent,
 					null,
 					null
 			).rebuild(bentoStates);
@@ -237,7 +237,7 @@ class LeafResizableWithParentRoundTripITG {
 		return leaf;
 	}
 
-	private static Optional<DockableContent> findDockableContent(
+	private static Optional<DockableContent> getDockableContent(
 			final String identifier
 	) {
 		if (PINNED_DOCKABLE_ID.equals(identifier)

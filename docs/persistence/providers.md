@@ -49,7 +49,7 @@ The persistence demo inverts the direction. Instead of the application creating 
 
 ```java
 @Override
-public Optional<DockableContent> findDockableContent(String id) {
+public Optional<DockableContent> getDockableContent(String id) {
     return DockableProperties.findByIdentifier(id)
             .map(this::buildDockableContent);
 }
@@ -58,7 +58,7 @@ public Optional<DockableContent> findDockableContent(String id) {
 Three consequences follow, and they are the substance of the difference:
 
 1. **Identity must be explicit and stable.** The identifier is the only thing that survives a save, so a dockable has to be restorable using its identifier rather than its position. See [Choosing Stable Identifiers](guide.md#choosing-stable-identifiers).
-2. **Construction must be deferred.** A provider is typically built during application startup, where the constructor may run on the JavaFX-Launcher thread and JavaFX components cannot be created. Build the content when `findDockableContent` is called, not when the provider is constructed.
+2. **Construction must be deferred.** A provider is typically built during application startup, where the constructor may run on the JavaFX-Launcher thread and JavaFX components cannot be created. Build the content when `getDockableContent` is called, not when the provider is constructed.
 3. **Content must be built fresh on each call, not cached.** A `DockableContent` carries one node instance, and a JavaFX node has only one parent. Handing the same content to two restored components would move the node into the second layout (parent) and leave the first layout (parent) showing a blank panel. Nothing prevents a `Node` from being cached, but the `DockableContent` must be built fresh on every call.
 
 The demo's provider does all three: it looks the identifier up in `DockableProperties`, and builds a new `DockableContent` per call through `DockableContentBuilder`.
@@ -91,7 +91,7 @@ Each interface is further described below, with where it is passed and what each
 `DockableContentProvider` has a single method:
 
 ```java
-Optional<DockableContent> findDockableContent(String id);
+Optional<DockableContent> getDockableContent(String id);
 ```
 
 Whereas a persisted layout records *which* dockables were open, it never records *what* was inside them. So the restorer works through the saved identifiers and asks the application for each one in turn. An empty `Optional` means the identifier cannot be reconstructed, and the restorer continues without that dockable.
@@ -220,11 +220,11 @@ Two `LayoutStorageProvider` implementations are bundled: `FileLayoutStorageProvi
 
 As previously described, the persistence framework restores the BentoFX layout structure and uses application providers to restore application-specific runtime objects that cannot be serialized safely. The providers can create objects statically, dynamically, eagerly, lazily, through dependency injection, or by any other mechanism. The important requirement is that a persisted identifier must resolve to the same kind of runtime object whenever the layout is restored.
 
-When providers create JavaFX objects, they must follow JavaFX threading rules. The persistence demo's `DockableContent` values contain JavaFX controls, and a JavaFX `Application` constructor runs on the JavaFX-Launcher thread, so the demo builds them on first use rather than during construction. Both callers of `findDockableContent` - the application while it starts, and the restorer through the persistence framework - are already on the JavaFX Application Thread:
+When providers create JavaFX objects, they must follow JavaFX threading rules. The persistence demo's `DockableContent` values contain JavaFX controls, and a JavaFX `Application` constructor runs on the JavaFX-Launcher thread, so the demo builds them on first use rather than during construction. Both callers of `getDockableContent` - the application while it starts, and the restorer through the persistence framework - are already on the JavaFX Application Thread:
 
 ```java
 @Override
-public Optional<DockableContent> findDockableContent(String id) {
+public Optional<DockableContent> getDockableContent(String id) {
     return DockableProperties.findByIdentifier(id)
             .map(this::buildDockableContent);
 }

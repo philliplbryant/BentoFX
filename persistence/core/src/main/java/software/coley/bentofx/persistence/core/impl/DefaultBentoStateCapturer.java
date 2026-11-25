@@ -410,7 +410,7 @@ public final class DefaultBentoStateCapturer implements BentoStateCapturer {
 
 		if (selected != null) {
 
-			leafStateBuilder.setSelectedDockableStateIdentifier(
+			leafStateBuilder.setSelectedDockableIdentifier(
 					selected.getIdentifier()
 			);
 		}

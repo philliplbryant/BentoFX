@@ -270,6 +270,8 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 		dockableContent.getTooltipText().ifPresent(tooltipText -> dockable.setTooltip(new Tooltip(tooltipText)));
 		dockableContent.getDockableIconFactory().ifPresent(dockable::setIconFactory);
 		dockableContent.getDockableMenuFactory().ifPresent(dockable::setContextMenuFactory);
+		dockableContent.getDragGroupMask().ifPresent(dockable::setDragGroupMask);
+		dockableContent.isClosable().ifPresent(dockable::setClosable);
 		return dockable;
 	}
 
@@ -315,6 +317,9 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 	 * to the {@code DockContainer}. Logs a warning message when the
 	 * {@code Dockable} cannot be resolved using the {@code dockableId}.
 	 *
+	 * <p>The content's consumer is called once the {@code Dockable} is in the
+	 * container, the same as for a {@code Dockable} in a restored layout.</p>
+	 *
 	 * @param dockableProperties the identifier for the {@code Dockable} to add.
 	 * @param container the {@code DockContainer} to which the {@code Dockable}
 	 * should be added.
@@ -326,16 +331,18 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 	) {
 		dockableContentProvider.getDockableContent(dockableProperties.getIdentifier())
 				.ifPresentOrElse(
-						dockableContent ->
-								// Our application isn't doing anything with the
-								// reconstructed Dockable. Just add it to the
-								// container.
-								container.addDockable(
-										buildDockable(
-												dockableProperties.getIdentifier(),
-												dockableContent
-										)
-								),
+						dockableContent -> {
+							final Dockable dockable = buildDockable(
+									dockableProperties.getIdentifier(),
+									dockableContent
+							);
+							if (container.addDockable(dockable)) {
+								dockableContent.getDockableConsumer()
+										.ifPresent(consumer -> consumer.accept(dockable));
+							} else {
+								logger.warn("Could not add dockable {}.", dockableProperties);
+							}
+						},
 						() -> logger.warn("Could not add dockable {}.", dockableProperties)
 				);
 	}

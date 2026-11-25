@@ -55,7 +55,7 @@ class BentoStateTest {
 		DockContainerLeafState editorLeaf =
 				new DockContainerLeafStateBuilder("leaf:editor")
 						.setSide(Side.TOP)
-						.setSelectedDockableStateIdentifier(DOCKABLE_IDENTIFIER)
+						.setSelectedDockableIdentifier(DOCKABLE_IDENTIFIER)
 						.addDockableIdentifier(DOCKABLE_IDENTIFIER)
 						.build();
 

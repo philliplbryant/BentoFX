@@ -611,7 +611,7 @@ public final class BentoStateMapper {
 				new DockContainerLeafStateBuilder(
 						identifierOf(leafDto.identifier, LEAF_ELEMENT_NAME)
 				)
-						.setSelectedDockableStateIdentifier(leafDto.selectedDockableIdentifier)
+						.setSelectedDockableIdentifier(leafDto.selectedDockableIdentifier)
 						.setSide(leafDto.side)
 						.setResizableWithParent(leafDto.isResizableWithParent)
 						.setCanSplit(leafDto.isCanSplit)

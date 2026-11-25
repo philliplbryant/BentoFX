@@ -106,7 +106,7 @@ sequenceDiagram
         alt layout exists
             layoutRestorer->>storage:read()
             layoutRestorer->>codec:decode()
-            layoutRestorer->>dockableProvider:findDockableContent(identifier)
+            layoutRestorer->>dockableProvider:getDockableContent(identifier)
             dockableProvider-->>layoutRestorer:DockableContent
             layoutRestorer->>dockableContent:get runtime values
             layoutRestorer->>layoutRestorer:add Dockable to its restored leaf
