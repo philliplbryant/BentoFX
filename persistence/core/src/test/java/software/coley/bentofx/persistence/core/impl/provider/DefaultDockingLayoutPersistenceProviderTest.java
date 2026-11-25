@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 
 class DefaultDockingLayoutPersistenceProviderTest {
 
@@ -59,7 +60,7 @@ class DefaultDockingLayoutPersistenceProviderTest {
 				);
 
 		assertThat(provider.getStoredLayoutIdentifiers(
-				LayoutPersistenceProfile.of(TEST_LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(TEST_LAYOUT_IDENTIFIER)
 		))
 				.describedAs("layouts the selected storage provider holds")
 				.containsExactly("compact", "multi-monitor");
@@ -126,7 +127,7 @@ class DefaultDockingLayoutPersistenceProviderTest {
 				);
 
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("compact");
+				getLayoutPersistenceProfile("compact");
 
 		assertThat(provider.isLayoutStored(profile))
 				.describedAs("isLayoutStored for a layout the destination holds")

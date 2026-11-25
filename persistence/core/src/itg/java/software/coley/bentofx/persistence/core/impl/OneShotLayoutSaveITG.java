@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 
 /**
  * Coverage for the one-shot save an application uses to keep a layout under a name.
@@ -79,7 +80,7 @@ class OneShotLayoutSaveITG {
 		});
 
 		persistenceProvider.saveLayout(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER),
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER),
 				bentoProvider
 		);
 
@@ -242,7 +243,7 @@ class OneShotLayoutSaveITG {
 				);
 
 		persistenceProvider.saveLayout(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER),
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER),
 				bentoProvider
 		);
 

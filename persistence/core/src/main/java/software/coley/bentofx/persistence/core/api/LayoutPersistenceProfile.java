@@ -100,7 +100,7 @@ public record LayoutPersistenceProfile(
 	 * @param layoutIdentifier stable identifier for the saved layout
 	 * @return layout persistence profile
 	 */
-	public static LayoutPersistenceProfile of(final String layoutIdentifier) {
+	public static LayoutPersistenceProfile getLayoutPersistenceProfile(final String layoutIdentifier) {
 		return new LayoutPersistenceProfile(
 				layoutIdentifier,
 				null,

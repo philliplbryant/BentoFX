@@ -39,12 +39,12 @@ class ActiveLayoutStateTest {
 		final DefaultDockingLayoutPersistenceProvider provider = createPersistenceProvider();
 		final ActiveLayoutState state = new ActiveLayoutState(createRestorable(provider));
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("my-layout").withNaming("My Layout", null);
+				LayoutPersistenceProfile.getLayoutPersistenceProfile("my-layout").withNaming("My Layout", null);
 
 		state.setActiveCustomLayoutProfile(profile);
 
 		assertThat(provider.getActiveLayoutIdentifier(
-				LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)
+				LayoutPersistenceProfile.getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)
 		))
 				.describedAs("active layout identifier after setActiveCustomLayoutProfile")
 				.contains("my-layout");
@@ -59,7 +59,7 @@ class ActiveLayoutStateTest {
 		final ActiveLayoutState state =
 				new ActiveLayoutState(createRestorable(createPersistenceProvider()));
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("any-layout");
+				LayoutPersistenceProfile.getLayoutPersistenceProfile("any-layout");
 
 		assertThat(state.isActiveLayout(profile))
 				.describedAs("isActiveLayout with no active profile set")

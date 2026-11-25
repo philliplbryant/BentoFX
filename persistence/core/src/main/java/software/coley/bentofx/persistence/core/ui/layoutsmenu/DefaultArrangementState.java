@@ -5,7 +5,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
@@ -15,6 +14,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.DEFAULT_LAYOUT_IDENTIFIER;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
@@ -103,7 +103,7 @@ class DefaultArrangementState {
 			try {
 				defaultArrangement = extendedProvider.get()
 						.getStoredBentoStates(
-								LayoutPersistenceProfile.of(DEFAULT_LAYOUT_IDENTIFIER)
+								getLayoutPersistenceProfile(DEFAULT_LAYOUT_IDENTIFIER)
 						)
 						.orElse(null);
 				isDefaultArrangementRead = true;
@@ -150,7 +150,7 @@ class DefaultArrangementState {
 	private void recordDefaultArrangement() {
 		try {
 			persistenceProvider().saveLayout(
-					LayoutPersistenceProfile.of(DEFAULT_LAYOUT_IDENTIFIER),
+					getLayoutPersistenceProfile(DEFAULT_LAYOUT_IDENTIFIER),
 					dockingLayoutRestorable.getBentoProvider()
 			);
 			isDefaultArrangementRead = false;
@@ -169,7 +169,7 @@ class DefaultArrangementState {
 	private boolean isSessionLayoutStored() {
 		try {
 			return persistenceProvider().isLayoutStored(
-					LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)
+					getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)
 			);
 		} catch (final BentoStateException e) {
 			logger.warn("Could not tell whether a session layout is stored.", e);

@@ -12,7 +12,7 @@ class LayoutPersistenceProfileTest {
 
 	@Test
 	void factoryCreatesProfileWithOnlyLayoutIdentifier() {
-		final LayoutPersistenceProfile profile = LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER);
+		final LayoutPersistenceProfile profile = LayoutPersistenceProfile.getLayoutPersistenceProfile(LAYOUT_IDENTIFIER);
 
 		assertThat(profile.layoutIdentifier())
 				.describedAs("profile.layoutIdentifier()")

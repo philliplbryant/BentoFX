@@ -2,26 +2,30 @@ package software.coley.bentofx.persistence.core.api.provider;
 
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
+import software.coley.bentofx.persistence.core.api.DockingLayoutPersistence;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
 
 import java.util.List;
 
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
+
 /**
- * Creates the {@link LayoutSaver} and {@link LayoutRestorer} an application uses to
- * persist and restore its docking layout. Also provides information about any exising
- * layouts that are already stored.
+ * Provides the {@link LayoutSaver} and {@link LayoutRestorer} an application
+ * uses to persist and restore its docking layout. Also provides information
+ * about any existing layouts that are already stored.
  *
- * <p>Obtain the default instance using {@code DockingLayoutPersistence#provider()}.
+ * <p>Obtain the default instance using
+ * {@link DockingLayoutPersistence#getDockingLayoutPersistenceProvider()}.</p>
  *
  * @author Phil Bryant
  */
 public interface DockingLayoutPersistenceProvider {
 
 	/**
-	 * {@return a {@link LayoutSaver} with the specified identifier, already
-	 * saving automatically.}
+	 * {@return a {@link LayoutSaver} for the layout with the specified
+	 * identifier.}
 	 *
 	 * @param layoutIdentifier the identifier to use to distinguish the
 	 * {@link LayoutSaver} from other {@link LayoutSaver}s.
@@ -35,18 +39,17 @@ public interface DockingLayoutPersistenceProvider {
 			final BentoProvider bentoProvider
 	) throws BentoStateException {
 		return getLayoutSaver(
-				LayoutPersistenceProfile.of(layoutIdentifier),
+				getLayoutPersistenceProfile(layoutIdentifier),
 				bentoProvider
 		);
 	}
 
 	/**
-	 * {@return a {@link LayoutSaver} for the specified profile, already saving
-	 * automatically.}
+	 * {@return a {@link LayoutSaver} for the specified profile.}
 	 *
-	 * <p>Starting auto-save is the implementation's responsibility: a saver is
-	 * not permitted to arm itself from its own constructor, so a saver obtained
-	 * any other way is not auto-saving until the caller asks it to.</p>
+	 * <p>The caller owns the returned {@link LayoutSaver} and should close it
+	 * before the JavaFX toolkit shuts down, as {@link LayoutSaver#close()}
+	 * describes.</p>
 	 *
 	 * @param layoutPersistenceProfile identifies the {@link LayoutSaver} to
 	 * return.
@@ -85,7 +88,7 @@ public interface DockingLayoutPersistenceProvider {
 			final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 	) throws BentoStateException {
 		return getLayoutRestorer(
-				LayoutPersistenceProfile.of(layoutIdentifier),
+				getLayoutPersistenceProfile(layoutIdentifier),
 				bentoProvider,
 				dockableContentProvider,
 				stageIconImageProvider,
@@ -96,7 +99,8 @@ public interface DockingLayoutPersistenceProvider {
 	/**
 	 * {@return a {@code LayoutRestorer} with the specified identifier.}
 	 *
-	 * @param layoutPersistenceProfile identifies the {@link LayoutRestorer} to return.
+	 * @param layoutPersistenceProfile identifies the {@link LayoutRestorer} to
+	 * return.
 	 * @param bentoProvider used to acquire {@code Bento}.
 	 * @param dockableContentProvider used to acquire {@code DockableContent}
 	 * @param stageIconImageProvider used to acquire {@code Stage} icon
@@ -130,7 +134,7 @@ public interface DockingLayoutPersistenceProvider {
 			final BentoProvider bentoProvider
 	) throws BentoStateException {
 		saveLayout(
-				LayoutPersistenceProfile.of(layoutIdentifier),
+				getLayoutPersistenceProfile(layoutIdentifier),
 				bentoProvider
 		);
 	}
@@ -138,11 +142,10 @@ public interface DockingLayoutPersistenceProvider {
 	/**
 	 * Saves the current docking layout once, for the specified profile.
 	 *
-	 * <p>This provides "save as" functionality; it is not a {@link LayoutSaver}.
-	 * Nothing is armed, no listeners are registered on any {@code Bento}, and the
-	 * storage is released before the call returns. Use this for a layout a user
-	 * asked to keep under a name. Use {@link #getLayoutSaver} for the layout that
-	 * follows the session.</p>
+	 * <p>This provides "save as" functionality. Nothing is left running and no
+	 * storage is held once the call returns. Use this for a layout a user asked
+	 * to keep under a name. Use {@link #getLayoutSaver} for
+	 * the layout that follows the session.</p>
 	 *
 	 * <p>This reads the root branches that have a {@code Scene}, so it must be
 	 * called while the layout it should capture is showing.</p>
@@ -163,13 +166,13 @@ public interface DockingLayoutPersistenceProvider {
 	 * {@return the identifiers of the layouts already stored, in no particular
 	 * order.}
 	 *
-	 * <p>The profile selects the codec and the storage. This reports every layout
-	 * the destination holds, which includes the one the application saves
-	 * automatically, so a list of layouts a user may restore should filter
-	 * that one out.</p>
+	 * <p>The profile selects the codec and the storage. This reports every
+	 * layout the destination holds. That includes the layout a
+	 * {@link LayoutSaver} from {@link #getLayoutSaver} saves to, so a list of
+	 * layouts a user may restore should filter that one out.</p>
 	 *
-	 * <p>An empty list means the destination holds no layouts, or that the storage
-	 * implementation cannot enumerate them.</p>
+	 * <p>An empty list means the destination holds no layouts, or that the
+	 * storage implementation cannot enumerate them.</p>
 	 *
 	 * @param layoutPersistenceProfile selects the codec and storage to ask.
 	 *
@@ -191,8 +194,8 @@ public interface DockingLayoutPersistenceProvider {
 	 *
 	 * <p>Each returned profile carries the codec and storage identifiers of the
 	 * profile passed in, so it can be handed straight back to
-	 * {@link #getLayoutRestorer} or {@link #deleteLayout}. The session layout is
-	 * included, as it is in the identifier listing.</p>
+	 * {@link #getLayoutRestorer} or {@link #deleteLayout}. The session layout
+	 * is included, as it is in the identifier listing.</p>
 	 *
 	 * <p>A stored layout that cannot be read is still listed, with no display
 	 * name and no group, so that one damaged layout neither hides the others
@@ -225,8 +228,9 @@ public interface DockingLayoutPersistenceProvider {
 	 * @param layoutPersistenceProfile identifies the layout to remove, and
 	 * optionally the codec and storage holding it.
 	 *
-	 * @return {@code true} when a layout was removed; {@code false} when there was
-	 * nothing to remove or the storage implementation does not support removal.
+	 * @return {@code true} when a layout was removed; {@code false} when there
+	 * was nothing to remove or the storage implementation does not support
+	 * removal.
 	 *
 	 * @throws BentoStateException when the codec or storage cannot be selected.
 	 */
@@ -235,14 +239,14 @@ public interface DockingLayoutPersistenceProvider {
 	) throws BentoStateException;
 
 	/**
-	 * Stores a different display name and group for a layout already in storage,
-	 * leaving the docking state it holds exactly as it is.
+	 * Stores a different display name and group for a layout already in
+	 * storage, leaving the docking state it holds exactly as it is.
 	 *
 	 * @param layoutPersistenceProfile identifies the layout, and carries the
 	 * display name and group to store.
 	 *
-	 * @return {@code true} when a layout was rewritten; {@code false} when there
-	 * was nothing stored under that identifier, in which case nothing is
+	 * @return {@code true} when a layout was rewritten; {@code false} when
+	 * there was nothing stored under that identifier, in which case nothing is
 	 * written.
 	 *
 	 * @throws BentoStateException when the codec or storage cannot be selected,

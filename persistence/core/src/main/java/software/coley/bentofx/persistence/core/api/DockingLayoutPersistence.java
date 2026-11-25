@@ -14,8 +14,7 @@ import java.util.ServiceLoader;
  * implementation is found or named:</p>
  *
  * {@snippet lang = java:
- * final DockingLayoutPersistenceProvider persistence =
- *         DockingLayoutPersistence.provider();
+ * final DockingLayoutPersistenceProvider persistence = getDockingLayoutPersistenceProvider();
  *}
  *
  * <p>Where a locally-backed implementation keeps its data - and how to give
@@ -23,7 +22,7 @@ import java.util.ServiceLoader;
  * the same machine does not share it - is controlled by
  * {@link LayoutStorageLocations}, either from code or from an environment
  * variable that needs no code at all. Configure that, if at all, before
- * calling {@link #provider()}.</p>
+ * calling {@link #getDockingLayoutPersistenceProvider()}.</p>
  *
  * @author Phil Bryant
  */
@@ -46,7 +45,7 @@ public final class DockingLayoutPersistence {
 	 * means no persistence implementation is on the module path or the class
 	 * path.
 	 */
-	public static DockingLayoutPersistenceProvider provider() {
+	public static DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
 
 		// Resolved against this class's own loader rather than the thread context
 		// loader. The two are the same in an ordinary launch, but a container or

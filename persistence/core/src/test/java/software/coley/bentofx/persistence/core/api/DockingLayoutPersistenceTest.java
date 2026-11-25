@@ -8,6 +8,7 @@ import java.lang.reflect.InvocationTargetException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static software.coley.bentofx.persistence.core.api.DockingLayoutPersistence.getDockingLayoutPersistenceProvider;
 
 class DockingLayoutPersistenceTest {
 
@@ -21,7 +22,7 @@ class DockingLayoutPersistenceTest {
 	 */
 	@Test
 	void providerResolvesTheDefaultImplementation() {
-		assertThat(DockingLayoutPersistence.provider())
+		assertThat(getDockingLayoutPersistenceProvider())
 				.describedAs("provider() resolved from the class path")
 				.isInstanceOf(DefaultDockingLayoutPersistenceProvider.class);
 	}

@@ -37,7 +37,6 @@ import software.coley.bentofx.persistence.core.api.BentoLayout.BentoLayoutBuilde
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
 import software.coley.bentofx.persistence.core.api.DockingLayout.DockingLayoutBuilder;
-import software.coley.bentofx.persistence.core.api.DockingLayoutPersistence;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
@@ -63,6 +62,7 @@ import static software.coley.bentofx.demo.persistence.provider.DockablePropertie
 import static software.coley.bentofx.demo.persistence.provider.DockableProperties.PROBLEMS;
 import static software.coley.bentofx.demo.persistence.provider.DockableProperties.TERMINAL;
 import static software.coley.bentofx.demo.persistence.provider.DockableProperties.WORKSPACE;
+import static software.coley.bentofx.persistence.core.api.DockingLayoutPersistence.getDockingLayoutPersistenceProvider;
 import static software.coley.bentofx.persistence.core.api.provider.BentoProvider.createBentoProvider;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
@@ -82,7 +82,7 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 	private final Bento bento = new Bento("box-app-bento");
 
 	private final DockingLayoutPersistenceProvider persistenceProvider =
-			DockingLayoutPersistence.provider();
+			getDockingLayoutPersistenceProvider();
 
 	private final DockableContentProvider dockableContentProvider =
 			new BoxAppDockableContentProvider(
@@ -141,7 +141,7 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 		// A Scene is created and additional Stage properties are set when
 		// applying the docking layout.
 		DockingLayout dockingLayout = getDockingLayout(
-				LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER),
+				LayoutPersistenceProfile.getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER),
 				this::getDefaultDockingLayout
 		);
 

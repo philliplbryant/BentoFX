@@ -12,6 +12,7 @@ import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayo
 import java.util.Objects;
 import java.util.Optional;
 
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
 /**
@@ -114,7 +115,7 @@ class ActiveLayoutState {
 		try {
 			final Optional<String> activeLayoutIdentifier =
 					extendedProvider.get().getActiveLayoutIdentifier(
-							LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)
+							getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)
 					);
 
 			if (activeLayoutIdentifier.isEmpty()) {
@@ -127,7 +128,7 @@ class ActiveLayoutState {
 			// layout out of its group and drop its name. Recorded once, but not
 			// necessarily still true: the layout may have been deleted since.
 			return persistenceProvider()
-					.getStoredLayouts(LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER))
+					.getStoredLayouts(getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER))
 					.stream()
 					.filter(storedLayout -> storedLayout.layoutIdentifier()
 							.equals(activeLayoutIdentifier.get()))
@@ -152,7 +153,7 @@ class ActiveLayoutState {
 		extendedPersistenceProvider().ifPresent(extendedProvider -> {
 			try {
 				extendedProvider.setActiveLayoutIdentifier(
-						LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER),
+						getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER),
 						activeLayoutProfile == null
 								? null
 								: activeLayoutProfile.layoutIdentifier()

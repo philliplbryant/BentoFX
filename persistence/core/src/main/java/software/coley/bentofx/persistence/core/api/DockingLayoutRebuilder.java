@@ -72,8 +72,8 @@ public interface DockingLayoutRebuilder {
 	 * <p>The returned layout's containers are not yet attached to a
 	 * {@code Scene}, matching what {@link LayoutRestorer#restoreLayout} returns.
 	 * The caller is expected to attach them before the next save; see
-	 * {@link LayoutSaver#saveLayout()} for the window where an auto-save would
-	 * find nothing to capture.</p>
+	 * {@link LayoutSaver#saveLayout()} for the window where a save would find
+	 * nothing to capture.</p>
 	 *
 	 * <p>A dockable the {@link DockableContentProvider} cannot resolve is skipped
 	 * rather than failing the rebuild - matching the framework's existing

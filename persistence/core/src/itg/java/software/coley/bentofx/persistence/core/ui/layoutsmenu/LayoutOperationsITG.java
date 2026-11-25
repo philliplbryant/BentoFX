@@ -52,6 +52,7 @@ import java.util.function.Supplier;
 
 import static javafx.scene.control.ButtonType.OK;
 import static org.assertj.core.api.Assertions.assertThat;
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
 /**
@@ -117,7 +118,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("test-layout").withNaming("Test Layout", null);
+				getLayoutPersistenceProfile("test-layout").withNaming("Test Layout", null);
 
 		ops.writeLayout(profile);
 
@@ -148,7 +149,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("failing-layout");
+				getLayoutPersistenceProfile("failing-layout");
 
 		ops.writeLayout(profile);
 
@@ -175,7 +176,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("to-delete").withNaming("To Delete", null);
+				getLayoutPersistenceProfile("to-delete").withNaming("To Delete", null);
 		provider.saveLayout(profile, restorable.getBentoProvider());
 
 		ops.deleteStoredLayout(profile);
@@ -201,7 +202,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("kept").withNaming("Kept", null);
+				getLayoutPersistenceProfile("kept").withNaming("Kept", null);
 		provider.saveLayout(profile, restorable.getBentoProvider());
 
 		ops.deleteStoredLayout(profile);
@@ -227,7 +228,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("active-one").withNaming("Active One", null);
+				getLayoutPersistenceProfile("active-one").withNaming("Active One", null);
 		provider.saveLayout(profile, restorable.getBentoProvider());
 		activeLayoutState.setActiveCustomLayoutProfile(profile);
 
@@ -289,7 +290,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("my-layout").withNaming("Old Name", null);
+				getLayoutPersistenceProfile("my-layout").withNaming("Old Name", null);
 		provider.saveLayout(profile, restorable.getBentoProvider());
 		activeLayoutState.setActiveCustomLayoutProfile(profile);
 
@@ -303,7 +304,7 @@ class LayoutOperationsITG {
 				.isNotNull()
 				.extracting(LayoutPersistenceProfile::displayName)
 				.isEqualTo("New Name");
-		assertThat(provider.getStoredLayouts(LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)))
+		assertThat(provider.getStoredLayouts(getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)))
 				.describedAs("stored layouts after rename")
 				.extracting(LayoutPersistenceProfile::displayName)
 				.contains("New Name");
@@ -322,7 +323,7 @@ class LayoutOperationsITG {
 			throws BentoStateException {
 		final DefaultDockingLayoutPersistenceProvider provider = createExtendedPersistenceProvider();
 		provider.setStoredGroups(
-				LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER),
+				getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER),
 				List.of("Workspace")
 		);
 		final DockingLayoutRestorable restorable = createRestorable(provider);
@@ -333,7 +334,7 @@ class LayoutOperationsITG {
 		final LayoutOperations ops =
 				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of("my-layout").withNaming("My Layout", null);
+				getLayoutPersistenceProfile("my-layout").withNaming("My Layout", null);
 		provider.saveLayout(profile, restorable.getBentoProvider());
 
 		fireDialogOperation(
@@ -341,7 +342,7 @@ class LayoutOperationsITG {
 				LayoutOperationsITG::selectChoiceAndDismiss
 		);
 
-		assertThat(provider.getStoredLayouts(LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)))
+		assertThat(provider.getStoredLayouts(getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)))
 				.describedAs("stored layouts after moveStoredLayoutToGroup")
 				.filteredOn(p -> "my-layout".equals(p.layoutIdentifier()))
 				.extracting(LayoutPersistenceProfile::group)

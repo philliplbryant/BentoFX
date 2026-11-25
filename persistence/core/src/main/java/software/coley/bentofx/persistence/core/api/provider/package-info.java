@@ -29,7 +29,7 @@
  * <p>{@link software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider}
  * belongs to neither group. It is the entry point that produces savers and restorers,
  * and it is obtained from
- * {@link software.coley.bentofx.persistence.core.api.DockingLayoutPersistence#provider()}.</p>
+ * {@link software.coley.bentofx.persistence.core.api.DockingLayoutPersistence#getDockingLayoutPersistenceProvider()}.</p>
  *
  * @author Phil Bryant
  */

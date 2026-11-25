@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
 /**
@@ -51,7 +52,7 @@ final class StoredLayouts {
 		try {
 			return Optional.of(
 					provider.getStoredLayouts(
-							LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)
+							getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)
 					).stream()
 							.filter(StoredLayouts::isUserLayout)
 							.sorted(Comparator.comparing(
@@ -94,7 +95,7 @@ final class StoredLayouts {
 		try {
 			return Optional.of(LayoutGroups.mergeGroupNames(
 					extendedProvider.getStoredGroups(
-							LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER)
+							getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER)
 					),
 					storedLayouts
 			));

@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 import static software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenuTextKeys.*;
 
@@ -331,7 +332,7 @@ class LayoutGroupOperations {
 
 		final PersistedDockingLayoutOrganizationProvider provider = extendedProvider.get();
 		final LayoutPersistenceProfile storageProfile =
-				LayoutPersistenceProfile.of(SESSION_LAYOUT_IDENTIFIER);
+				getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER);
 
 		try {
 			provider.setStoredGroups(

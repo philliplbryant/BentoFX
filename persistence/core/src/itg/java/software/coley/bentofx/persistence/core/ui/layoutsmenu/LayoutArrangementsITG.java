@@ -48,7 +48,7 @@ import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifi
 class LayoutArrangementsITG {
 
 	private static final LayoutPersistenceProfile DEFAULT_PROFILE =
-			LayoutPersistenceProfile.of(DEFAULT_LAYOUT_IDENTIFIER);
+			LayoutPersistenceProfile.getLayoutPersistenceProfile(DEFAULT_LAYOUT_IDENTIFIER);
 
 	private final Bento bento = new Bento("arrangements-bento");
 	private final BentoProvider bentoProvider = createBentoProvider(bento);
@@ -90,7 +90,7 @@ class LayoutArrangementsITG {
 	void getStoredBentoStatesIsEmptyWhenNothingIsStored() throws BentoStateException {
 		assertThat(
 				persistenceProvider.getStoredBentoStates(
-						LayoutPersistenceProfile.of("nothing-here")
+						LayoutPersistenceProfile.getLayoutPersistenceProfile("nothing-here")
 				)
 		)
 				.describedAs("getStoredBentoStates() for a layout never saved")

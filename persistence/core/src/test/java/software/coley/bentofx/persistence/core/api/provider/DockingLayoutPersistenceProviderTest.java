@@ -89,6 +89,6 @@ class DockingLayoutPersistenceProviderTest {
 
 		assertThat(savedProfile.get())
 				.describedAs("profile saveLayout(String, BentoProvider) delegated with")
-				.isEqualTo(LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER));
+				.isEqualTo(LayoutPersistenceProfile.getLayoutPersistenceProfile(LAYOUT_IDENTIFIER));
 	}
 }

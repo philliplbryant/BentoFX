@@ -1,7 +1,7 @@
 /**
  * The entry points for saving and restoring BentoFX docking layouts.
  *
- * <p>{@link DockingLayoutPersistence#provider()} supplies the
+ * <p>{@link DockingLayoutPersistence#getDockingLayoutPersistenceProvider()} supplies the
  * {@code DockingLayoutPersistenceProvider} from which a {@link LayoutSaver} and
  * a {@link LayoutRestorer} can be acquired.</p>
  *

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.ACTIVE_LAYOUT_IDENTIFIER;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.GROUP_CATALOG_LAYOUT_IDENTIFIER;
 import static software.coley.bentofx.persistence.testfixtures.codec.state.SampleBentoStateFactory.createBentoStates;
@@ -56,7 +57,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		store(storage, codec, new LayoutState("Wide", original));
 
 		final boolean rewritten = provider.updateStoredLayoutNaming(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 						.withNaming("Renamed", "Debugging")
 		);
 
@@ -97,7 +98,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				.write("not written by this codec".getBytes(StandardCharsets.UTF_8));
 
 		final List<LayoutPersistenceProfile> listed =
-				provider.getStoredLayouts(LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER));
+				provider.getStoredLayouts(getLayoutPersistenceProfile(LAYOUT_IDENTIFIER));
 
 		assertThat(listed)
 				.describedAs("layouts listed with one unreadable")
@@ -125,7 +126,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		store(storage, codec, new LayoutState("Wide", createBentoStates()));
 
 		assertThatThrownBy(() -> provider.updateStoredLayoutNaming(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER).withNaming("Renamed", null)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER).withNaming("Renamed", null)
 		))
 				.describedAs("updateStoredLayoutNaming with a codec that fails to encode")
 				.isInstanceOf(BentoStateException.class);
@@ -157,7 +158,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		storage.streamsOpened().clear();
 
 		provider.updateStoredLayoutNaming(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 						.withNaming("Renamed", null)
 		);
 
@@ -191,7 +192,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				));
 
 		provider.updateStoredLayoutNaming(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 						.withNaming("Wide", null)
 		);
 
@@ -214,7 +215,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(storage, codec);
 
 		final boolean rewritten = provider.updateStoredLayoutNaming(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 						.withNaming("Renamed", null)
 		);
 
@@ -235,7 +236,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		final DefaultDockingLayoutPersistenceProvider provider =
 				createPersistenceProvider(storage, codec);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER);
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER);
 
 		provider.setStoredGroups(profile, List.of("Debugging", "Presentation"));
 
@@ -258,7 +259,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(new InMemoryLayoutStorageProvider(), new InMemoryLayoutCodec());
 
 		assertThat(provider.getStoredGroups(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 		))
 				.describedAs("group catalog that was never written")
 				.isEmpty();
@@ -269,7 +270,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		final DefaultDockingLayoutPersistenceProvider provider =
 				createPersistenceProvider(new InMemoryLayoutStorageProvider(), new InMemoryLayoutCodec());
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER);
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER);
 
 		provider.setStoredGroups(profile, List.of("Debugging"));
 		provider.setStoredGroups(profile, List.of());
@@ -288,7 +289,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		final DefaultDockingLayoutPersistenceProvider provider =
 				createPersistenceProvider(storage, codec);
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER);
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER);
 
 		provider.setActiveLayoutIdentifier(profile, "compact-wide");
 
@@ -310,7 +311,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(new InMemoryLayoutStorageProvider(), new InMemoryLayoutCodec());
 
 		assertThat(provider.getActiveLayoutIdentifier(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 		))
 				.describedAs("active layout identifier that was never written")
 				.isEmpty();
@@ -325,7 +326,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		final DefaultDockingLayoutPersistenceProvider provider =
 				createPersistenceProvider(new InMemoryLayoutStorageProvider(), new InMemoryLayoutCodec());
 		final LayoutPersistenceProfile profile =
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER);
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER);
 
 		provider.setActiveLayoutIdentifier(profile, "compact-wide");
 		provider.setActiveLayoutIdentifier(profile, null);
@@ -357,7 +358,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				));
 
 		assertThat(provider.getStoredLayouts(
-				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
+				getLayoutPersistenceProfile(LAYOUT_IDENTIFIER)
 		))
 				.describedAs("stored layouts listed as profiles")
 				.singleElement()
