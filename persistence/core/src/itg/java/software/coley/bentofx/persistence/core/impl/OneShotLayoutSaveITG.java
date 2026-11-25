@@ -13,10 +13,10 @@ import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultDockingLayoutPersistenceProvider;
@@ -150,7 +150,7 @@ class OneShotLayoutSaveITG {
 		assertThat(codec.getEncodedLayouts())
 				.describedAs("encoded layouts")
 				.singleElement()
-				.extracting(PersistableLayout::displayName)
+				.extracting(LayoutState::displayName)
 				.isEqualTo("My Layout");
 
 		// Use Objects.requireNotNull instead of AssertJ because Nullaway
@@ -210,7 +210,7 @@ class OneShotLayoutSaveITG {
 		assertThat(codec.getEncodedLayouts())
 				.describedAs("encoded layouts")
 				.singleElement()
-				.extracting(PersistableLayout::group)
+				.extracting(LayoutState::group)
 				.isEqualTo("My Group");
 
 		// Use Objects.requireNotNull instead of AssertJ because Nullaway

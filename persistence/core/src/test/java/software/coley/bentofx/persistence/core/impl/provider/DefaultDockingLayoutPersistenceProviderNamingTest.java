@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 import software.coley.bentofx.persistence.testfixtures.codec.InMemoryLayoutCodec;
 import software.coley.bentofx.persistence.testfixtures.provider.InMemoryLayoutStorageProvider;
@@ -53,7 +53,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(storage, codec);
 		final List<BentoState> original = createBentoStates();
 
-		store(storage, codec, LAYOUT_IDENTIFIER, new PersistableLayout("Wide", original));
+		store(storage, codec, LAYOUT_IDENTIFIER, new LayoutState("Wide", original));
 
 		final boolean rewritten = provider.updateStoredLayoutNaming(
 				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER)
@@ -61,18 +61,18 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		);
 
 		assertThat(rewritten)
-				.describedAs("updateStoredLayoutNaming for a stored layout")
+				.describedAs("updateStoredLayoutNaming for a storedLayoutState layout")
 				.isTrue();
 
-		final PersistableLayout stored = read(storage, codec, LAYOUT_IDENTIFIER);
+		final LayoutState storedLayoutState = read(storage, codec, LAYOUT_IDENTIFIER);
 
-		assertThat(stored.displayName())
+		assertThat(storedLayoutState.displayName())
 				.describedAs("display name after the rewrite")
 				.isEqualTo("Renamed");
-		assertThat(stored.group())
+		assertThat(storedLayoutState.group())
 				.describedAs("group after the rewrite")
 				.isEqualTo("Debugging");
-		assertThat(stored.bentoStates())
+		assertThat(storedLayoutState.bentoStates())
 				.describedAs("docking state after the rewrite")
 				.usingRecursiveComparison()
 				.isEqualTo(original);
@@ -92,7 +92,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		final DefaultDockingLayoutPersistenceProvider provider =
 				createPersistenceProvider(storage, codec);
 
-		store(storage, codec, LAYOUT_IDENTIFIER, new PersistableLayout("Wide", createBentoStates()));
+		store(storage, codec, LAYOUT_IDENTIFIER, new LayoutState("Wide", createBentoStates()));
 		((InMemoryLayoutStorage) storage.getLayoutStorage("broken", codec.getIdentifier()))
 				.write("not written by this codec".getBytes(StandardCharsets.UTF_8));
 
@@ -122,7 +122,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		final DefaultDockingLayoutPersistenceProvider provider =
 				createPersistenceProvider(storage, new EncodeFailingCodec(codec));
 
-		store(storage, codec, LAYOUT_IDENTIFIER, new PersistableLayout("Wide", createBentoStates()));
+		store(storage, codec, LAYOUT_IDENTIFIER, new LayoutState("Wide", createBentoStates()));
 
 		assertThatThrownBy(() -> provider.updateStoredLayoutNaming(
 				LayoutPersistenceProfile.of(LAYOUT_IDENTIFIER).withNaming("Renamed", null)
@@ -153,7 +153,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(storage, codec);
 
 		store(storage, codec, LAYOUT_IDENTIFIER,
-				new PersistableLayout("Wide", createBentoStates()));
+				new LayoutState("Wide", createBentoStates()));
 		storage.streamsOpened().clear();
 
 		provider.updateStoredLayoutNaming(
@@ -183,7 +183,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(storage, codec);
 
 		store(storage, codec, LAYOUT_IDENTIFIER,
-				new PersistableLayout(
+				new LayoutState(
 						"Wide",
 						createBentoStates(),
 						"Debugging",
@@ -349,7 +349,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 				createPersistenceProvider(storage, codec);
 
 		store(storage, codec, LAYOUT_IDENTIFIER,
-				new PersistableLayout(
+				new LayoutState(
 						"TCP/IP Debug",
 						createBentoStates(),
 						"Debugging",
@@ -396,7 +396,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 			final LayoutStorageProvider storage,
 			final LayoutCodec codec,
 			final String layoutIdentifier,
-			final PersistableLayout layout
+			final LayoutState layout
 	) throws BentoStateException {
 		try (final OutputStream outputStream =
 					 storage.getLayoutStorage(layoutIdentifier, codec.getIdentifier())
@@ -411,7 +411,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 	/**
 	 * {@return the stored layout, decoded.}
 	 */
-	private static PersistableLayout read(
+	private static LayoutState read(
 			final LayoutStorageProvider storage,
 			final LayoutCodec codec,
 			final String layoutIdentifier
@@ -515,7 +515,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 
 		@Override
 		public void encode(
-				final PersistableLayout layout,
+				final LayoutState layoutState,
 				final OutputStream outputStream
 		) throws BentoStateException {
 			try {
@@ -527,7 +527,7 @@ class DefaultDockingLayoutPersistenceProviderNamingTest {
 		}
 
 		@Override
-		public PersistableLayout decode(final InputStream inputStream)
+		public LayoutState decode(final InputStream inputStream)
 				throws BentoStateException {
 			return delegate.decode(inputStream);
 		}

@@ -7,8 +7,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
 import software.coley.bentofx.persistence.impl.codec.json.JsonLayoutCodec;
@@ -98,7 +98,7 @@ class FileLayoutConversionITP {
 						layoutStorage.openOutputStream()
 		) {
 			layoutCodec.encode(
-					new PersistableLayout(DISPLAY_NAME, original),
+					new LayoutState(DISPLAY_NAME, original),
 					outputStream
 			);
 		}
@@ -110,7 +110,7 @@ class FileLayoutConversionITP {
 				.describedAs("layout reported as stored after conversion")
 				.isTrue();
 
-		final PersistableLayout restored;
+		final LayoutState restoredLayoutState;
 
 		try (
 				final LayoutStorage layoutStorage =
@@ -121,14 +121,14 @@ class FileLayoutConversionITP {
 				final InputStream inputStream =
 						layoutStorage.openInputStream()
 		) {
-			restored = layoutCodec.decode(inputStream);
+			restoredLayoutState = layoutCodec.decode(inputStream);
 		}
 
-		assertThat(restored.displayName())
+		assertThat(restoredLayoutState.displayName())
 				.describedAs("display name restored from converted layout")
 				.isEqualTo(DISPLAY_NAME);
 
-		assertThat(restored.bentoStates())
+		assertThat(restoredLayoutState.bentoStates())
 				.describedAs("Bento states restored from converted layout")
 				.usingRecursiveComparison()
 				.isEqualTo(original);
@@ -151,7 +151,7 @@ class FileLayoutConversionITP {
 				storageProvider,
 				layoutCodec,
 				LAYOUT_IDENTIFIER,
-				new PersistableLayout(
+				new LayoutState(
 						"TCP/IP Debug",
 						createBentoStates(),
 						"Debugging",
@@ -159,13 +159,13 @@ class FileLayoutConversionITP {
 				)
 		);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				readLayout(storageProvider, layoutCodec, LAYOUT_IDENTIFIER);
 
-		assertThat(restored.displayName())
+		assertThat(restoredLayoutState.displayName())
 				.describedAs("display name restored from a grouped layout")
 				.isEqualTo("TCP/IP Debug");
-		assertThat(restored.group())
+		assertThat(restoredLayoutState.group())
 				.describedAs("group restored from a grouped layout")
 				.isEqualTo("Debugging");
 	}
@@ -188,40 +188,40 @@ class FileLayoutConversionITP {
 				storageProvider,
 				layoutCodec,
 				GROUP_CATALOG_LAYOUT_IDENTIFIER,
-				PersistableLayout.ofGroups(List.of("Debugging", "Presentation"))
+				LayoutState.ofGroups(List.of("Debugging", "Presentation"))
 		);
 
 		assertThat(storageProvider.getLayoutIdentifiers(codecIdentifier))
 				.describedAs("layouts the destination reports")
 				.contains(GROUP_CATALOG_LAYOUT_IDENTIFIER);
 
-		final PersistableLayout restored = readLayout(
+		final LayoutState restoredLayoutState = readLayout(
 				storageProvider,
 				layoutCodec,
 				GROUP_CATALOG_LAYOUT_IDENTIFIER
 		);
 
-		assertThat(restored.groups())
+		assertThat(restoredLayoutState.groups())
 				.describedAs("group catalog restored from a real file")
 				.containsExactly("Debugging", "Presentation");
-		assertThat(restored.bentoStates())
+		assertThat(restoredLayoutState.bentoStates())
 				.describedAs("docking state in the group catalog")
 				.isEmpty();
 	}
 
 	/**
-	 * Writes a layout through real file storage.
+	 * Writes a layoutState through real file storage.
 	 *
 	 * @param storageProvider the storage to write to.
 	 * @param layoutCodec the codec to write with.
-	 * @param layoutIdentifier addresses the layout.
-	 * @param layout what to write.
+	 * @param layoutIdentifier addresses the layoutState.
+	 * @param layoutState what to write.
 	 */
 	private static void writeLayout(
 			final FileLayoutStorageProvider storageProvider,
 			final LayoutCodec layoutCodec,
 			final String layoutIdentifier,
-			final PersistableLayout layout
+			final LayoutState layoutState
 	) throws Exception {
 		try (
 				final LayoutStorage layoutStorage =
@@ -232,7 +232,7 @@ class FileLayoutConversionITP {
 				final OutputStream outputStream =
 						layoutStorage.openOutputStream()
 		) {
-			layoutCodec.encode(layout, outputStream);
+			layoutCodec.encode(layoutState, outputStream);
 		}
 	}
 
@@ -243,7 +243,7 @@ class FileLayoutConversionITP {
 	 * @param layoutCodec the codec to read with.
 	 * @param layoutIdentifier addresses the layout.
 	 */
-	private static PersistableLayout readLayout(
+	private static LayoutState readLayout(
 			final FileLayoutStorageProvider storageProvider,
 			final LayoutCodec layoutCodec,
 			final String layoutIdentifier

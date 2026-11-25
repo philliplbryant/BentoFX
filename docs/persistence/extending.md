@@ -135,18 +135,18 @@ public class YamlLayoutCodec implements LayoutCodec {
 
     @Override
     public void encode(
-            final PersistableLayout layout,
+            final LayoutState layoutState,
             final OutputStream outputStream
     ) throws BentoStateException {
-        // Write layout to outputStream but DO NOT CLOSE IT.
+        // Write layoutState to outputStream but DO NOT CLOSE IT.
         // Whoever opened the stream owns it and should close it.
     }
 
     @Override
-    public PersistableLayout decode(
+    public LayoutState decode(
             final InputStream inputStream
     ) throws BentoStateException {
-        // Either read a PersistableLayout back or throw BentoStateException.
+        // Either read a LayoutState back or throw BentoStateException.
     }
 }
 ```
@@ -201,7 +201,7 @@ Additional considerations:
 
 1. **The codec identifier becomes part of how a layout is addressed.** For example, file-backed storage may join it to the layout identifier to form a file name, so it must be compatible that: see [Choosing Stable Identifiers](guide.md#choosing-stable-identifiers). 
 2. **Changing codec identifier may orphan layouts** already stored under the old one.
-3. **`decode` receives whatever was stored, including nothing useful.** A truncated or invalid encoding must raise `BentoStateException` rather than returning a partly-populated `PersistableLayout`. An exception is treated as "fall back to the default layout" and an incomplete or empty value as "this is the layout".
+3. **`decode` receives whatever was stored, including nothing useful.** A truncated or invalid encoding must raise `BentoStateException` rather than returning a partly-populated `LayoutState`. An exception is treated as "fall back to the default layout" and an incomplete or empty value as "this is the layout".
 
 <h2 id="serviceloader-requirements">What ServiceLoader Requires of a Provider</h2>
 

@@ -7,8 +7,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
 import software.coley.bentofx.persistence.impl.codec.json.JsonLayoutCodec;
@@ -114,7 +114,7 @@ class DatabaseLayoutConversionITP {
 						layoutStorage.openOutputStream()
 		) {
 			layoutCodec.encode(
-					new PersistableLayout(DISPLAY_NAME, original),
+					new LayoutState(DISPLAY_NAME, original),
 					outputStream
 			);
 		}
@@ -126,7 +126,7 @@ class DatabaseLayoutConversionITP {
 				.describedAs("layout reported as stored after conversion")
 				.isTrue();
 
-		final PersistableLayout restored;
+		final LayoutState restoredLayoutState;
 
 		try (
 				final LayoutStorage layoutStorage =
@@ -137,14 +137,14 @@ class DatabaseLayoutConversionITP {
 				final InputStream inputStream =
 						layoutStorage.openInputStream()
 		) {
-			restored = layoutCodec.decode(inputStream);
+			restoredLayoutState = layoutCodec.decode(inputStream);
 		}
 
-		assertThat(restored.displayName())
+		assertThat(restoredLayoutState.displayName())
 				.describedAs("display name restored from converted layout")
 				.isEqualTo(DISPLAY_NAME);
 
-		assertThat(restored.bentoStates())
+		assertThat(restoredLayoutState.bentoStates())
 				.describedAs("Bento states restored from converted layout")
 				.usingRecursiveComparison()
 				.isEqualTo(original);
@@ -166,7 +166,7 @@ class DatabaseLayoutConversionITP {
 		writeLayout(
 				layoutCodec,
 				layoutIdentifier,
-				new PersistableLayout(
+				new LayoutState(
 						"TCP/IP Debug",
 						createBentoStates(),
 						"Debugging",
@@ -174,7 +174,7 @@ class DatabaseLayoutConversionITP {
 				)
 		);
 
-		final PersistableLayout restored =
+		final LayoutState restored =
 				readLayout(layoutCodec, layoutIdentifier);
 
 		assertThat(restored.displayName())
@@ -197,7 +197,7 @@ class DatabaseLayoutConversionITP {
 		writeLayout(
 				layoutCodec,
 				GROUP_CATALOG_LAYOUT_IDENTIFIER,
-				PersistableLayout.ofGroups(List.of("Debugging", "Presentation"))
+				LayoutState.ofGroups(List.of("Debugging", "Presentation"))
 		);
 
 		assertThat(storageProvider.getLayoutIdentifiers(
@@ -206,28 +206,28 @@ class DatabaseLayoutConversionITP {
 				.describedAs("layouts the destination reports")
 				.contains(GROUP_CATALOG_LAYOUT_IDENTIFIER);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				readLayout(layoutCodec, GROUP_CATALOG_LAYOUT_IDENTIFIER);
 
-		assertThat(restored.groups())
+		assertThat(restoredLayoutState.groups())
 				.describedAs("group catalog restored from a real row")
 				.containsExactly("Debugging", "Presentation");
-		assertThat(restored.bentoStates())
+		assertThat(restoredLayoutState.bentoStates())
 				.describedAs("docking state in the group catalog")
 				.isEmpty();
 	}
 
 	/**
-	 * Writes a layout through the real database storage.
+	 * Writes a layoutState through the real database storage.
 	 *
 	 * @param layoutCodec the codec to write with.
-	 * @param layoutIdentifier addresses the layout.
-	 * @param layout what to write.
+	 * @param layoutIdentifier addresses the layoutState.
+	 * @param layoutState what to write.
 	 */
 	private static void writeLayout(
 			final LayoutCodec layoutCodec,
 			final String layoutIdentifier,
-			final PersistableLayout layout
+			final LayoutState layoutState
 	) throws Exception {
 		try (
 				final LayoutStorage layoutStorage =
@@ -238,17 +238,17 @@ class DatabaseLayoutConversionITP {
 				final OutputStream outputStream =
 						layoutStorage.openOutputStream()
 		) {
-			layoutCodec.encode(layout, outputStream);
+			layoutCodec.encode(layoutState, outputStream);
 		}
 	}
 
 	/**
-	 * {@return a layout read back through the real database storage.}
+	 * {@return the {@link LayoutState} read back using the real database storage.}
 	 *
 	 * @param layoutCodec the codec to read with.
 	 * @param layoutIdentifier addresses the layout.
 	 */
-	private static PersistableLayout readLayout(
+	private static LayoutState readLayout(
 			final LayoutCodec layoutCodec,
 			final String layoutIdentifier
 	) throws Exception {

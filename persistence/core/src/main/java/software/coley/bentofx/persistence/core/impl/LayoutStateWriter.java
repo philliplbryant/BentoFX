@@ -3,8 +3,8 @@ package software.coley.bentofx.persistence.core.impl;
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 
 import java.io.ByteArrayOutputStream;
@@ -82,7 +82,7 @@ final class LayoutStateWriter implements AutoCloseable {
 		final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 
 		layoutCodec.encode(
-				new PersistableLayout(
+				new LayoutState(
 						displayName,
 						bentoStateList,
 						group,

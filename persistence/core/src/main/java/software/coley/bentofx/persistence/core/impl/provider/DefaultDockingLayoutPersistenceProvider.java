@@ -8,7 +8,6 @@ import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
@@ -19,6 +18,7 @@ import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvide
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 import software.coley.bentofx.persistence.core.impl.AbstractAutoCloseableLayoutSaver;
 import software.coley.bentofx.persistence.core.impl.DockingLayoutRestorer;
@@ -243,13 +243,13 @@ public class DefaultDockingLayoutPersistenceProvider
 			String group = null;
 
 			try {
-				final PersistableLayout storedLayout = readLayout(
+				final LayoutState storedLayoutState = readLayout(
 						layoutStorageProvider,
 						layoutCodec,
 						layoutIdentifier
 				);
-				displayName = storedLayout.displayName();
-				group = storedLayout.group();
+				displayName = storedLayoutState.displayName();
+				group = storedLayoutState.group();
 			} catch (final BentoStateException e) {
 				logger.warn(
 						"Could not read the stored layout '{}'; listing it " +
@@ -283,7 +283,7 @@ public class DefaultDockingLayoutPersistenceProvider
 	 * @param layoutIdentifier identifies the layout to read.
 	 * @throws BentoStateException when the layout cannot be read or decoded.
 	 */
-	private static PersistableLayout readLayout(
+	private static LayoutState readLayout(
 			final LayoutStorageProvider layoutStorageProvider,
 			final LayoutCodec layoutCodec,
 			final String layoutIdentifier
@@ -307,27 +307,27 @@ public class DefaultDockingLayoutPersistenceProvider
 	}
 
 	/**
-	 * Writes a layout to storage, replacing whatever was there.
+	 * Writes a layoutState to storage, replacing whatever was there.
 	 *
 	 * @param layoutStorageProvider the storage to write to.
 	 * @param layoutCodec the codec to write with.
-	 * @param layoutIdentifier identifies the layout to write.
-	 * @param layout what to write.
-	 * @throws BentoStateException when the layout cannot be written.
+	 * @param layoutIdentifier identifies the layoutState to write.
+	 * @param layoutState what to write.
+	 * @throws BentoStateException when the layoutState cannot be written.
 	 */
 	private static void writeLayout(
 			final LayoutStorageProvider layoutStorageProvider,
 			final LayoutCodec layoutCodec,
 			final String layoutIdentifier,
-			final PersistableLayout layout
+			final LayoutState layoutState
 	) throws BentoStateException {
 
 		// Encoded in full before storage is opened, as LayoutStateWriter does.
 		// Storage commits what was written when its stream closes, so a codec
-		// failing part way through would otherwise replace the stored layout
-		// with a fragment of the new one.
+		// failing part way through would otherwise replace the stored
+		// layoutState with a fragment of the new one.
 		final ByteArrayOutputStream encoded = new ByteArrayOutputStream();
-		layoutCodec.encode(layout, encoded);
+		layoutCodec.encode(layoutState, encoded);
 
 		try (final LayoutStorage layoutStorage =
 					 layoutStorageProvider.getLayoutStorage(
@@ -339,7 +339,7 @@ public class DefaultDockingLayoutPersistenceProvider
 			encoded.writeTo(outputStream);
 		} catch (final IOException e) {
 			throw new BentoStateException(
-					"Could not write the stored layout '"
+					"Could not write the stored LayoutState '"
 							+ layoutIdentifier + "'.",
 					e
 			);
@@ -369,7 +369,7 @@ public class DefaultDockingLayoutPersistenceProvider
 		// output stream truncates what a file-backed layout is held in, so
 		// reading and writing through one open storage would empty the layout
 		// being renamed.
-		final PersistableLayout storedLayout = readLayout(
+		final LayoutState storedLayoutState = readLayout(
 				layoutStorageProvider,
 				layoutCodec,
 				layoutIdentifier
@@ -379,7 +379,7 @@ public class DefaultDockingLayoutPersistenceProvider
 				layoutStorageProvider,
 				layoutCodec,
 				layoutIdentifier,
-				storedLayout.withNaming(
+				storedLayoutState.withNaming(
 						layoutPersistenceProfile.displayName(),
 						layoutPersistenceProfile.group()
 				)
@@ -427,7 +427,7 @@ public class DefaultDockingLayoutPersistenceProvider
 				selectStorageProvider(layoutPersistenceProfile),
 				layoutCodec,
 				GROUP_CATALOG_LAYOUT_IDENTIFIER,
-				PersistableLayout.ofGroups(groups)
+				LayoutState.ofGroups(groups)
 		);
 	}
 
@@ -468,7 +468,7 @@ public class DefaultDockingLayoutPersistenceProvider
 				selectStorageProvider(layoutPersistenceProfile),
 				layoutCodec,
 				ACTIVE_LAYOUT_IDENTIFIER,
-				PersistableLayout.ofActiveLayout(layoutIdentifier)
+				LayoutState.ofActiveLayout(layoutIdentifier)
 		);
 	}
 

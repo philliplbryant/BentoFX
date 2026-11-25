@@ -1,7 +1,7 @@
 package software.coley.bentofx.persistence.testfixtures.codec;
 
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -26,14 +26,14 @@ public record DoNothingLayoutCodec(String identifier) implements LayoutCodec {
 	}
 
 	/**
-	 * Discards the supplied layout, writing nothing.
+	 * Discards the supplied layoutState, writing nothing.
 	 *
-	 * @param layout ignored.
+	 * @param layoutState ignored.
 	 * @param outputStream ignored, and left unwritten.
 	 */
 	@Override
 	public void encode(
-			final PersistableLayout layout,
+			final LayoutState layoutState,
 			final OutputStream outputStream
 	) {
 		// no-op
@@ -45,9 +45,9 @@ public record DoNothingLayoutCodec(String identifier) implements LayoutCodec {
 	 * @param inputStream ignored, and left unread.
 	 */
 	@Override
-	public PersistableLayout decode(
+	public LayoutState decode(
 			final InputStream inputStream
 	) {
-		return PersistableLayout.of(List.of());
+		return LayoutState.of(List.of());
 	}
 }

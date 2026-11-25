@@ -3,8 +3,8 @@ package software.coley.bentofx.persistence.testfixtures.codec;
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,11 +42,11 @@ public final class ThreadRecordingLayoutCodec implements LayoutCodec {
 
 	@Override
 	public synchronized void encode(
-			final PersistableLayout layout,
+			final LayoutState layoutState,
 			final OutputStream outputStream
 	) throws BentoStateException {
 		encodeThread.set(Thread.currentThread());
-		encodedStates = layout.bentoStates();
+		encodedStates = layoutState.bentoStates();
 
 		// Also what decode returns. A codec whose halves are not inverses hands a
 		// test that saves and then restores an empty layout and no error.
@@ -56,11 +56,11 @@ public final class ThreadRecordingLayoutCodec implements LayoutCodec {
 	}
 
 	@Override
-	public synchronized PersistableLayout decode(
+	public synchronized LayoutState decode(
 			final InputStream inputStream
 	) throws BentoStateException {
 		decodeThread.set(Thread.currentThread());
-		return PersistableLayout.of(decodedStates);
+		return LayoutState.of(decodedStates);
 	}
 
 	/**

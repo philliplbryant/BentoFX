@@ -3,7 +3,7 @@ package software.coley.bentofx.persistence.impl.codec.json;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.BentoStateMapper;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockingLayoutDto;
 
@@ -50,14 +50,14 @@ public final class JsonLayoutCodec implements LayoutCodec {
 
 	@Override
 	public void encode(
-			final PersistableLayout layout,
+			final LayoutState layoutState,
 			final OutputStream outputStream
 	) throws BentoStateException {
 
 		try {
 
 			final DockingLayoutDto dockingLayoutDto =
-					BentoStateMapper.toDto(layout);
+					BentoStateMapper.toDto(layoutState);
 			mapper.writeValue(outputStream, dockingLayoutDto);
 		} catch (final IOException | RuntimeException e) {
 
@@ -69,7 +69,7 @@ public final class JsonLayoutCodec implements LayoutCodec {
 	}
 
 	@Override
-	public PersistableLayout decode(
+	public LayoutState decode(
 			final InputStream inputStream
 	) throws BentoStateException {
 		try {

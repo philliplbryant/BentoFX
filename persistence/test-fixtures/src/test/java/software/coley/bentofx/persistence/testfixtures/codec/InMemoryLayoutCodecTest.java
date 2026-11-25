@@ -2,9 +2,9 @@ package software.coley.bentofx.persistence.testfixtures.codec;
 
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -27,11 +27,11 @@ class InMemoryLayoutCodecTest {
 		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
 		codec.encode(
-				new PersistableLayout(DISPLAY_NAME, List.of(state)),
+				new LayoutState(DISPLAY_NAME, List.of(state)),
 				outputStream
 		);
 
-		final PersistableLayout decoded = codec.decode(
+		final LayoutState decoded = codec.decode(
 				new ByteArrayInputStream(outputStream.toByteArray())
 		);
 
@@ -66,7 +66,7 @@ class InMemoryLayoutCodecTest {
 		final BentoState state = new BentoStateBuilder(BENTO_IDENTIFIER).build();
 		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-		writer.encode(PersistableLayout.of(List.of(state)), outputStream);
+		writer.encode(LayoutState.of(List.of(state)), outputStream);
 
 		assertThatThrownBy(() -> reader.decode(new ByteArrayInputStream(outputStream.toByteArray())))
 				.describedAs("decoding a token another codec instance wrote")

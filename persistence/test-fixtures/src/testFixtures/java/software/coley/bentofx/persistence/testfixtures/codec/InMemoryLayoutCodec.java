@@ -2,8 +2,8 @@ package software.coley.bentofx.persistence.testfixtures.codec;
 
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,9 +31,9 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 	private static final String IDENTIFIER = "memory";
 	private static final String TOKEN_PREFIX = "bento-layout-";
 
-	private final Map<String, PersistableLayout> encodedLayouts =
+	private final Map<String, LayoutState> encodedLayouts =
 			new HashMap<>();
-	private final List<PersistableLayout> encodeCalls = new ArrayList<>();
+	private final List<LayoutState> encodeCalls = new ArrayList<>();
 	private int nextToken = 0;
 
 	@Override
@@ -43,13 +43,13 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 
 	@Override
 	public synchronized void encode(
-			final PersistableLayout layout,
+			final LayoutState layoutState,
 			final OutputStream outputStream
 	) throws BentoStateException {
 		final String token = TOKEN_PREFIX + nextToken++;
 
-		encodedLayouts.put(token, layout);
-		encodeCalls.add(layout);
+		encodedLayouts.put(token, layoutState);
+		encodeCalls.add(layoutState);
 
 		try {
 			outputStream.write(token.getBytes(StandardCharsets.UTF_8));
@@ -62,7 +62,7 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 	}
 
 	@Override
-	public synchronized PersistableLayout decode(
+	public synchronized LayoutState decode(
 			final InputStream inputStream
 	) throws BentoStateException {
 		final String token;
@@ -77,10 +77,10 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 		}
 
 		if (token.isEmpty()) {
-			return PersistableLayout.of(List.of());
+			return LayoutState.of(List.of());
 		}
 
-		final PersistableLayout layout = encodedLayouts.get(token);
+		final LayoutState layout = encodedLayouts.get(token);
 		if (layout == null) {
 			throw new BentoStateException(
 					"Input stream was not encoded by this InMemoryLayoutCodec"
@@ -91,19 +91,20 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 	}
 
 	/**
+	 * TODO BENTO-13: Delete this unused method?
 	 * Seeds the codec with a layout and writes the matching token to the
 	 * supplied output stream, so that a later {@link #decode(InputStream)} of
 	 * those bytes returns it. Useful when testing restore-only code.
 	 *
-	 * @param layout the layout later decodes return for the written bytes.
+	 * @param layoutState the layout later decodes return for the written bytes.
 	 * @param outputStream output stream to receive the token.
 	 * @throws BentoStateException on error.
 	 */
 	public void writeEncoded(
-			final PersistableLayout layout,
+			final LayoutState layoutState,
 			final OutputStream outputStream
 	) throws BentoStateException {
-		encode(layout, outputStream);
+		encode(layoutState, outputStream);
 	}
 
 	/**
@@ -118,7 +119,7 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 			final List<BentoState> bentoStates,
 			final OutputStream outputStream
 	) throws BentoStateException {
-		encode(PersistableLayout.of(bentoStates), outputStream);
+		encode(LayoutState.of(bentoStates), outputStream);
 	}
 
 	/**
@@ -138,7 +139,7 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 	 */
 	public synchronized List<List<BentoState>> getEncodeCalls() {
 		return encodeCalls.stream()
-				.map(PersistableLayout::bentoStates)
+				.map(LayoutState::bentoStates)
 				.toList();
 	}
 
@@ -146,7 +147,7 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 	 * @return the layouts handed to every encode call, in call order, for a
 	 * test that also cares about the display name.
 	 */
-	public synchronized List<PersistableLayout> getEncodedLayouts() {
+	public synchronized List<LayoutState> getEncodedLayouts() {
 		return List.copyOf(encodeCalls);
 	}
 }

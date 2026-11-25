@@ -19,7 +19,7 @@ Persistence is expressed as immutable-ish *state* objects rather than direct ser
 - `DockingLayout` is the application-facing restored layout. It contains one or more `BentoLayout` instances.
 - `BentoLayout` contains runtime `DockContainerRootBranch` and `DragDropStage` instances for a single `Bento`.
 - `BentoState` is the serializable state for a persisted `Bento`.
-- `PersistableLayout` is what a codec encodes and decodes: the `BentoState` list plus the layout-level metadata, which includes an optional display name and group. See [Managing Layouts](layouts.md) for how those are used.
+- `LayoutState` is what a codec encodes and decodes: the `BentoState` list plus the layout-level metadata, which includes an optional display name and group. See [Managing Layouts](layouts.md) for how those are used.
 - `DockContainerRootBranchState`, `DockContainerBranchState`, and `DockContainerLeafState` represent the container tree.
 - `DockableState` represents the information needed to reconstruct a runtime `Dockable`.
 - `DragDropStageState` represents secondary drag/drop stages and contains a root-branch state.

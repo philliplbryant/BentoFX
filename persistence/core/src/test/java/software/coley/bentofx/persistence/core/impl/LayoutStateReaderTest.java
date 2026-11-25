@@ -4,9 +4,9 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 
 import java.io.ByteArrayInputStream;
@@ -114,14 +114,14 @@ class LayoutStateReaderTest {
 
 		@Override
 		public void encode(
-				final PersistableLayout layout,
+				final LayoutState layoutState,
 				final OutputStream outputStream
 		) {
 			// no-op
 		}
 
 		@Override
-		public PersistableLayout decode(
+		public LayoutState decode(
 				final InputStream inputStream
 		) throws BentoStateException {
 			if (decodeException != null) {
@@ -136,7 +136,7 @@ class LayoutStateReaderTest {
 			} catch (final IOException e) {
 				throw new BentoStateException("Could not read test input", e);
 			}
-			return PersistableLayout.of(decodedBentoStates);
+			return LayoutState.of(decodedBentoStates);
 		}
 
 		@Nullable

@@ -1,4 +1,4 @@
-package software.coley.bentofx.persistence.core.api.codec;
+package software.coley.bentofx.persistence.core.api.state;
 
 import org.junit.jupiter.api.Test;
 
@@ -6,23 +6,23 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class PersistableLayoutTest {
+class LayoutStateTest {
 
 	@Test
 	void findDisplayNameReturnsTheDisplayNameWhenPresent() {
-		final PersistableLayout layout =
-				new PersistableLayout("Multi-Monitor", List.of());
+		final LayoutState layoutState =
+				new LayoutState("Multi-Monitor", List.of());
 
-		assertThat(layout.findDisplayName())
+		assertThat(layoutState.findDisplayName())
 				.describedAs("findDisplayName() with a display name")
 				.contains("Multi-Monitor");
 	}
 
 	@Test
 	void findDisplayNameIsEmptyWhenTheLayoutHasNoDisplayName() {
-		final PersistableLayout layout = PersistableLayout.of(List.of());
+		final LayoutState layoutState = LayoutState.of(List.of());
 
-		assertThat(layout.findDisplayName())
+		assertThat(layoutState.findDisplayName())
 				.describedAs("findDisplayName() with no display name")
 				.isEmpty();
 	}

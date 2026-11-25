@@ -3,12 +3,12 @@ package software.coley.bentofx.persistence.impl.codec.xml;
 import javafx.application.Platform;
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.BentoStateMapper;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockingLayoutDto;
 
@@ -45,7 +45,7 @@ class XmlLayoutCodecTest {
 	void encodeWrapsAnIOExceptionAsBentoStateException() {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 		final IOException writeFailure = new IOException("disk full");
-		final OutputStream failingOutputStream = new OutputStream() {
+		try(final OutputStream failingOutputStream = new OutputStream()) {
 			@Override
 			public void write(final int b) throws IOException {
 				throw writeFailure;
@@ -53,7 +53,7 @@ class XmlLayoutCodecTest {
 		};
 
 		assertThatThrownBy(() ->
-				codec.encode(PersistableLayout.of(createStates()), failingOutputStream)
+				codec.encode(LayoutState.of(createStates()), failingOutputStream)
 		)
 				.describedAs("encode with a failing output stream")
 				.isInstanceOf(BentoStateException.class)
@@ -68,7 +68,7 @@ class XmlLayoutCodecTest {
 		final List<BentoState> states = createStates();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(states), out);
+		codec.encode(LayoutState.of(states), out);
 
 		final String xml = out.toString(StandardCharsets.UTF_8);
 
@@ -125,7 +125,7 @@ class XmlLayoutCodecTest {
 		final List<BentoState> original = createBentoStates();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(original), out);
+		codec.encode(LayoutState.of(original), out);
 
 		final String encoded = out.toString(StandardCharsets.UTF_8);
 		final String withUnknownContent = encoded
@@ -162,7 +162,7 @@ class XmlLayoutCodecTest {
 		final List<BentoState> original = createBentoStates();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(original), out);
+		codec.encode(LayoutState.of(original), out);
 
 		final List<BentoState> restored = codec.decode(
 				new ByteArrayInputStream(out.toByteArray())
@@ -179,7 +179,7 @@ class XmlLayoutCodecTest {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(createStates()), out);
+		codec.encode(LayoutState.of(createStates()), out);
 
 		assertThat(out.toString(StandardCharsets.UTF_8))
 				.describedAs("encoded XML schema version metadata")
@@ -244,7 +244,7 @@ class XmlLayoutCodecTest {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(mixedRootStates()), out);
+		codec.encode(LayoutState.of(mixedRootStates()), out);
 
 		final List<BentoState> restored = codec.decode(
 				new ByteArrayInputStream(out.toByteArray())
@@ -264,7 +264,7 @@ class XmlLayoutCodecTest {
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		codec.encode(
-				new PersistableLayout("Multi-Monitor", createBentoStates()),
+				new LayoutState("Multi-Monitor", createBentoStates()),
 				out
 		);
 
@@ -279,7 +279,7 @@ class XmlLayoutCodecTest {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(createBentoStates()), out);
+		codec.encode(LayoutState.of(createBentoStates()), out);
 
 		assertThat(codec.decode(new ByteArrayInputStream(out.toByteArray()))
 				.displayName())
@@ -298,7 +298,7 @@ class XmlLayoutCodecTest {
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		codec.encode(
-				new PersistableLayout(
+				new LayoutState(
 						"TCP/IP Debug",
 						createBentoStates(),
 						"Debugging",
@@ -307,13 +307,13 @@ class XmlLayoutCodecTest {
 				out
 		);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				codec.decode(new ByteArrayInputStream(out.toByteArray()));
 
-		assertThat(restored.displayName())
+		assertThat(restoredLayoutState.displayName())
 				.describedAs("display name restored from XML")
 				.isEqualTo("TCP/IP Debug");
-		assertThat(restored.group())
+		assertThat(restoredLayoutState.group())
 				.describedAs("group restored from XML")
 				.isEqualTo("Debugging");
 	}
@@ -327,20 +327,20 @@ class XmlLayoutCodecTest {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(createBentoStates()), out);
+		codec.encode(LayoutState.of(createBentoStates()), out);
 
 		assertThat(out.toString(StandardCharsets.UTF_8))
 				.describedAs("XML for a layout in no group")
 				.doesNotContain("<" + GROUP_ELEMENT_NAME + ">")
 				.doesNotContain("<" + GROUP_LIST_ELEMENT_NAME);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				codec.decode(new ByteArrayInputStream(out.toByteArray()));
 
-		assertThat(restored.group())
+		assertThat(restoredLayoutState.group())
 				.describedAs("group from a layout saved without one")
 				.isNull();
-		assertThat(restored.groups())
+		assertThat(restoredLayoutState.groups())
 				.describedAs("catalog from a layout saved without one")
 				.isEmpty();
 	}
@@ -351,17 +351,17 @@ class XmlLayoutCodecTest {
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		codec.encode(
-				PersistableLayout.ofGroups(List.of("Debugging", "Presentation")),
+				LayoutState.ofGroups(List.of("Debugging", "Presentation")),
 				out
 		);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				codec.decode(new ByteArrayInputStream(out.toByteArray()));
 
-		assertThat(restored.groups())
+		assertThat(restoredLayoutState.groups())
 				.describedAs("group catalog restored from XML")
 				.containsExactly("Debugging", "Presentation");
-		assertThat(restored.bentoStates())
+		assertThat(restoredLayoutState.bentoStates())
 				.describedAs("state in a group catalog")
 				.isEmpty();
 	}
@@ -383,19 +383,19 @@ class XmlLayoutCodecTest {
 				</dockingLayout>
 				""";
 
-		final PersistableLayout restored = new XmlLayoutCodec().decode(
+		final LayoutState restoredLayoutState = new XmlLayoutCodec().decode(
 				new ByteArrayInputStream(
 						versionOneLayout.getBytes(StandardCharsets.UTF_8)
 				)
 		);
 
-		assertThat(restored.displayName())
+		assertThat(restoredLayoutState.displayName())
 				.describedAs("display name from a version 1 layout")
 				.isEqualTo("Multi-Monitor");
-		assertThat(restored.group())
+		assertThat(restoredLayoutState.group())
 				.describedAs("group from a version 1 layout")
 				.isNull();
-		assertThat(restored.groups())
+		assertThat(restoredLayoutState.groups())
 				.describedAs("catalog from a version 1 layout")
 				.isEmpty();
 	}

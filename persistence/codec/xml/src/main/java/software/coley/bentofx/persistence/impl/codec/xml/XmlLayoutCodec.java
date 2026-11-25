@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.BentoStateMapper;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockingLayoutDto;
 import software.coley.bentofx.persistence.impl.codec.xml.mixins.XmlMapperMixins;
@@ -52,11 +52,11 @@ public final class XmlLayoutCodec implements LayoutCodec {
 
 	@Override
 	public void encode(
-			final PersistableLayout layout,
+			final LayoutState layoutState,
 			final OutputStream outputStream
 	) throws BentoStateException {
 		try {
-			final DockingLayoutDto dto = BentoStateMapper.toDto(layout);
+			final DockingLayoutDto dto = BentoStateMapper.toDto(layoutState);
 			mapper.writeValue(outputStream, dto);
 		} catch (final IOException | RuntimeException e) {
 			throw new BentoStateException("Failed to encode layout as XML", e);
@@ -64,7 +64,7 @@ public final class XmlLayoutCodec implements LayoutCodec {
 	}
 
 	@Override
-	public PersistableLayout decode(
+	public LayoutState decode(
 			final InputStream inputStream
 	) throws BentoStateException {
 		try {

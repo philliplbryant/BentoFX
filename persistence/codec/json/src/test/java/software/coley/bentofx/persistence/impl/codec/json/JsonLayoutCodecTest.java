@@ -3,12 +3,12 @@ package software.coley.bentofx.persistence.impl.codec.json;
 import javafx.application.Platform;
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.BentoStateMapper;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockingLayoutDto;
 
@@ -45,7 +45,7 @@ class JsonLayoutCodecTest {
 		final List<BentoState> states = createStates();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(states), out);
+		codec.encode(LayoutState.of(states), out);
 
 		final String json = out.toString(StandardCharsets.UTF_8);
 
@@ -59,7 +59,7 @@ class JsonLayoutCodecTest {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(createStates()), out);
+		codec.encode(LayoutState.of(createStates()), out);
 
 		// JSON needs no wrapping element: the layout's own fields sit at the top
 		// level, so the shared root element name should not appear at all.
@@ -75,7 +75,7 @@ class JsonLayoutCodecTest {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(emptyRootStates()), out);
+		codec.encode(LayoutState.of(emptyRootStates()), out);
 
 		// The DTO list fields are never null, so only NON_EMPTY keeps a layout
 		// with nothing in it from writing a line per empty list.
@@ -91,7 +91,7 @@ class JsonLayoutCodecTest {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(scrambledDividerStates()), out);
+		codec.encode(LayoutState.of(scrambledDividerStates()), out);
 
 		final String json = out.toString(StandardCharsets.UTF_8);
 
@@ -118,9 +118,9 @@ class JsonLayoutCodecTest {
 				throw writeFailure;
 			}
 		};
-		final PersistableLayout layout = PersistableLayout.of(createStates());
+		final LayoutState layoutState = LayoutState.of(createStates());
 
-		assertThatThrownBy(() -> codec.encode(layout, failingOutputStream))
+		assertThatThrownBy(() -> codec.encode(layoutState, failingOutputStream))
 				.describedAs("encode with a failing output stream")
 				.isInstanceOf(BentoStateException.class)
 				.hasMessageContaining("Failed to encode layout as JSON")
@@ -244,7 +244,7 @@ class JsonLayoutCodecTest {
 		final List<BentoState> original = createBentoStates();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(original), out);
+		codec.encode(LayoutState.of(original), out);
 
 		final String encoded = out.toString(StandardCharsets.UTF_8);
 		final String withUnknownProperties = encoded
@@ -285,7 +285,7 @@ class JsonLayoutCodecTest {
 		final List<BentoState> original = createBentoStates();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(original), out);
+		codec.encode(LayoutState.of(original), out);
 
 		final List<BentoState> restored = codec.decode(
 				new ByteArrayInputStream(out.toByteArray())
@@ -303,7 +303,7 @@ class JsonLayoutCodecTest {
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		codec.encode(
-				new PersistableLayout("Multi-Monitor", createBentoStates()),
+				new LayoutState("Multi-Monitor", createBentoStates()),
 				out
 		);
 
@@ -318,7 +318,7 @@ class JsonLayoutCodecTest {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(createBentoStates()), out);
+		codec.encode(LayoutState.of(createBentoStates()), out);
 
 		assertThat(codec.decode(new ByteArrayInputStream(out.toByteArray()))
 				.displayName())
@@ -337,7 +337,7 @@ class JsonLayoutCodecTest {
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		codec.encode(
-				new PersistableLayout(
+				new LayoutState(
 						"TCP/IP Debug",
 						createBentoStates(),
 						"Debugging",
@@ -346,13 +346,13 @@ class JsonLayoutCodecTest {
 				out
 		);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				codec.decode(new ByteArrayInputStream(out.toByteArray()));
 
-		assertThat(restored.displayName())
+		assertThat(restoredLayoutState.displayName())
 				.describedAs("display name restored from JSON")
 				.isEqualTo("TCP/IP Debug");
-		assertThat(restored.group())
+		assertThat(restoredLayoutState.group())
 				.describedAs("group restored from JSON")
 				.isEqualTo("Debugging");
 	}
@@ -362,7 +362,7 @@ class JsonLayoutCodecTest {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(createBentoStates()), out);
+		codec.encode(LayoutState.of(createBentoStates()), out);
 
 		assertThat(out.toString(StandardCharsets.UTF_8))
 				.describedAs("JSON for a layout in no group")
@@ -380,17 +380,17 @@ class JsonLayoutCodecTest {
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		codec.encode(
-				PersistableLayout.ofGroups(List.of("Debugging", "Presentation")),
+				LayoutState.ofGroups(List.of("Debugging", "Presentation")),
 				out
 		);
 
-		final PersistableLayout restored =
+		final LayoutState restoredLayoutState =
 				codec.decode(new ByteArrayInputStream(out.toByteArray()));
 
-		assertThat(restored.groups())
+		assertThat(restoredLayoutState.groups())
 				.describedAs("group catalog restored from JSON")
 				.containsExactly("Debugging", "Presentation");
-		assertThat(restored.bentoStates())
+		assertThat(restoredLayoutState.bentoStates())
 				.describedAs("state in a group catalog")
 				.isEmpty();
 	}
@@ -412,7 +412,7 @@ class JsonLayoutCodecTest {
 				}
 				""";
 
-		final PersistableLayout restored = new JsonLayoutCodec().decode(
+		final LayoutState restored = new JsonLayoutCodec().decode(
 				new ByteArrayInputStream(
 						versionOneLayout.getBytes(StandardCharsets.UTF_8)
 				)
@@ -434,7 +434,7 @@ class JsonLayoutCodecTest {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
-		codec.encode(PersistableLayout.of(mixedRootStates()), out);
+		codec.encode(LayoutState.of(mixedRootStates()), out);
 
 		final List<BentoState> restored = codec.decode(
 				new ByteArrayInputStream(out.toByteArray())

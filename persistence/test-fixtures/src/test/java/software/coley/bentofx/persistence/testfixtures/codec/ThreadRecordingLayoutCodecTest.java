@@ -2,9 +2,9 @@ package software.coley.bentofx.persistence.testfixtures.codec;
 
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -23,7 +23,7 @@ class ThreadRecordingLayoutCodecTest {
 		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 		final Thread currentThread = Thread.currentThread();
 
-		codec.encode(PersistableLayout.of(List.of(state)), outputStream);
+		codec.encode(LayoutState.of(List.of(state)), outputStream);
 
 		assertThat(codec.getEncodeThread())
 				.describedAs("codec.getEncodeThread()")
@@ -42,7 +42,7 @@ class ThreadRecordingLayoutCodecTest {
 		final BentoState state = new BentoStateBuilder(BENTO_IDENTIFIER).build();
 		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-		codec.encode(PersistableLayout.of(List.of(state)), outputStream);
+		codec.encode(LayoutState.of(List.of(state)), outputStream);
 
 		assertThat(codec.decode(
 				new ByteArrayInputStream(outputStream.toByteArray()))

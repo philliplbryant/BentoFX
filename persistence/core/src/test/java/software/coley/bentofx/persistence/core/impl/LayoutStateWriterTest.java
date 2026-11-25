@@ -4,9 +4,9 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
 
 import java.io.ByteArrayInputStream;
@@ -135,14 +135,14 @@ class LayoutStateWriterTest {
 
 		@Override
 		public void encode(
-				final PersistableLayout layout,
+				final LayoutState layoutState,
 				final OutputStream outputStream
 		) throws BentoStateException {
 			if (encodeException != null) {
 				throw encodeException;
 			}
 
-			encodedBentoStates = List.copyOf(layout.bentoStates());
+			encodedBentoStates = List.copyOf(layoutState.bentoStates());
 			try {
 				outputStream.write(ENCODED_LAYOUT.getBytes(StandardCharsets.UTF_8));
 			} catch (final IOException e) {
@@ -151,8 +151,8 @@ class LayoutStateWriterTest {
 		}
 
 		@Override
-		public PersistableLayout decode(final InputStream inputStream) {
-			return PersistableLayout.of(List.of());
+		public LayoutState decode(final InputStream inputStream) {
+			return LayoutState.of(List.of());
 		}
 
 		@Nullable

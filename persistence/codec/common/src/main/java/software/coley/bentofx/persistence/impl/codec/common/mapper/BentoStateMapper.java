@@ -2,7 +2,6 @@ package software.coley.bentofx.persistence.impl.codec.common.mapper;
 
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
@@ -16,6 +15,7 @@ import software.coley.bentofx.persistence.core.api.state.DockableState;
 import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.BentoStateDto;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DividerPositionDto;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockContainerBranchDto;
@@ -52,21 +52,21 @@ public final class BentoStateMapper {
 	}
 
 	/**
-	 * Maps a {@link PersistableLayout} to a {@link DockingLayoutDto}.
+	 * Maps a {@link LayoutState} to a {@link DockingLayoutDto}.
 	 *
-	 * @param layout the {@link PersistableLayout} to map.
+	 * @param layoutState the {@link LayoutState} to map.
 	 * @return the {@link DockingLayoutDto} mapped from the
-	 * {@link PersistableLayout}.
+	 * {@link LayoutState}.
 	 */
 	public static DockingLayoutDto toDto(
-			final PersistableLayout layout
+			final LayoutState layoutState
 	) {
-		requireNonNull(layout, "layout");
+		requireNonNull(layoutState, "layoutState");
 
 		final DockingLayoutDto dockingLayoutDto = new DockingLayoutDto();
-		dockingLayoutDto.metadata = createMetadata(layout);
+		dockingLayoutDto.metadata = createMetadata(layoutState);
 
-		for (final BentoState state : layout.bentoStates()) {
+		for (final BentoState state : layoutState.bentoStates()) {
 			dockingLayoutDto.bentoStates.add(toDto(state));
 		}
 
@@ -80,7 +80,7 @@ public final class BentoStateMapper {
 	 * @return the metadata DTO.
 	 */
 	private static LayoutMetadataDto createMetadata(
-			final PersistableLayout layout
+			final LayoutState layout
 	) {
 		final LayoutMetadataDto metadata = new LayoutMetadataDto();
 		metadata.schemaVersion = DockingLayoutDto.getCurrentSchemaVersion();
@@ -344,11 +344,11 @@ public final class BentoStateMapper {
 	}
 
 	/**
-	 * Maps a {@link DockingLayoutDto} to a {@link PersistableLayout}.
+	 * Maps a {@link DockingLayoutDto} to a {@link LayoutState}.
 	 *
 	 * @param dockingLayoutDto the {@link DockingLayoutDto} to map.
 	 *
-	 * @return the {@link PersistableLayout} mapped from the
+	 * @return the {@link LayoutState} mapped from the
 	 * {@link DockingLayoutDto}.
 	 *
 	 * @throws BentoStateException when the layout declares no schema version, or
@@ -358,7 +358,7 @@ public final class BentoStateMapper {
 	// BentoStateException. A stream would have to wrap it in an unchecked
 	// exception and unwrap it again, which is harder to follow than the loop.
 	@SuppressWarnings("java:S9391")
-	public static PersistableLayout fromDto(
+	public static LayoutState fromDto(
 			final DockingLayoutDto dockingLayoutDto
 	) throws BentoStateException {
 		requireNonNull(dockingLayoutDto, "dockingLayoutDto");
@@ -375,7 +375,7 @@ public final class BentoStateMapper {
 		// The last two are optional in the stored form. Absent, they decode as no
 		// group and no catalog rather than as a fault, which is what keeps a
 		// layout saved without either one restorable.
-		return new PersistableLayout(
+		return new LayoutState(
 				metadata.displayName,
 				bentoStateList,
 				metadata.group,

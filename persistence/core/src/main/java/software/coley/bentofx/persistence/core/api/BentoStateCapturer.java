@@ -1,8 +1,8 @@
 package software.coley.bentofx.persistence.core.api;
 
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.impl.DefaultBentoStateCapturer;
 
 import java.util.List;
@@ -19,7 +19,7 @@ import java.util.Objects;
  * {@link software.coley.bentofx.persistence.core.api.storage.LayoutStorage}; a
  * provider that wants structured relational storage calls {@link #capture()}
  * directly and decomposes the result into its own schema. See {@link
- * PersistableLayout} for the record a codec would normally wrap this output
+ * LayoutState} for the record a codec would normally wrap this output
  * in before encoding.</p>
  *
  * <p>JavaFX Application Thread only. {@link #capture()} reads container tree,

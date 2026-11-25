@@ -2,7 +2,6 @@ package software.coley.bentofx.persistence.impl.codec.common.mapper;
 
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.codec.PersistableLayout;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
@@ -16,6 +15,7 @@ import software.coley.bentofx.persistence.core.api.state.DockableState;
 import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
+import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.BentoStateDto;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockContainerBranchDto;
 import software.coley.bentofx.persistence.impl.codec.common.mapper.dto.DockContainerLeafDto;
@@ -84,7 +84,7 @@ class BentoStateMapperTest {
 
 		// Perform Domain to DTO Mapping
 		final DockingLayoutDto dto =
-				BentoStateMapper.toDto(PersistableLayout.of(bentoStates));
+				BentoStateMapper.toDto(LayoutState.of(bentoStates));
 
 		// Validate the DTO
 		assertThat(dto)
@@ -239,7 +239,7 @@ class BentoStateMapperTest {
 
 		final List<BentoState> roundTripped = BentoStateMapper.fromDto(
 				BentoStateMapper.toDto(
-						PersistableLayout.of(List.of(bentoState))
+						LayoutState.of(List.of(bentoState))
 				)
 		).bentoStates();
 
@@ -284,7 +284,7 @@ class BentoStateMapperTest {
 				.build();
 
 		final List<BentoState> roundTripped = BentoStateMapper.fromDto(
-				BentoStateMapper.toDto(PersistableLayout.of(List.of(bentoState)))
+				BentoStateMapper.toDto(LayoutState.of(List.of(bentoState)))
 		).bentoStates();
 
 		final DockContainerBranchState roundTrippedOuter =
@@ -333,12 +333,12 @@ class BentoStateMapperTest {
 		dto.metadata.group = "Debugging";
 		dto.metadata.groups = List.of("Debugging", "Presentation");
 
-		final PersistableLayout layout = BentoStateMapper.fromDto(dto);
+		final LayoutState layoutState = BentoStateMapper.fromDto(dto);
 
-		assertThat(layout.group())
+		assertThat(layoutState.group())
 				.describedAs("group read from metadata")
 				.isEqualTo("Debugging");
-		assertThat(layout.groups())
+		assertThat(layoutState.groups())
 				.describedAs("group catalog read from metadata")
 				.containsExactly("Debugging", "Presentation");
 	}
@@ -358,16 +358,16 @@ class BentoStateMapperTest {
 		dto.metadata.displayName = "Multi-Monitor";
 		dto.metadata.group = null;
 
-		final PersistableLayout layout = BentoStateMapper.fromDto(dto);
+		final LayoutState layoutState = BentoStateMapper.fromDto(dto);
 
-		assertThat(layout.displayName())
-				.describedAs("display name from a version 1 layout")
+		assertThat(layoutState.displayName())
+				.describedAs("display name from a version 1 layoutState")
 				.isEqualTo("Multi-Monitor");
-		assertThat(layout.group())
-				.describedAs("group from a version 1 layout")
+		assertThat(layoutState.group())
+				.describedAs("group from a version 1 layoutState")
 				.isNull();
-		assertThat(layout.groups())
-				.describedAs("catalog from a version 1 layout")
+		assertThat(layoutState.groups())
+				.describedAs("catalog from a version 1 layoutState")
 				.isEmpty();
 	}
 
