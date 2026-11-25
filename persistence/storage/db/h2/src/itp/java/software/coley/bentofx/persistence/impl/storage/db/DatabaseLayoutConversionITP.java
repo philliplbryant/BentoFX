@@ -57,7 +57,10 @@ class DatabaseLayoutConversionITP {
 	@TempDir
 	private static Path temporaryDirectory;
 
-	private static DatabaseLayoutStorageProvider storageProvider;
+	// Safe to create before the home is redirected: the provider resolves the
+	// database location on each use, not at construction.
+	private static final DatabaseLayoutStorageProvider storageProvider =
+			new DatabaseLayoutStorageProvider();
 
 	/**
 	 * {@return every bundled codec, since one is chosen per layout and both
@@ -76,8 +79,6 @@ class DatabaseLayoutConversionITP {
 				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
 				temporaryDirectory.toString()
 		);
-
-		storageProvider = new DatabaseLayoutStorageProvider();
 	}
 
 	@AfterAll

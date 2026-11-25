@@ -42,24 +42,25 @@ class XmlLayoutCodecTest {
 	}
 
 	@Test
-	void encodeWrapsAnIOExceptionAsBentoStateException() {
+	void encodeWrapsAnIOExceptionAsBentoStateException() throws IOException {
 		final XmlLayoutCodec codec = new XmlLayoutCodec();
 		final IOException writeFailure = new IOException("disk full");
-		final OutputStream failingOutputStream = new OutputStream() {
+
+		try (final OutputStream failingOutputStream = new OutputStream() {
 			@Override
 			public void write(final int b) throws IOException {
 				throw writeFailure;
 			}
-		};
-
-		assertThatThrownBy(() ->
-				codec.encode(LayoutState.of(createStates()), failingOutputStream)
-		)
-				.describedAs("encode with a failing output stream")
-				.isInstanceOf(BentoStateException.class)
-				.hasMessageContaining("Failed to encode layout as XML")
-				.rootCause()
-				.isSameAs(writeFailure);
+		}) {
+			assertThatThrownBy(() ->
+					codec.encode(LayoutState.of(createStates()), failingOutputStream)
+			)
+					.describedAs("encode with a failing output stream")
+					.isInstanceOf(BentoStateException.class)
+					.hasMessageContaining("Failed to encode layout as XML")
+					.rootCause()
+					.isSameAs(writeFailure);
+		}
 	}
 
 	@Test
@@ -208,7 +209,6 @@ class XmlLayoutCodecTest {
 		assertThatThrownBy(() ->
 				codec.decode(new ByteArrayInputStream(
 						xml.getBytes(StandardCharsets.UTF_8)))
-						.bentoStates()
 		)
 				.describedAs("future XML schema version validation")
 				.isInstanceOf(BentoStateException.class)
@@ -232,7 +232,6 @@ class XmlLayoutCodecTest {
 		assertThatThrownBy(() ->
 				codec.decode(new ByteArrayInputStream(
 						xml.getBytes(StandardCharsets.UTF_8)))
-						.bentoStates()
 		)
 				.describedAs("missing Bento identifier validation")
 				.isInstanceOf(BentoStateException.class)

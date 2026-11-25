@@ -114,11 +114,4 @@ public record LayoutState(
 	public Optional<String> findDisplayName() {
 		return Optional.ofNullable(displayName);
 	}
-
-	/**
-	 * {@return the group the layout belongs to, if it belongs to one.}
-	 */
-	public Optional<String> findGroup() {
-		return Optional.ofNullable(group);
-	}
 }

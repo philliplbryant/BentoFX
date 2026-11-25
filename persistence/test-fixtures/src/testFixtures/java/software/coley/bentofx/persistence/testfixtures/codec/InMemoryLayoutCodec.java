@@ -91,23 +91,6 @@ public class InMemoryLayoutCodec implements LayoutCodec {
 	}
 
 	/**
-	 * TODO BENTO-13: Delete this unused method?
-	 * Seeds the codec with a layout and writes the matching token to the
-	 * supplied output stream, so that a later {@link #decode(InputStream)} of
-	 * those bytes returns it. Useful when testing restore-only code.
-	 *
-	 * @param layoutState the layout later decodes return for the written bytes.
-	 * @param outputStream output stream to receive the token.
-	 * @throws BentoStateException on error.
-	 */
-	public void writeEncoded(
-			final LayoutState layoutState,
-			final OutputStream outputStream
-	) throws BentoStateException {
-		encode(layoutState, outputStream);
-	}
-
-	/**
 	 * Seeds the codec with states and writes the matching token, for a test
 	 * that does not care about a display name.
 	 *

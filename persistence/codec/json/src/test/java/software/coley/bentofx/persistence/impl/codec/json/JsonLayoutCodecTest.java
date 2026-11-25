@@ -112,20 +112,21 @@ class JsonLayoutCodecTest {
 	void encodeWrapsAnIOExceptionAsBentoStateException() throws Exception {
 		final JsonLayoutCodec codec = new JsonLayoutCodec();
 		final IOException writeFailure = new IOException("disk full");
-		final OutputStream failingOutputStream = new OutputStream() {
+		final LayoutState layoutState = LayoutState.of(createStates());
+
+		try (final OutputStream failingOutputStream = new OutputStream() {
 			@Override
 			public void write(final int b) throws IOException {
 				throw writeFailure;
 			}
-		};
-		final LayoutState layoutState = LayoutState.of(createStates());
-
-		assertThatThrownBy(() -> codec.encode(layoutState, failingOutputStream))
-				.describedAs("encode with a failing output stream")
-				.isInstanceOf(BentoStateException.class)
-				.hasMessageContaining("Failed to encode layout as JSON")
-				.cause()
-				.isSameAs(writeFailure);
+		}) {
+			assertThatThrownBy(() -> codec.encode(layoutState, failingOutputStream))
+					.describedAs("encode with a failing output stream")
+					.isInstanceOf(BentoStateException.class)
+					.hasMessageContaining("Failed to encode layout as JSON")
+					.cause()
+					.isSameAs(writeFailure);
+		}
 	}
 
 	@Test
@@ -145,7 +146,6 @@ class JsonLayoutCodecTest {
 		assertThatThrownBy(() ->
 				codec.decode(new ByteArrayInputStream(
 						json.getBytes(StandardCharsets.UTF_8)))
-						.bentoStates()
 		)
 				.describedAs("future JSON schema version validation")
 				.isInstanceOf(BentoStateException.class)
@@ -167,7 +167,6 @@ class JsonLayoutCodecTest {
 		assertThatThrownBy(() ->
 				codec.decode(new ByteArrayInputStream(
 						json.getBytes(StandardCharsets.UTF_8)))
-						.bentoStates()
 		)
 				.describedAs("missing Bento identifier validation")
 				.isInstanceOf(BentoStateException.class)
@@ -200,7 +199,6 @@ class JsonLayoutCodecTest {
 		assertThatThrownBy(() ->
 				codec.decode(new ByteArrayInputStream(
 						json.getBytes(StandardCharsets.UTF_8)))
-						.bentoStates()
 		)
 				.describedAs("missing container identifier validation")
 				.isInstanceOf(BentoStateException.class)
@@ -225,7 +223,6 @@ class JsonLayoutCodecTest {
 		assertThatThrownBy(() ->
 				codec.decode(new ByteArrayInputStream(
 						json.getBytes(StandardCharsets.UTF_8)))
-						.bentoStates()
 		)
 				.describedAs("unchecked decode failure reporting")
 				.isInstanceOf(BentoStateException.class)
