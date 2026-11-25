@@ -14,13 +14,13 @@ import software.coley.bentofx.layout.container.DockContainerBranch;
 import software.coley.bentofx.layout.container.DockContainerLeaf;
 import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState.DockContainerBranchStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
@@ -114,17 +114,17 @@ class NestedCollapseRestoreITG {
 		final AtomicReference<Stage> stageReference = new AtomicReference<>();
 
 		robot.interact(() -> {
-			final Map<String, DockableState> dockableStates = Map.of(
+			final Map<String, DockableContent> dockableContents = Map.of(
 					COLLAPSED_DOCKABLE_ID,
-					createDockableState(COLLAPSED_DOCKABLE_ID),
+					createDockableContent(COLLAPSED_DOCKABLE_ID),
 					OPEN_DOCKABLE_ID,
-					createDockableState(OPEN_DOCKABLE_ID)
+					createDockableContent(OPEN_DOCKABLE_ID)
 			);
 
 			final DockingLayout dockingLayout =
 					new DefaultDockingLayoutRebuilder(
 							new DefaultBentoProvider(new Bento(BENTO_ID)),
-							id -> Optional.ofNullable(dockableStates.get(id)),
+							id -> Optional.ofNullable(dockableContents.get(id)),
 							null,
 							null
 					).rebuild(List.of(createNestedBentoState()));
@@ -170,17 +170,13 @@ class NestedCollapseRestoreITG {
 				new DockContainerLeafStateBuilder(COLLAPSED_LEAF_ID);
 		collapsedLeafBuilder.setSide(LEFT);
 		collapsedLeafBuilder.setCollapsed(true);
-		collapsedLeafBuilder.addChildDockableState(
-				createDockableState(COLLAPSED_DOCKABLE_ID)
-		);
+		collapsedLeafBuilder.addDockableIdentifier(COLLAPSED_DOCKABLE_ID);
 
 		final DockContainerLeafStateBuilder openLeafBuilder =
 				new DockContainerLeafStateBuilder(OPEN_LEAF_ID);
 		openLeafBuilder.setSide(LEFT);
 		openLeafBuilder.setCollapsed(false);
-		openLeafBuilder.addChildDockableState(
-				createDockableState(OPEN_DOCKABLE_ID)
-		);
+		openLeafBuilder.addDockableIdentifier(OPEN_DOCKABLE_ID);
 
 		final DockContainerBranchStateBuilder nestedBranchBuilder =
 				new DockContainerBranchStateBuilder(NESTED_BRANCH_ID);
@@ -198,8 +194,8 @@ class NestedCollapseRestoreITG {
 				.build();
 	}
 
-	private static DockableState createDockableState(final String identifier) {
-		return new DockableStateBuilder(identifier)
+	private static DockableContent createDockableContent(final String identifier) {
+		return new DockableContentBuilder(identifier)
 				.setTitle(identifier)
 				.setDockableNode(new Label(identifier))
 				.build();

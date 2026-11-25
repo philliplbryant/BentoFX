@@ -13,10 +13,7 @@ import java.util.List;
  * persist and restore its docking layout. Also provides information about any exising
  * layouts that are already stored.
  *
- * <p>Obtain an instance from
- * {@link software.coley.bentofx.persistence.core.api.DockingLayoutPersistence#provider()}
- * rather than constructing one; implementations live in packages this module does
- * not export.</p>
+ * <p>Obtain the default instance using {@code DockingLayoutPersistence#provider()}.
  *
  * @author Phil Bryant
  */
@@ -69,7 +66,7 @@ public interface DockingLayoutPersistenceProvider {
 	 * @param layoutIdentifier the identifier to use to distinguish the
 	 * {@code LayoutRestorer} from other {@code LayoutRestorer}s.
 	 * @param bentoProvider used to acquire {@code Bento}.
-	 * @param dockableStateProvider used to acquire {@code DockableState}
+	 * @param dockableContentProvider used to acquire {@code DockableContent}
 	 * @param stageIconImageProvider used to acquire {@code Stage} icon
 	 * {@code Image}s, {@code null} when a restored {@code Stage} should not
 	 * have its icon {@code Image}s set.
@@ -83,14 +80,14 @@ public interface DockingLayoutPersistenceProvider {
 	default LayoutRestorer getLayoutRestorer(
 			final String layoutIdentifier,
 			final BentoProvider bentoProvider,
-			final DockableStateProvider dockableStateProvider,
+			final DockableContentProvider dockableContentProvider,
 			final @Nullable StageIconImageProvider stageIconImageProvider,
 			final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 	) throws BentoStateException {
 		return getLayoutRestorer(
 				LayoutPersistenceProfile.of(layoutIdentifier),
 				bentoProvider,
-				dockableStateProvider,
+				dockableContentProvider,
 				stageIconImageProvider,
 				dockContainerLeafMenuFactoryProvider
 		);
@@ -101,7 +98,7 @@ public interface DockingLayoutPersistenceProvider {
 	 *
 	 * @param layoutPersistenceProfile identifies the {@link LayoutRestorer} to return.
 	 * @param bentoProvider used to acquire {@code Bento}.
-	 * @param dockableStateProvider used to acquire {@code DockableState}
+	 * @param dockableContentProvider used to acquire {@code DockableContent}
 	 * @param stageIconImageProvider used to acquire {@code Stage} icon
 	 * {@code Image}s, {@code null} when a restored {@code Stage} should not
 	 * have its icon {@code Image}s set.
@@ -115,7 +112,7 @@ public interface DockingLayoutPersistenceProvider {
 	LayoutRestorer getLayoutRestorer(
 			final LayoutPersistenceProfile layoutPersistenceProfile,
 			final BentoProvider bentoProvider,
-			final DockableStateProvider dockableStateProvider,
+			final DockableContentProvider dockableContentProvider,
 			final @Nullable StageIconImageProvider stageIconImageProvider,
 			final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 	) throws BentoStateException;

@@ -16,7 +16,7 @@ import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
@@ -52,7 +52,7 @@ public class DockingLayoutRestorer implements LayoutRestorer {
 	 * {@code LayoutSaver}.
 	 * @param bentoProvider the {@link BentoProvider} to use to get {@link Bento}
 	 * instances from their identifier.
-	 * @param dockableStateProvider the {@link DockableStateProvider} to use to
+	 * @param dockableContentProvider the {@link DockableContentProvider} to use to
 	 * get {@link software.coley.bentofx.dockable.Dockable} instances from their
 	 * identifier.
 	 * @param stageIconImageProvider the {@link StageIconImageProvider} to use
@@ -66,7 +66,7 @@ public class DockingLayoutRestorer implements LayoutRestorer {
 			final LayoutCodec layoutCodec,
 			final LayoutStorage layoutStorage,
 			final BentoProvider bentoProvider,
-			final DockableStateProvider dockableStateProvider,
+			final DockableContentProvider dockableContentProvider,
 			final @Nullable StageIconImageProvider stageIconImageProvider,
 			final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 	) {
@@ -74,7 +74,7 @@ public class DockingLayoutRestorer implements LayoutRestorer {
 				new LayoutStateReader(layoutCodec, layoutStorage),
 				new DefaultDockingLayoutRebuilder(
 						bentoProvider,
-						dockableStateProvider,
+						dockableContentProvider,
 						stageIconImageProvider,
 						dockContainerLeafMenuFactoryProvider
 				)

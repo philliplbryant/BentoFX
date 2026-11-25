@@ -34,7 +34,7 @@ class DockingLayoutPersistenceProviderTest {
 			public LayoutRestorer getLayoutRestorer(
 					final LayoutPersistenceProfile layoutPersistenceProfile,
 					final BentoProvider bentoProvider,
-					final DockableStateProvider dockableStateProvider,
+					final DockableContentProvider dockableContentProvider,
 					final @Nullable StageIconImageProvider stageIconImageProvider,
 					final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 			) {

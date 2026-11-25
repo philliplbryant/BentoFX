@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  * Convenience objects for aggregating some {@code Dockable} properties.
  *
  * <p>The shape and color of a dockable's icon live here too, so that
- * {@link BoxAppDockableStateProvider} can build every dockable from one loop over
+ * {@link BoxAppDockableContentProvider} can build every dockable from one loop over
  * {@link #values()} rather than from one block per dockable.</p>
  *
  * @author Phil Bryant

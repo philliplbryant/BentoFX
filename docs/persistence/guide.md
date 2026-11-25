@@ -2,13 +2,13 @@
 
 [&larr; Back to the BentoFX README](../../README.md)
 
-## Overview   
+## Overview
 
 The [persistence](../../persistence) modules, herein referred to as the "persistence framework", or just "framework", supplements docking by saving and restoring BentoFX docking layouts across application executions. The framework saves the structure of the docking layout, selected dockables, divider positions, collapsed containers, and drag/drop stages. The framework does **not** serialize non-docking components such as JavaFX `Node`, `Stage`, and `Menu` nor does it serialize application-domain objects.
 
 Because a saved layout records only structure, restoring a layout requires turning a saved identifier back into a live object, which is what **providers** do. Providers are small interfaces the application implements so the framework can ask for the content it cannot serialize. A saved layout says "a dockable called `terminal` was open here"; the provider is what provides the actual `terminal` that goes there. The framework defines eight providers, most with one or more default implementations available. [Provider Interfaces](providers.md) describes them all.
 
-> <span style="font-size: 1.5em;">💡</span>  `DockableStateProvider` is the only required provider interface for which the framework does not include a default implementation.
+> <span style="font-size: 1.5em;">💡</span>  `DockableContentProvider` is the only required provider interface for which the framework does not include a default implementation.
 
 Application developers control the serialized format and storage destination by adding runtime dependencies for `LayoutCodecProvider` and `LayoutStorageProvider` implementations. In the common case, changing from one codec or storage implementation to another only requires changing runtime dependencies, not application code.
 
@@ -105,7 +105,7 @@ A persistent application generally follows this startup flow:
 
 1. Create the application's `Bento` with a stable identifier.
 2. Register the `Bento` with a `BentoProvider`.
-3. Create implementations for `DockableStateProvider`, `DockableMenuFactoryProvider`, `DockContainerLeafMenuFactoryProvider`, and `StageIconImageProvider` as needed. Only [`DockableStateProvider`](providers.md#dockablestateprovider) has no framework implementation, so it is the only one an application must implement for itself.
+3. Create implementations for `DockableContentProvider`, `DockableMenuFactoryProvider`, `DockContainerLeafMenuFactoryProvider`, and `StageIconImageProvider` as needed. Only [`DockableContentProvider`](providers.md#dockablecontentprovider) has no framework implementation, so it is the only one an application must implement for itself.
 4. Build the application's default `DockingLayout` using the same providers that restoration will use.
 5. Ask [`LayoutRestorer`](#restoring-the-layout) to restore the last saved layout, passing the default layout supplier as the fallback when one does not exist or cannot be restored.
 6. Apply the returned `DockingLayout` to the JavaFX stage.
@@ -129,7 +129,7 @@ The persistence framework has two responsibilities:
 1. Save the current BentoFX container graph into serializable state.
 2. Restore that state into runtime BentoFX objects.
 
-The framework can save and restore BentoFX layout structure, but the application must still know how to create its own runtime content. For that reason, persistent applications should construct dockable states through stable identifiers and providers rather than only creating dockables inline. Runtime content can be created statically, dynamically, eagerly, lazily, through dependency injection, or by any other mechanism chosen by the application developer. During restoration, providers are given the identifier associated with a persisted object and are expected to return the corresponding runtime object - if one can be reconstructed.
+The framework can save and restore BentoFX layout structure, but the application must still know how to create its own runtime content. For that reason, persistent applications should construct dockable content through stable identifiers and providers rather than only creating dockables inline. Runtime content can be created statically, dynamically, eagerly, lazily, through dependency injection, or by any other mechanism chosen by the application developer. During restoration, providers are given the identifier associated with a persisted object and are expected to return the corresponding runtime object - if one can be reconstructed.
 
 <h4 id="application-design-for-persistence">Application Design for Persistence</h4>
 
@@ -138,12 +138,13 @@ A persistent application should separate two concerns:
 1. **dockable creation**: how to construct a runtime `Dockable` for a stable identifier
 2. **dockable placement**: where that dockable appears in the current layout
 
-The persistence demo shows this separation. It statically defines stable dockable identifiers in `DockableProperties` as `enum` values, resolves those identifiers through `BoxAppDockableStateProvider`, and then builds runtime `Dockable` instances from the resolved `DockableState`.
+The persistence demo shows this separation. It statically defines stable dockable identifiers in `DockableProperties` as `enum` values, resolves those identifiers through `BoxAppDockableContentProvider`, and then builds runtime `Dockable` instances from the resolved `DockableContent`.
 
 ```java
-dockableStateProvider.resolveDockableState(dockableProperties.getIdentifier())
-        .ifPresent(dockableState ->
-                container.addDockable(buildDockable(dockableState)));
+dockableContentProvider.findDockableContent(dockableProperties.getIdentifier())
+        .ifPresent(dockableContent ->
+                container.addDockable(
+                        buildDockable(dockableProperties.getIdentifier(), dockableContent)));
 ```
 
 That same provider is passed to the `LayoutRestorer`, so the default layout and the restored layout use one dockable resolution strategy between them. The default layout places dockables for the first run; the restored layout uses persisted placement and asks the same provider to recreate each dockable by identifier.
@@ -152,15 +153,15 @@ That same provider is passed to the `LayoutRestorer`, so the default layout and 
 <tr><th align="left">Default layout startup</th><th align="left">Saved layout restore</th></tr>
 <tr valign="top"><td><pre>
 Dockable identifier
-    -> DockableStateProvider
-        -> DockableState
-            -> BoxApp.buildDockable(DockableState)
+    -> DockableContentProvider
+        -> DockableContent
+            -> BoxApp.buildDockable(identifier, DockableContent)
                 -> Dockable
                     -> Added to default container
 </pre></td><td><pre>
 Persisted dockable identifier
-    -> DockableStateProvider
-        -> DockableState
+    -> DockableContentProvider
+        -> DockableContent
             -> LayoutRestorer builds the Dockable
                 -> Dockable
                     -> Added to restored container
@@ -170,6 +171,8 @@ Persisted dockable identifier
 The middle of each flow is the only difference, and that is the whole point. Where the identifier comes from, and who builds the `Dockable`, is the only thing that needs to change.
 
 Application code therefore needs no separate implementation for first-run dockables and restored ones. If a dockable can be created for the default layout, it can also be recreated when the persisted layout refers to the same identifier.
+
+A saved layout records only each dockable's identifier and placement. The application sets every other property of a dockable, such as its title, tooltip and content, in both flows. If those properties need to change while the application runs, the application changes them on the `Dockable` itself. See [Updating Dockable Properties at Runtime](providers.md#updating-dockable-properties-at-runtime).
 
 <h4 id="choosing-stable-identifiers">Choosing Stable Identifiers</h4>
 
@@ -197,11 +200,11 @@ Avoid identifiers based on:
 - localized display labels
 - values that change between application executions
 
-Changing an identifier effectively creates a new dockable from the perspective of the persistence framework and may prevent previously saved layouts from restoring correctly. If an application intentionally renames an identifier, the `DockableStateProvider` should consider mapping the old identifier to the new runtime object when backward compatibility is required.
+Changing an identifier effectively creates a new dockable from the perspective of the persistence framework and may prevent previously saved layouts from restoring correctly. If an application intentionally renames an identifier, the `DockableContentProvider` should consider mapping the old identifier to the new runtime object when backward compatibility is required.
 
-Applications should also consider how identifiers are resolved when the underlying object is no longer available. For example, a persisted identifier may refer to a document, record, or domain object that no longer exists when a layout is restored. In such cases, providers may choose to return an alternative dockable, a placeholder dockable, or no dockable at all, depending on the application's requirements. 
+Applications should also consider how identifiers are resolved when the underlying object is no longer available. For example, a persisted identifier may refer to a document, record, or domain object that no longer exists when a layout is restored. In such cases, providers may choose to return an alternative dockable, a placeholder dockable, or no dockable at all, depending on the application's requirements.
 
-> <span style="font-size: 1.5em;">💡</span>  An empty `Optional<DockableStateProvider>` means the identifier cannot be reconstructed, and the restorer continues without that dockable.
+> <span style="font-size: 1.5em;">💡</span>  An empty `Optional<DockableContent>` means the identifier cannot be reconstructed, and the restorer continues without that dockable.
 
 <h3 id="common-tasks">Common Tasks</h3>
 
@@ -242,7 +245,7 @@ private DockingLayout getDockingLayout() {
                  persistenceProvider.getLayoutRestorer(
                          SESSION_LAYOUT_IDENTIFIER,
                          bentoProvider,
-                         dockableStateProvider,
+                         dockableContentProvider,
                          stageIconImageProvider,
                          dockContainerLeafMenuFactoryProvider
                  )
@@ -257,7 +260,7 @@ private DockingLayout getDockingLayout() {
 
 Unlike a saver, a restorer holds no scheduler and no listeners, so building one per restore is inexpensive.
 
-An empty `Optional` from `resolveDockableState` is not an error. The restorer logs a warning naming the identifier, skips that one dockable, and restoration continues. The leaf is still created and added, and divider positions, collapsed state, sibling dockables and drag/drop stages all restore normally. 
+An empty `Optional` from `findDockableContent` is not an error. The restorer logs a warning naming the identifier, skips that one dockable, and restoration continues. The leaf is still created and added, and divider positions, collapsed state, sibling dockables and drag/drop stages all restore normally.
 
 Two consequences follow:
 
@@ -352,8 +355,8 @@ supply. If a provider creates JavaFX objects such as `Node`, `Tooltip`,
 `ContextMenu`, `MenuItem`, `Image`, or `Stage`, those objects should be
 created on the JavaFX Application Thread.
 
-The persistence demo builds its `DockableState` instances on first use,
-because those states contain JavaFX controls and the thread that
+The persistence demo builds its `DockableContent` instances on first use,
+because that content contains JavaFX controls and the thread that
 constructs a provider is not necessarily the JavaFX Application Thread.
 Applications using lazy loading, dependency injection, or other dynamic
 resolution strategies should apply the same principle whenever providers
@@ -369,8 +372,8 @@ dockable types, menu structures, or other persisted concepts change,
 applications should maintain backward compatibility where practical.
 
 For example, if an identifier changes from `workspace` to `projects`,
-the `DockableStateProvider` can continue accepting `workspace` and
-return the newer dockable state. This allows previously saved layouts
+the `DockableContentProvider` can continue accepting `workspace` and
+return the newer dockable content. This allows previously saved layouts
 to continue restoring successfully after an application upgrade.
 
 The stored format carries a schema version of its own, and the framework
@@ -386,7 +389,7 @@ application changes until explicit layout migration support is added.
 
 <h2 id="where-to-go-next">Where to Go Next</h2>
 
-Most applications need a [DockableStateProvider](providers.md) and nothing else on this list. The rest are for a specific need.
+Most applications need a [DockableContentProvider](providers.md) and nothing else on this list. The rest are for a specific need.
 
 [Write the one provider an application must implement (and understand why a provider is needed at all)](providers.md)  
 [Let users save, name, list, switch and delete layouts of their own](layouts.md)  

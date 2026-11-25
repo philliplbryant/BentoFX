@@ -11,8 +11,6 @@ import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.LayoutState;
@@ -229,25 +227,18 @@ public final class BentoStateMapper {
 	}
 
 	/**
-	 * Maps a {@link DockableState} to a {@link DockableDto}.
+	 * Maps a dockable identifier to a {@link DockableDto}.
 	 *
-	 * <p>The node, the factories, and the consumer are left out because the
-	 * application supplies those at the time of during restoration.</p>
+	 * @param dockableIdentifier the identifier of the dockable to map.
 	 *
-	 * @param dockableState the {@link DockableState} to map.
-	 *
-	 * @return the {@link DockableDto} mapped from the {@link DockableState}.
+	 * @return the {@link DockableDto} mapped from the identifier.
 	 */
-	public static DockableDto toDto(final DockableState dockableState) {
+	public static DockableDto toDockableDto(final String dockableIdentifier) {
 
-		requireNonNull(dockableState, "dockableState");
+		requireNonNull(dockableIdentifier, "dockableIdentifier");
 
 		final DockableDto dockableDto = new DockableDto();
-		dockableDto.identifier = dockableState.getIdentifier();
-		dockableDto.title = dockableState.getTitle().orElse(null);
-		dockableDto.tooltipText = dockableState.getTooltipText().orElse(null);
-		dockableDto.dragGroupMask = dockableState.getDragGroupMask().orElse(null);
-		dockableDto.isClosable = dockableState.isClosable().orElse(null);
+		dockableDto.identifier = dockableIdentifier;
 		return dockableDto;
 	}
 
@@ -335,9 +326,8 @@ public final class BentoStateMapper {
 				leafDto.isCollapsed = isCollapsed
 		);
 
-		for (final DockableState d : leafState.getChildDockableStates()) {
-			DockableDto dockableDto = toDto(d);
-			leafDto.dockables.add(dockableDto);
+		for (final String dockableIdentifier : leafState.getDockableIdentifiers()) {
+			leafDto.dockables.add(toDockableDto(dockableIdentifier));
 		}
 
 		return leafDto;
@@ -634,7 +624,7 @@ public final class BentoStateMapper {
 
 			if (dockableDto.identifier != null) {
 
-				builder.addChildDockableState(fromDto(dockableDto));
+				builder.addDockableIdentifier(toDockableIdentifier(dockableDto));
 			}
 		}
 
@@ -642,25 +632,18 @@ public final class BentoStateMapper {
 	}
 
 	/**
-	 * Maps a {@link DockableDto} to a {@link DockableState}.
+	 * Maps a {@link DockableDto} to the identifier of the dockable it records.
 	 *
 	 * @param dockableDto the {@link DockableDto} to map. Its identifier must not
 	 * be {@code null}.
 	 *
-	 * @return the {@link DockableState} mapped from the {@link DockableDto}.
+	 * @return the dockable identifier mapped from the {@link DockableDto}.
 	 */
-	public static DockableState fromDto(final DockableDto dockableDto) {
+	public static String toDockableIdentifier(final DockableDto dockableDto) {
 
 		requireNonNull(dockableDto, "dockableDto");
 
-		return new DockableStateBuilder(
-				requireNonNull(dockableDto.identifier, "dockableDto.identifier")
-		)
-				.setTitle(dockableDto.title)
-				.setTooltipText(dockableDto.tooltipText)
-				.setDragGroupMask(dockableDto.dragGroupMask)
-				.setClosable(dockableDto.isClosable)
-				.build();
+		return requireNonNull(dockableDto.identifier, "dockableDto.identifier");
 	}
 
 	/**

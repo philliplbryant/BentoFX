@@ -4,7 +4,6 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.api.ConfiguredEqualsVerifier;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 
 import static javafx.geometry.Side.BOTTOM;
 import static javafx.geometry.Side.TOP;
@@ -37,12 +36,8 @@ final class StateVerifiers {
 	 *
 	 * <p>Prefab values cover the nested state types EqualsVerifier cannot build for
 	 * itself: {@link DockContainerState}, which is {@code abstract sealed} and
-	 * appears as a list element type; {@link DockContainerRootBranchState}, which
-	 * {@link DragDropStageState} nests; and {@link DockableState}, whose
-	 * {@code javafx.scene.Node} field otherwise sends EqualsVerifier recursing
-	 * through the JavaFX scene-graph object graph until it gives up. A test whose
-	 * subject <em>is</em> {@link DockableState} cannot lean on that prefab and has to
-	 * supply a {@code Node} value itself.</p>
+	 * appears as a list element type; and {@link DockContainerRootBranchState}, which
+	 * {@link DragDropStageState} nests.</p>
 	 */
 	static ConfiguredEqualsVerifier configured() {
 		return EqualsVerifier
@@ -57,11 +52,6 @@ final class StateVerifiers {
 						DockContainerRootBranchState.class,
 						rootBranchState("prefab:root:red"),
 						rootBranchState("prefab:root:black")
-				)
-				.withPrefabValues(
-						DockableState.class,
-						dockableState("prefab:dockable:red"),
-						dockableState("prefab:dockable:black")
 				);
 	}
 
@@ -78,9 +68,5 @@ final class StateVerifiers {
 			final String identifier
 	) {
 		return new DockContainerRootBranchStateBuilder(identifier).build();
-	}
-
-	private static DockableState dockableState(final String identifier) {
-		return new DockableStateBuilder(identifier).build();
 	}
 }

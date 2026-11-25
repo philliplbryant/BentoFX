@@ -15,10 +15,10 @@ class DockContainerLeafStateTest {
 	void leafStateHonoursTheEqualsContract() {
 		StateVerifiers.configured()
 				.forClass(DockContainerLeafState.class)
-				// Inherited, and never null: the constructors apply
-				// Objects.requireNonNull and List.copyOf. Every field this class
-				// declares is genuinely nullable and stays under null test.
-				.withNonnullFields("identifier", "childDockableStates")
+				// Never null: the constructors apply Objects.requireNonNull and
+				// List.copyOf. Every other field this class declares is genuinely
+				// nullable and stays under null test.
+				.withNonnullFields("identifier", "dockableIdentifiers")
 				.verify();
 	}
 

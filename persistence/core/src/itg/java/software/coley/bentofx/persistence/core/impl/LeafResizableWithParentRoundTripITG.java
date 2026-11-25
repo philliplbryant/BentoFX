@@ -16,10 +16,10 @@ import software.coley.bentofx.layout.container.DockContainerBranch;
 import software.coley.bentofx.layout.container.DockContainerLeaf;
 import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
@@ -113,7 +113,7 @@ class LeafResizableWithParentRoundTripITG {
 
 			final DockingLayout restoredLayout = new DefaultDockingLayoutRebuilder(
 					new DefaultBentoProvider(new Bento(BENTO_ID + "-restored")),
-					LeafResizableWithParentRoundTripITG::findDockableState,
+					LeafResizableWithParentRoundTripITG::findDockableContent,
 					null,
 					null
 			).rebuild(bentoStates);
@@ -237,13 +237,13 @@ class LeafResizableWithParentRoundTripITG {
 		return leaf;
 	}
 
-	private static Optional<DockableState> findDockableState(
+	private static Optional<DockableContent> findDockableContent(
 			final String identifier
 	) {
 		if (PINNED_DOCKABLE_ID.equals(identifier)
 				|| FLEXIBLE_DOCKABLE_ID.equals(identifier)) {
 			return Optional.of(
-					new DockableStateBuilder(identifier)
+					new DockableContentBuilder(identifier)
 							.setTitle(identifier)
 							.build()
 			);

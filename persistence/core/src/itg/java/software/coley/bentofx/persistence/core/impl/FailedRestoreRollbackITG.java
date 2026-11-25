@@ -7,13 +7,13 @@ import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import software.coley.bentofx.Bento;
 import software.coley.bentofx.persistence.core.api.DockingLayout.DockingLayoutBuilder;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 import software.coley.bentofx.persistence.testfixtures.codec.InMemoryLayoutCodec;
@@ -56,7 +56,7 @@ class FailedRestoreRollbackITG {
 		robot.interact(() -> {
 			final DefaultDockingLayoutRebuilder restorer = new DefaultDockingLayoutRebuilder(
 					new DefaultBentoProvider(bento),
-					id -> Optional.of(createDockableState(id)),
+					id -> Optional.of(createDockableContent(id)),
 					null,
 					leafIdentifier -> {
 						if (BAD_LEAF_ID.equals(leafIdentifier)) {
@@ -108,7 +108,7 @@ class FailedRestoreRollbackITG {
 				codec,
 				storage,
 				new DefaultBentoProvider(bento),
-				id -> Optional.of(createDockableState(id)),
+				id -> Optional.of(createDockableContent(id)),
 				null,
 				leafIdentifier -> {
 					// Stalls the restore part way through, after the first
@@ -183,7 +183,7 @@ class FailedRestoreRollbackITG {
 	) {
 		final DockContainerLeafStateBuilder leaf =
 				new DockContainerLeafStateBuilder(leafIdentifier);
-		leaf.addChildDockableState(createDockableState(leafIdentifier + "-dockable"));
+		leaf.addDockableIdentifier(leafIdentifier + "-dockable");
 
 		final DockContainerRootBranchStateBuilder root =
 				new DockContainerRootBranchStateBuilder(rootIdentifier);
@@ -191,8 +191,8 @@ class FailedRestoreRollbackITG {
 		return root.build();
 	}
 
-	private static DockableState createDockableState(final String identifier) {
-		return new DockableStateBuilder(identifier)
+	private static DockableContent createDockableContent(final String identifier) {
+		return new DockableContentBuilder(identifier)
 				.setTitle(identifier)
 				.setDockableNode(new Label(identifier))
 				.build();

@@ -8,6 +8,7 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.image.WritableImage;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -22,12 +23,12 @@ import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
 import software.coley.bentofx.persistence.core.api.DockingLayout.DockingLayoutBuilder;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 import software.coley.bentofx.persistence.testfixtures.codec.InMemoryLayoutCodec;
@@ -36,6 +37,7 @@ import software.coley.bentofx.persistence.testfixtures.storage.InMemoryLayoutSto
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -134,7 +136,7 @@ class DockingLayoutRestorerITG {
 		final boolean expectedRootPruneWhenEmpty = true;
 		final double expectedRootDividerPosition = 0.35;
 
-		DockableState dockableState = new DockableStateBuilder(expectedDockableId)
+		DockableContent dockableContent = new DockableContentBuilder(expectedDockableId)
 				.setTitle(expectedDockableTitle)
 				.setTooltipText(expectedDockableTooltipText)
 				.setDockableNode(new Label(expectedDockableId))
@@ -150,7 +152,7 @@ class DockingLayoutRestorerITG {
 		leafBuilder.setUncollapsedSizePx(expectedLeafUncollapsedSizePx);
 		leafBuilder.setCollapsed(expectedLeafIsCollapsed);
 		leafBuilder.setPruneWhenEmpty(expectedLeafPruneWhenEmpty);
-		leafBuilder.addChildDockableState(dockableState);
+		leafBuilder.addDockableIdentifier(expectedDockableId);
 
 		DockContainerRootBranchStateBuilder rootBuilder =
 				new DockContainerRootBranchStateBuilder(expectedBentoRootId);
@@ -200,13 +202,13 @@ class DockingLayoutRestorerITG {
 				new DefaultBentoProvider(new Bento(expectedBentoId)),
 				actualId ->
 						actualId.equals(expectedDockableId)
-								? Optional.of(dockableState)
+								? Optional.of(dockableContent)
 								: Optional.empty(),
 				stageIconImageProvider,
 				null
 		);
 
-		AtomicReference<DockingLayout> restoredReferenceToDockingLayout =
+		AtomicReference<@Nullable DockingLayout> restoredReferenceToDockingLayout =
 				new AtomicReference<>();
 
 		robot.interact(() ->
@@ -218,7 +220,8 @@ class DockingLayoutRestorerITG {
 				)
 		);
 
-		DockingLayout dockingLayout = restoredReferenceToDockingLayout.get();
+		final DockingLayout dockingLayout =
+				Objects.requireNonNull(restoredReferenceToDockingLayout.get());
 		assertThat(dockingLayout.getBentoLayouts())
 				.describedAs("dockingLayout.getBentoLayouts()")
 				.hasSize(1);
@@ -358,14 +361,14 @@ class DockingLayoutRestorerITG {
 		final String leafId = "leaf-thread-test";
 		final String dockableId = "dock-thread-test";
 
-		final DockableState dockableState =
-				new DockableStateBuilder(dockableId)
+		final DockableContent dockableContent =
+				new DockableContentBuilder(dockableId)
 						.setDockableNode(new Label(dockableId))
 						.build();
 
 		final DockContainerLeafStateBuilder leafBuilder =
 				new DockContainerLeafStateBuilder(leafId);
-		leafBuilder.addChildDockableState(dockableState);
+		leafBuilder.addDockableIdentifier(dockableId);
 
 		final DockContainerRootBranchStateBuilder rootBuilder =
 				new DockContainerRootBranchStateBuilder(rootId);
@@ -383,7 +386,7 @@ class DockingLayoutRestorerITG {
 		}
 
 		final AtomicBoolean providerRanOnFxThread = new AtomicBoolean();
-		final AtomicReference<Thread> providerThread = new AtomicReference<>();
+		final AtomicReference<@Nullable Thread> providerThread = new AtomicReference<>();
 
 		final DockingLayoutRestorer restorer = new DockingLayoutRestorer(
 				codec,
@@ -393,14 +396,14 @@ class DockingLayoutRestorerITG {
 					providerRanOnFxThread.set(Platform.isFxApplicationThread());
 					providerThread.set(Thread.currentThread());
 					return actualId.equals(dockableId)
-							? Optional.of(dockableState)
+							? Optional.of(dockableContent)
 							: Optional.empty();
 				},
 				null,
 				null
 		);
 
-		final AtomicReference<DockingLayout> restoredLayout =
+		final AtomicReference<@Nullable DockingLayout> restoredLayout =
 				new AtomicReference<>();
 
 		robot.interact(() ->
@@ -423,7 +426,9 @@ class DockingLayoutRestorerITG {
 		assertThat(providerRanOnFxThread)
 				.describedAs("providerRanOnFxThread")
 				.isTrue();
-		assertThat(restoredLayout.get().getBentoLayouts())
+		final DockingLayout dockingLayout =
+				Objects.requireNonNull(restoredLayout.get());
+		assertThat(dockingLayout.getBentoLayouts())
 				.describedAs("restoredLayout.get().getBentoLayouts()")
 				.hasSize(1);
 	}

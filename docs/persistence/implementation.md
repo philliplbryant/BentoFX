@@ -21,7 +21,7 @@ Persistence is expressed as immutable-ish *state* objects rather than direct ser
 - `BentoState` is the serializable state for a persisted `Bento`.
 - `LayoutState` is what a codec encodes and decodes: the `BentoState` list plus the layout-level metadata, which includes an optional display name and group. See [Managing Layouts](layouts.md) for how those are used.
 - `DockContainerRootBranchState`, `DockContainerBranchState`, and `DockContainerLeafState` represent the container tree.
-- `DockableState` represents the information needed to reconstruct a runtime `Dockable`.
+- `DockableContent` is the content the application supplies for a runtime `Dockable`. A `DockContainerLeafState` records only the identifiers of its dockables.
 - `DragDropStageState` represents secondary drag/drop stages and contains a root-branch state.
 
 ### Storage and codec
@@ -81,8 +81,8 @@ sequenceDiagram
     participant layoutSaver as LayoutSaver
     participant layoutRestorer as LayoutRestorer
     participant supplier as Supplier<DockingLayout>
-    participant dockableProvider as DockableStateProvider
-    participant dockableState as DockableState
+    participant dockableProvider as DockableContentProvider
+    participant dockableContent as DockableContent
     participant consumer as Consumer<Dockable>
 
     BoxApp->>persistenceProvider: constructor()
@@ -106,9 +106,10 @@ sequenceDiagram
         alt layout exists
             layoutRestorer->>storage:read()
             layoutRestorer->>codec:decode()
-            layoutRestorer->>dockableProvider:resolveDockableState(identifier)
-            dockableProvider-->>layoutRestorer:DockableState
-            layoutRestorer->>dockableState:get runtime values
+            layoutRestorer->>dockableProvider:findDockableContent(identifier)
+            dockableProvider-->>layoutRestorer:DockableContent
+            layoutRestorer->>dockableContent:get runtime values
+            layoutRestorer->>layoutRestorer:add Dockable to its restored leaf
             layoutRestorer->>consumer:consume(Dockable)
         else layout does not exist
             layoutRestorer->>supplier:get()
@@ -162,7 +163,7 @@ The saver uses `BentoProvider` to walk each `Bento` container graph and converts
 - `DockContainerRootBranch` -> `DockContainerRootBranchState`
 - `DockContainerBranch` -> `DockContainerBranchState`
 - `DockContainerLeaf` -> `DockContainerLeafState`
-- `Dockable` -> `DockableState`
+- `Dockable` -> its identifier, recorded in the `DockContainerLeafState`
 
 ### Error handling philosophy
 
@@ -183,7 +184,7 @@ The default implementation:
 4. For each `BentoState`:
    - resolves the matching runtime `Bento` through `BentoProvider`
    - uses the `Bento`'s `DockBuilding` to recreate root branches, branches, leaves, and dockables
-   - uses `DockableStateProvider` to resolve dockables by identifier
+   - uses `DockableContentProvider` to resolve dockables by identifier
    - uses `DockContainerLeafMenuFactoryProvider` to restore leaf menu factories when available
    - creates a `BentoLayout` containing restored root branches and drag/drop stages
 5. For each `DragDropStageState`:
@@ -198,12 +199,12 @@ The application is responsible for applying the returned `DockingLayout` (see [R
 
 Restoration resolves dockables by identifier:
 
-1. Each persisted dockable state supplies an identifier.
-2. `DockableStateProvider.resolveDockableState(identifier)` returns the application-owned `DockableState`.
+1. Each persisted `DockContainerLeafState` supplies the identifiers of its dockables.
+2. `DockableContentProvider.getDockableContent(identifier)` returns the application-owned `DockableContent`.
 3. The restorer creates a runtime `Dockable` using the current `Bento`'s `DockBuilding`.
-4. Optional `DockableState` values are applied to the runtime `Dockable`.
-5. The dockable is added to the restored leaf.
-6. Selected dockable identifiers are applied after dockables have been added.
+4. Optional `DockableContent` values are applied to the runtime `Dockable`.
+5. The dockable is added to the restored leaf, and selected if the persisted leaf names it as the selected dockable.
+6. The `DockableContent`'s `dockableConsumer`, if any, is called with the dockable now that it is in the layout.
 
 Fallback behavior, error handling, and the application-facing restore lifecycle are covered under [Restoring the Layout](guide.md#restoring-the-layout).
 
@@ -251,7 +252,7 @@ sequenceDiagram
 |---------|------------|------------------|
 | Bento identity | Uses a default `Bento`. | Uses a `Bento` with a stable identifier. |
 | Layout creation | Builds the runtime container tree directly in `start(Stage)`. | Builds a default `DockingLayout`, then restores or applies a `DockingLayout`. |
-| Dockable creation | Creates dockables inline. | Resolves `DockableState` by stable identifier through `DockableStateProvider`. |
+| Dockable creation | Creates dockables inline. | Resolves `DockableContent` by stable identifier through `DockableContentProvider`. |
 | Source of truth for dockables | Startup code. | Provider implementations. |
 | Dockable placement | Placement is hard-coded during startup. | Default placement is hard-coded, but restored placement comes from persisted layout state. |
 | Menus | Menu factories are set directly. | Menu factories are supplied by providers so restored objects receive the same behavior. |

@@ -26,14 +26,14 @@ import software.coley.bentofx.persistence.core.api.DockingLayout.DockingLayoutBu
 import software.coley.bentofx.persistence.core.api.DockingLayoutRebuilder;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 
 import java.util.ArrayList;
@@ -42,6 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 import static software.coley.bentofx.persistence.core.impl.StageUtils.getXInScreenBounds;
 import static software.coley.bentofx.persistence.core.impl.StageUtils.getYInScreenBounds;
@@ -62,18 +63,18 @@ public final class DefaultDockingLayoutRebuilder implements DockingLayoutRebuild
 			LoggerFactory.getLogger(DefaultDockingLayoutRebuilder.class);
 
 	private final BentoProvider bentoProvider;
-	private final DockableStateProvider dockableStateProvider;
+	private final DockableContentProvider dockableContentProvider;
 	private final @Nullable StageIconImageProvider stageIconImageProvider;
 	private final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider;
 
 	public DefaultDockingLayoutRebuilder(
 			final BentoProvider bentoProvider,
-			final DockableStateProvider dockableStateProvider,
+			final DockableContentProvider dockableContentProvider,
 			final @Nullable StageIconImageProvider stageIconImageProvider,
 			final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 	) {
 		this.bentoProvider = Objects.requireNonNull(bentoProvider);
-		this.dockableStateProvider = Objects.requireNonNull(dockableStateProvider);
+		this.dockableContentProvider = Objects.requireNonNull(dockableContentProvider);
 		this.stageIconImageProvider = stageIconImageProvider;
 		this.dockContainerLeafMenuFactoryProvider = dockContainerLeafMenuFactoryProvider;
 	}
@@ -521,13 +522,12 @@ public final class DefaultDockingLayoutRebuilder implements DockingLayoutRebuild
 				leafState.getSelectedDockableIdentifier().orElse(null);
 
 		// Restore Dockables and, if one is selected, select it
-		for (final DockableState dockableState :
-				leafState.getChildDockableStates()) {
+		for (final String dockableId : leafState.getDockableIdentifiers()) {
 
-			final String dockableId = dockableState.getIdentifier();
-			final Dockable dockable = restoreDockable(dockBuilding, dockableId);
+			final RestoredDockable restoredDockable = restoreDockable(dockBuilding, dockableId);
 
-			if (dockable != null) {
+			if (restoredDockable != null) {
+				final Dockable dockable = restoredDockable.dockable();
 				if (leaf.addDockable(dockable)) {
 					// Only worth attempting when the dockable actually landed in
 					// the leaf - selectDockable rejects anything the leaf does
@@ -541,6 +541,13 @@ public final class DefaultDockingLayoutRebuilder implements DockingLayoutRebuild
 								dockableId,
 								leaf.getIdentifier()
 						);
+					}
+
+					// Called only once the dockable is in the layout, so the
+					// application sees it in its container.
+					final Consumer<Dockable> consumer = restoredDockable.consumer();
+					if (consumer != null) {
+						consumer.accept(dockable);
 					}
 				} else {
 					logger.warn(
@@ -562,100 +569,95 @@ public final class DefaultDockingLayoutRebuilder implements DockingLayoutRebuild
 	}
 
 	/**
-	 * Uses the {@link DockableStateProvider} to resolve the
-	 * {@link DockableState} and then applies that {@link DockableState} to newly
-	 * created {@link Dockable}.
+	 * Uses the {@link DockableContentProvider} to find the
+	 * {@link DockableContent} and then applies that {@link DockableContent} to
+	 * newly created {@link Dockable}.
+	 *
+	 * <p>The {@link DockableContent}'s consumer is returned rather than called,
+	 * so the caller can call it once the {@link Dockable} is in the layout.</p>
 	 *
 	 * @param dockBuilding       the {@link DockBuilding} used to create the restored
 	 *                           {@link Dockable}.
 	 * @param dockableIdentifier the identifier of the {@link Dockable} to be
 	 *                           restored.
-	 * @return the restored {@link Dockable} if its {@link DockableState} is
-	 * provided by the {@link DockableStateProvider}; otherwise, returns
-	 * {@code null}.
+	 *
+	 * @return the restored {@link Dockable} and its consumer if its
+	 * {@link DockableContent} is provided by the {@link DockableContentProvider};
+	 * otherwise, returns {@code null}.
 	 */
-	private @Nullable Dockable restoreDockable(
+	private @Nullable RestoredDockable restoreDockable(
 			final DockBuilding dockBuilding,
 			final String dockableIdentifier
 	) {
 
-		final DockableState dockableState;
+		final DockableContent dockableContent;
 		try {
-			dockableState = Objects.requireNonNull(
-					dockableStateProvider.resolveDockableState(dockableIdentifier),
+			dockableContent = Objects.requireNonNull(
+					dockableContentProvider.getDockableContent(dockableIdentifier),
 					() ->
-							"Could not resolve DockableState '" + dockableIdentifier + "'; skipping it."
+							"Could not find DockableContent '" + dockableIdentifier + "'; skipping it."
 			).orElse(null);
 		} catch (final RuntimeException e) {
 			logger.warn(
-					"Could not resolve DockableState '{}'; skipping it.",
+					"Could not find DockableContent '{}'; skipping it.",
 					dockableIdentifier,
 					e
 			);
 			return null;
 		}
 
-		Dockable dockable;
+		if (dockableContent != null) {
 
-		if (dockableState != null) {
+			final Dockable dockable = dockBuilding.dockable(dockableIdentifier);
 
-			// The dockable is built from the identifier that was asked for, not
-			// from the resolved state's own, so a provider answering with a state
-			// for some other dockable would be applied to this one under this
-			// identifier. Reporting rather than substituting: the persisted layout
-			// asked for this identifier, and honoring it keeps the restored tree
-			// matching what was saved.
-			if (!dockableIdentifier.equals(dockableState.getIdentifier())) {
-				logger.warn(
-						"The DockableStateProvider answered the request for " +
-								"dockable '{}' with the state for '{}'; applying " +
-								"it to '{}' as persisted.",
-						dockableIdentifier,
-						dockableState.getIdentifier(),
-						dockableIdentifier
-				);
-			}
-
-			dockable = dockBuilding.dockable(dockableIdentifier);
-
-			dockableState.getTitle().ifPresent(
+			dockableContent.getTitle().ifPresent(
 					dockable::setTitle
 			);
 
-			dockableState.getTooltipText().ifPresent(tooltipText ->
+			dockableContent.getTooltipText().ifPresent(tooltipText ->
 					dockable.setTooltip(new Tooltip(tooltipText))
 			);
 
-			dockableState.getDockableIconFactory().ifPresent(
+			dockableContent.getDockableIconFactory().ifPresent(
 					dockable::setIconFactory
 			);
 
-			dockableState.getDockableNode().ifPresent(
+			dockableContent.getDockableNode().ifPresent(
 					dockable::setNode
 			);
 
-			dockableState.getDockableMenuFactory().ifPresent(
+			dockableContent.getDockableMenuFactory().ifPresent(
 					dockable::setContextMenuFactory
 			);
 
-			dockableState.getDragGroupMask().ifPresent(
+			dockableContent.getDragGroupMask().ifPresent(
 					dockable::setDragGroupMask
 			);
 
-			dockableState.isClosable().ifPresent(
+			dockableContent.isClosable().ifPresent(
 					dockable::setClosable
 			);
 
-			dockableState.getDockableConsumer().ifPresent(consumer ->
-					consumer.accept(dockable)
+			return new RestoredDockable(
+					dockable,
+					dockableContent.getDockableConsumer().orElse(null)
 			);
-
-		} else {
-
-			dockable = null;
 		}
 
-		return dockable;
+		return null;
+	}
+
+	/**
+	 * A {@link Dockable} with its {@link DockableContent}'s values applied, and
+	 * the consumer still to be called once it is in the layout.
+	 *
+	 * @param dockable the restored {@link Dockable}.
+	 * @param consumer the consumer to call with it, or {@code null} for none.
+	 */
+	private record RestoredDockable(
+			Dockable dockable,
+			@Nullable Consumer<Dockable> consumer
+	) {
 	}
 
 	/**

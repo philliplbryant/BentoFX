@@ -83,8 +83,8 @@ class HeaderlessLeafCaptureITG {
 		assertThat(leafState.getUncollapsedSizePx())
 				.describedAs("headerless leafState.getUncollapsedSizePx()")
 				.isEmpty();
-		assertThat(leafState.getChildDockableStates())
-				.describedAs("headerless leafState.getChildDockableStates()")
+		assertThat(leafState.getDockableIdentifiers())
+				.describedAs("headerless leafState.getDockableIdentifiers()")
 				.hasSize(1);
 	}
 

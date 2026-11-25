@@ -3,7 +3,6 @@ package software.coley.bentofx.persistence.core.api.state;
 import javafx.geometry.Side;
 import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 
 import java.util.List;
 
@@ -17,7 +16,6 @@ class DockContainerLeafStateBuilderTest {
 	void leafBuilderCapturesConfiguredValuesAndExposesImmutableChildren() {
 
 		final String expectedSelectedDockableId = "dockable:selected";
-		final String expectedTitle = "Selected";
 		final String expectedLeafId = "leaf-1";
 		final boolean expectedPruneWhenEmpty = true;
 		final Side expectedSide = LEFT;
@@ -25,12 +23,6 @@ class DockContainerLeafStateBuilderTest {
 		final boolean expectedCanSplit = true;
 		final double expectedUncollapsedSizePx = 320.5;
 		final boolean expectedCollapsed = false;
-
-		DockableState selectedDockable = new DockableStateBuilder(expectedSelectedDockableId)
-				.setTitle(expectedTitle)
-				.setDragGroupMask(7)
-				.setClosable(true)
-				.build();
 
 		DockContainerLeafState leafState = new DockContainerLeafStateBuilder(expectedLeafId)
 				.setPruneWhenEmpty(expectedPruneWhenEmpty)
@@ -40,7 +32,7 @@ class DockContainerLeafStateBuilderTest {
 				.setCanSplit(expectedCanSplit)
 				.setUncollapsedSizePx(expectedUncollapsedSizePx)
 				.setCollapsed(expectedCollapsed)
-				.addChildDockableState(selectedDockable)
+				.addDockableIdentifier(expectedSelectedDockableId)
 				.build();
 
 		assertThat(leafState.getIdentifier())
@@ -75,15 +67,41 @@ class DockContainerLeafStateBuilderTest {
 				.describedAs("leafState.isCollapsed()")
 				.contains(expectedCollapsed);
 
-		assertThat(leafState.getChildDockableStates())
-				.describedAs("leafState.getChildDockableStates()")
-				.singleElement()
-				.extracting(DockableState::getIdentifier)
-				.isEqualTo(expectedSelectedDockableId);
+		assertThat(leafState.getDockableIdentifiers())
+				.describedAs("leafState.getDockableIdentifiers()")
+				.containsExactly(expectedSelectedDockableId);
 
-		final List<DockableState> childDockableStates = leafState.getChildDockableStates();
-		assertThatThrownBy(() -> childDockableStates.add(selectedDockable))
-				.describedAs("exception thrown by () -> childDockableStates.add(selectedDockable)")
+		final List<String> dockableIdentifiers = leafState.getDockableIdentifiers();
+		assertThatThrownBy(() -> dockableIdentifiers.add(expectedSelectedDockableId))
+				.describedAs("exception thrown by () -> dockableIdentifiers.add(expectedSelectedDockableId)")
 				.isInstanceOf(UnsupportedOperationException.class);
+	}
+
+	@Test
+	void leafBuilderKeepsDockableIdentifiersInTheOrderAdded() {
+
+		final DockContainerLeafState leafState =
+				new DockContainerLeafStateBuilder("leaf-1")
+						.addDockableIdentifier("dockable:second")
+						.addDockableIdentifier("dockable:first")
+						.build();
+
+		assertThat(leafState.getDockableIdentifiers())
+				.describedAs("leafState.getDockableIdentifiers()")
+				.containsExactly("dockable:second", "dockable:first");
+	}
+
+	@SuppressWarnings("NullAway") // The purpose of this test is to ensure
+	// passing a null value as a @NonNull parameter is rejected.
+	@Test
+	void leafBuilderRejectsANullDockableIdentifier() {
+
+		final DockContainerLeafStateBuilder builder =
+				new DockContainerLeafStateBuilder("leaf-1");
+
+		assertThatThrownBy(() -> builder.addDockableIdentifier(null))
+				.describedAs("exception thrown by () -> builder.addDockableIdentifier(null)")
+				.isInstanceOf(NullPointerException.class)
+				.hasMessage("dockableIdentifier");
 	}
 }

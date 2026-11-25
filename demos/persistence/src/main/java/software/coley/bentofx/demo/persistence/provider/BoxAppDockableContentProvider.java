@@ -12,10 +12,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.coley.bentofx.dockable.Dockable;
 import software.coley.bentofx.dockable.DockableMenuFactory;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockableMenuFactoryProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 
 import java.util.Optional;
 
@@ -23,55 +23,55 @@ import static javafx.scene.effect.BlurType.ONE_PASS_BOX;
 import static javafx.scene.paint.Color.BLACK;
 
 /**
- * This demo's {@link DockableStateProvider}, rebuilding the content of each
+ * This demo's {@link DockableContentProvider}, rebuilding the content of each
  * {@link Dockable} in a restored layout.
  *
  * <p>Constructed by the application and passed to {@code getLayoutRestorer}.</p>
  *
  * @author Phil Bryant
  */
-public class BoxAppDockableStateProvider implements DockableStateProvider {
+public class BoxAppDockableContentProvider implements DockableContentProvider {
 
 	private static final Logger logger =
-			LoggerFactory.getLogger(BoxAppDockableStateProvider.class);
+			LoggerFactory.getLogger(BoxAppDockableContentProvider.class);
 
 	private final @Nullable DockableMenuFactoryProvider dockableMenuFactoryProvider;
 
 	/**
-	 * Creates a {@code BoxAppDockableStateProvider}.
+	 * Creates a {@code BoxAppDockableContentProvider}.
 	 *
 	 * @param dockableMenuFactoryProvider {@link DockableMenuFactory} to use to create
 	 * {@code ContextMenu} instances.
 	 */
-	public BoxAppDockableStateProvider(
+	public BoxAppDockableContentProvider(
 			final @Nullable DockableMenuFactoryProvider dockableMenuFactoryProvider
 	) {
 		this.dockableMenuFactoryProvider = dockableMenuFactoryProvider;
 	}
 
 	@Override
-	public Optional<DockableState> resolveDockableState(
+	public Optional<DockableContent> getDockableContent(
 			String id
 	) {
-		// Built here rather than in the constructor because a state holds
+		// Built here rather than in the constructor because a DockableContent holds
 		// JavaFX components, the constructor runs on the JavaFX-Launcher thread
 		// where those cannot be built.
 		//
-		// Built fresh on every call rather than cached, because a state holds
-		// one node instance and a node has one parent. Handing the same state
+		// Built fresh on every call rather than cached, because a DockableContent holds
+		// one node instance and a node has one parent. Handing the same content
 		// to two restores would have the second layout take the first layout's
 		// content out of it, leaving a blank panel behind.
 		return DockableProperties.findByIdentifier(id)
-				.map(this::buildDockableState);
+				.map(this::buildDockableContent);
 	}
 
 	/**
-	 * {@return the {@link DockableState} for the supplied
+	 * {@return the {@link DockableContent} for the supplied
 	 * {@link DockableProperties}.}
 	 *
 	 * @param dockableProperties the properties of the dockable to build.
 	 */
-	private DockableState buildDockableState(
+	private DockableContent buildDockableContent(
 			final DockableProperties dockableProperties
 	) {
 		final String dockableIdentifier = dockableProperties.getIdentifier();
@@ -83,13 +83,13 @@ public class BoxAppDockableStateProvider implements DockableStateProvider {
 				"<" + dockableIdentifier + ":" + colorIndex + ">" :
 				"<" + dockableIdentifier + ">";
 
-		final DockableStateBuilder builder =
-				new DockableStateBuilder(dockableIdentifier)
+		final DockableContentBuilder builder =
+				new DockableContentBuilder(dockableIdentifier)
 						.setTitle(dockableIdentifier)
 						.setTooltipText(dockableProperties.getTooltipText())
 						.setDockableNode(new Label(nodeText))
 						.setDockableConsumer(
-								BoxAppDockableStateProvider::consumeDockable
+								BoxAppDockableContentProvider::consumeDockable
 						);
 
 		if (!isDecorated) {
@@ -164,10 +164,10 @@ public class BoxAppDockableStateProvider implements DockableStateProvider {
 
 	/**
 	 * Callback function executed when the {@link Dockable} is created from the
-	 * {@link DockableState} returned by {@link #buildDockableState}.
+	 * {@link DockableContent} returned by {@link #buildDockableContent}.
 	 *
 	 * @param dockable the {@link Dockable} created from the
-	 * {@link DockableState} returned by {@link #buildDockableState}.
+	 * {@link DockableContent} returned by {@link #buildDockableContent}.
 	 */
 	private static void consumeDockable(Dockable dockable) {
 		logger.debug("Consuming dockable {}", dockable);

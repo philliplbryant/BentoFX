@@ -267,13 +267,13 @@ public final class NormalizedDbPersistenceProvider
     public LayoutRestorer getLayoutRestorer(
             final LayoutPersistenceProfile profile,
             final BentoProvider bentoProvider,
-            final DockableStateProvider dockableStateProvider,
+            final DockableContentProvider dockableContentProvider,
             final @Nullable StageIconImageProvider iconProvider,
             final @Nullable DockContainerLeafMenuFactoryProvider leafMenuFactoryProvider
     ) {
         final DockingLayoutRebuilder rebuilder = DockingLayoutRebuilder.create(
                 bentoProvider,
-                dockableStateProvider,
+                dockableContentProvider,
                 iconProvider,
                 leafMenuFactoryProvider
         );

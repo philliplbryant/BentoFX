@@ -29,7 +29,7 @@ import software.coley.bentofx.persistence.core.api.LayoutSaver;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
@@ -495,7 +495,7 @@ class LayoutOperationsITG {
 			public LayoutRestorer getLayoutRestorer(
 					final LayoutPersistenceProfile layoutPersistenceProfile,
 					final BentoProvider bentoProvider,
-					final DockableStateProvider dockableStateProvider,
+					final DockableContentProvider dockableContentProvider,
 					final @Nullable StageIconImageProvider stageIconImageProvider,
 					final @Nullable DockContainerLeafMenuFactoryProvider dockContainerLeafMenuFactoryProvider
 			) {

@@ -18,17 +18,18 @@ import software.coley.bentofx.layout.container.DockContainerLeafMenuFactory;
 import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.BentoLayout;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState.DockContainerBranchStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -86,21 +87,16 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 	}
 
 	@Test
-	void restoreDockingLayoutSkipsUnresolvedDockableStates(
+	void restoreDockingLayoutSkipsUnresolvedDockableContent(
 			final FxRobot robot
 	) {
-		final AtomicReference<DockingLayout> dockingLayoutReference =
+		final AtomicReference<@Nullable DockingLayout> dockingLayoutReference =
 				new AtomicReference<>();
 
 		robot.interact(() -> {
-			final DockableState missingDockableState =
-					new DockableStateBuilder(MISSING_DOCKABLE_ID)
-							.setDockableNode(new Label(MISSING_DOCKABLE_ID))
-							.build();
-
 			final DockContainerLeafStateBuilder leafStateBuilder =
 					new DockContainerLeafStateBuilder(LEAF_ID);
-			leafStateBuilder.addChildDockableState(missingDockableState);
+			leafStateBuilder.addDockableIdentifier(MISSING_DOCKABLE_ID);
 
 			final DockContainerRootBranchStateBuilder rootBranchStateBuilder =
 					new DockContainerRootBranchStateBuilder(ROOT_BRANCH_ID);
@@ -121,7 +117,9 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			);
 		});
 
-		final DockContainerRootBranch rootBranch = dockingLayoutReference.get()
+		final DockingLayout dockingLayout =
+				Objects.requireNonNull(dockingLayoutReference.get());
+		final DockContainerRootBranch rootBranch = dockingLayout
 				.getBentoLayouts()
 				.getFirst()
 				.getRootBranches()
@@ -146,7 +144,7 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 	void restoreDockingLayoutCarriesThePersistedShowingFlagToTheCaller(
 			final FxRobot robot
 	) {
-		final AtomicReference<BentoLayout> bentoLayoutReference =
+		final AtomicReference<@Nullable BentoLayout> bentoLayoutReference =
 				new AtomicReference<>();
 
 		robot.interact(() -> {
@@ -176,7 +174,8 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			);
 		});
 
-		final BentoLayout bentoLayout = bentoLayoutReference.get();
+		final BentoLayout bentoLayout =
+				Objects.requireNonNull(bentoLayoutReference.get());
 		final List<DragDropStage> stages = bentoLayout.getDragDropStages();
 
 		assertThat(stages)
@@ -200,7 +199,7 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			final FxRobot robot
 	) {
 		final DockContainerLeafMenuFactory menuFactory = container -> null;
-		final AtomicReference<DockContainerLeaf> leafReference =
+		final AtomicReference<@Nullable DockContainerLeaf> leafReference =
 				new AtomicReference<>();
 
 		robot.interact(() -> {
@@ -236,33 +235,39 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			);
 		});
 
-		assertThat(leafReference.get().getMenuFactory())
+		final DockContainerLeaf leaf =
+				Objects.requireNonNull(leafReference.get());
+
+		assertThat(leaf.getMenuFactory())
 				.describedAs("leaf.getMenuFactory()")
 				.isSameAs(menuFactory);
 	}
 
 	/**
-	 * The dockable is built from the identifier that was asked for, not from
-	 * the resolved state's own - see {@code restoreDockable}'s javadoc.
+	 * The consumer runs once the dockable is in the layout, so the application
+	 * can rely on the dockable's container being set when it is called.
 	 */
 	@Test
-	void restoreDockingLayoutAppliesTheStateUnderTheRequestedIdentifierWhenProviderAnswersWithADifferentOne(
+	void restoreDockingLayoutCallsTheDockableConsumerAfterTheDockableIsAddedToItsLeaf(
 			final FxRobot robot
 	) {
-		final AtomicReference<Dockable> dockableReference =
+		final AtomicReference<@Nullable DockContainerLeaf> containerSeenByConsumer =
+				new AtomicReference<>();
+		final AtomicReference<@Nullable DockContainerLeaf> restoredLeaf =
 				new AtomicReference<>();
 
 		robot.interact(() -> {
-			final DockableState requestedDockableState =
-					new DockableStateBuilder(DOCKABLE_ID).build();
-			final DockableState mismatchedDockableState =
-					new DockableStateBuilder("some-other-identifier")
-							.setTitle(DOCKABLE_TITLE)
+			final DockableContent dockableContent =
+					new DockableContentBuilder(DOCKABLE_ID)
+							.setDockableNode(new Label(DOCKABLE_ID))
+							.setDockableConsumer(dockable ->
+									containerSeenByConsumer.set(dockable.getContainer())
+							)
 							.build();
 
 			final DockContainerLeafStateBuilder leafStateBuilder =
 					new DockContainerLeafStateBuilder(LEAF_ID);
-			leafStateBuilder.addChildDockableState(requestedDockableState);
+			leafStateBuilder.addDockableIdentifier(DOCKABLE_ID);
 
 			final DockContainerRootBranchStateBuilder rootBranchStateBuilder =
 					new DockContainerRootBranchStateBuilder(ROOT_BRANCH_ID);
@@ -273,30 +278,26 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 							.addRootBranchState(rootBranchStateBuilder.build())
 							.build();
 
-			final DockingLayout dockingLayout =
+			final DockContainerRootBranch rootBranch =
 					new DefaultDockingLayoutRebuilder(
 							new DefaultBentoProvider(new Bento(BENTO_ID)),
-							actualId -> Optional.of(mismatchedDockableState),
+							actualId -> Optional.of(dockableContent),
 							null,
 							null
-					).rebuild(List.of(bentoState));
-
-			final DockContainerRootBranch rootBranch =
-					dockingLayout.getBentoLayouts()
+					)
+							.rebuild(List.of(bentoState))
+							.getBentoLayouts()
 							.getFirst()
 							.getRootBranches()
 							.getFirst();
-			final DockContainerLeaf leaf =
-					getOnlyChildContainer(rootBranch, DockContainerLeaf.class);
-			dockableReference.set(leaf.getDockables().getFirst());
+			restoredLeaf.set(
+					getOnlyChildContainer(rootBranch, DockContainerLeaf.class)
+			);
 		});
 
-		assertThat(dockableReference.get().getIdentifier())
-				.describedAs("dockable.getIdentifier()")
-				.isEqualTo(DOCKABLE_ID);
-		assertThat(dockableReference.get().getTitle())
-				.describedAs("dockable.getTitle()")
-				.isEqualTo(DOCKABLE_TITLE);
+		assertThat(containerSeenByConsumer.get())
+				.describedAs("dockable.getContainer() when the consumer was called")
+				.isSameAs(restoredLeaf.get());
 	}
 
 	/**
@@ -308,7 +309,7 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 	void restoreDockingLayoutLeavesASoleLeafUncollapsedWhenPersistedAsCollapsed(
 			final FxRobot robot
 	) {
-		final AtomicReference<DockContainerLeaf> leafReference =
+		final AtomicReference<@Nullable DockContainerLeaf> leafReference =
 				new AtomicReference<>();
 
 		robot.interact(() -> {
@@ -350,7 +351,8 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			);
 		});
 
-		assertThat(leafReference.get().isCollapsed())
+		final DockContainerLeaf leaf = Objects.requireNonNull(leafReference.get());
+		assertThat(leaf.isCollapsed())
 				.describedAs("leaf.isCollapsed() after a collapse setContainerCollapsed refused")
 				.isFalse();
 	}
@@ -373,12 +375,12 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			final FxRobot robot
 	) {
 		final AtomicBoolean dockableConsumerCalled = new AtomicBoolean();
-		final AtomicReference<DockingLayout> dockingLayoutReference =
+		final AtomicReference<@Nullable DockingLayout> dockingLayoutReference =
 				new AtomicReference<>();
 
 		robot.interact(() -> {
-			final DockableState dockableState =
-					new DockableStateBuilder(DOCKABLE_ID)
+			final DockableContent dockableContent =
+					new DockableContentBuilder(DOCKABLE_ID)
 							.setTitle(DOCKABLE_TITLE)
 							.setTooltipText(DOCKABLE_TOOLTIP_TEXT)
 							.setDockableNode(new Label(DOCKABLE_ID))
@@ -386,13 +388,13 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 							.setDockableConsumer(ignored -> dockableConsumerCalled.set(true))
 							.build();
 
-			final BentoState bentoState = createNestedBentoState(dockableState);
+			final BentoState bentoState = createNestedBentoState();
 
 			dockingLayoutReference.set(
 					new DefaultDockingLayoutRebuilder(
 							new DefaultBentoProvider(new Bento(BENTO_ID)),
 							actualId -> actualId.equals(DOCKABLE_ID)
-									? Optional.of(dockableState)
+									? Optional.of(dockableContent)
 									: Optional.empty(),
 							null,
 							null
@@ -400,15 +402,16 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 			);
 		});
 
+		final DockingLayout dockingLayout =
+				Objects.requireNonNull(dockingLayoutReference.get());
+
 		return new RestoredDockingLayout(
-				dockingLayoutReference.get(),
+				dockingLayout,
 				dockableConsumerCalled.get()
 		);
 	}
 
-	private static BentoState createNestedBentoState(
-			final DockableState dockableState
-	) {
+	private static BentoState createNestedBentoState() {
 		final DockContainerLeafStateBuilder leafStateBuilder =
 				new DockContainerLeafStateBuilder(LEAF_ID);
 		leafStateBuilder.setSide(LEFT);
@@ -416,7 +419,7 @@ class DefaultDockingLayoutRebuilderCollaboratorITG {
 		leafStateBuilder.setResizableWithParent(false);
 		leafStateBuilder.setSelectedDockableStateIdentifier(DOCKABLE_ID);
 		leafStateBuilder.setPruneWhenEmpty(false);
-		leafStateBuilder.addChildDockableState(dockableState);
+		leafStateBuilder.addDockableIdentifier(DOCKABLE_ID);
 
 		final DockContainerBranchStateBuilder branchStateBuilder =
 				new DockContainerBranchStateBuilder(BRANCH_ID);

@@ -4,12 +4,13 @@
 
 Applications supply provider implementations to save and restore docking layouts. These providers act as factories or lookup services for runtime objects that cannot be serialized directly.
 
-> <span style="font-size: 1.5em;">💡</span>  `DockableStateProvider` is the only required provider interface for which the framework does not include a default implementation.
+> <span style="font-size: 1.5em;">💡</span>  `DockableContentProvider` is the only required provider interface for which the framework does not include a default implementation.
 
 - [Inline Creation Versus a Provider](#inline-vs-provider)
 - [The Provider Interfaces](#provider-interfaces)
   - [`BentoProvider`](#bentoprovider)
-  - [`DockableStateProvider`](#dockablestateprovider)
+  - [`DockableContentProvider`](#dockablecontentprovider)
+    - [Updating Dockable Properties at Runtime](#updating-dockable-properties-at-runtime)
   - [`DockableMenuFactoryProvider`](#dockablemenufactoryprovider)
   - [`DockContainerLeafMenuFactoryProvider`](#dockcontainerleafmenufactoryprovider)
   - [`StageIconImageProvider`](#stageiconimageprovider)
@@ -48,19 +49,19 @@ The persistence demo inverts the direction. Instead of the application creating 
 
 ```java
 @Override
-public Optional<DockableState> resolveDockableState(String id) {
+public Optional<DockableContent> findDockableContent(String id) {
     return DockableProperties.findByIdentifier(id)
-            .map(this::buildDockableState);
+            .map(this::buildDockableContent);
 }
 ```
 
 Three consequences follow, and they are the substance of the difference:
 
 1. **Identity must be explicit and stable.** The identifier is the only thing that survives a save, so a dockable has to be restorable using its identifier rather than its position. See [Choosing Stable Identifiers](guide.md#choosing-stable-identifiers).
-2. **Construction must be deferred.** A provider is typically built during application startup, where the constructor may run on the JavaFX-Launcher thread and JavaFX components cannot be created. Build the state when `resolveDockableState` is called, not when the provider is constructed.
-3. **State must be built fresh on each call, not cached.** A `DockableState` carries one node instance, and a JavaFX node has only one parent. Handing the same state to two restored components would move the node into the second layout (parent) and leave the first layout (parent) showing a blank panel. Nothing prevents a `Node` from being cached, but the `DockableState` must be built fresh on every call.
+2. **Construction must be deferred.** A provider is typically built during application startup, where the constructor may run on the JavaFX-Launcher thread and JavaFX components cannot be created. Build the content when `findDockableContent` is called, not when the provider is constructed.
+3. **Content must be built fresh on each call, not cached.** A `DockableContent` carries one node instance, and a JavaFX node has only one parent. Handing the same content to two restored components would move the node into the second layout (parent) and leave the first layout (parent) showing a blank panel. Nothing prevents a `Node` from being cached, but the `DockableContent` must be built fresh on every call.
 
-The demo's provider does all three: it looks the identifier up in `DockableProperties`, and builds a new `DockableState` per call through `DockableStateBuilder`.
+The demo's provider does all three: it looks the identifier up in `DockableProperties`, and builds a new `DockableContent` per call through `DockableContentBuilder`.
 
 > <span style="font-size: 1.5em;">💡</span>  Applications are not required to abandon inline creation. A persistent application can still build its initial layout inline, as long as the same content is also reachable by identifier through a provider when a saved layout is restored later.
 
@@ -69,7 +70,7 @@ The demo's provider does all three: it looks the identifier up in `DockablePrope
 | Provider | Must implement? | Framework implementation |
 |----------|:---------------:|--------------------------|
 | [`BentoProvider`](#bentoprovider) | No | `DefaultBentoProvider` |
-| [`DockableStateProvider`](#dockablestateprovider) | **Yes** | None |
+| [`DockableContentProvider`](#dockablecontentprovider) | **Yes** | None |
 | [`DockableMenuFactoryProvider`](#dockablemenufactoryprovider) | Optional | None |
 | [`DockContainerLeafMenuFactoryProvider`](#dockcontainerleafmenufactoryprovider) | Optional | None |
 | [`StageIconImageProvider`](#stageiconimageprovider) | Optional | None |
@@ -83,41 +84,70 @@ Each interface is further described below, with where it is passed and what each
 
 `BentoProvider` supplies the `Bento` instances whose layouts should be saved and restored. It is a non-null parameter of both `DockingLayoutPersistenceProvider.getLayoutSaver` and `DockingLayoutPersistenceProvider.getLayoutRestorer`. The framework provides `DefaultBentoProvider`, which collects `Bento` instances against their identifiers and holds them by weak reference. Instances can be passed to the constructor or added later with `addBento`, so an application rarely needs its own implementation.
 
-<h3 id="dockablestateprovider"><code>DockableStateProvider</code></h3>
+<h3 id="dockablecontentprovider"><code>DockableContentProvider</code></h3>
 
-`DockableStateProvider` is the one interface every persistent application must implement. It resolves a persisted `Dockable` identifier to a `DockableState`, from which the framework reconstructs the runtime `Dockable`. And it is a non-null parameter of `DockingLayoutPersistenceProvider.getLayoutRestorer` (it is not a parameter of `getLayoutSaver`, because saving needs no dockable resolution).
+`DockableContentProvider` is the one interface every persistent application must implement. It resolves a persisted `Dockable` identifier to a `DockableContent`, from which the framework reconstructs the runtime `Dockable`. And it is a non-null parameter of `DockingLayoutPersistenceProvider.getLayoutRestorer` (it is not a parameter of `getLayoutSaver`, because saving needs no dockable resolution).
 
-`DockableStateProvider` has a single method:
+`DockableContentProvider` has a single method:
 
 ```java
-Optional<DockableState> resolveDockableState(String id);
+Optional<DockableContent> findDockableContent(String id);
 ```
 
 Whereas a persisted layout records *which* dockables were open, it never records *what* was inside them. So the restorer works through the saved identifiers and asks the application for each one in turn. An empty `Optional` means the identifier cannot be reconstructed, and the restorer continues without that dockable.
 
-It is important to recognize that the returned `DockableState` is not itself a `Dockable`. The framework builds the `Dockable` with `DockBuilding.dockable(identifier)` and applies values carried by the `DockableState` to it, leaving unspecified attributes at their defaults. All `DockableState` attributes are optional:
+It is important to recognize that the returned `DockableContent` is not itself a `Dockable`. The framework builds the `Dockable` with `DockBuilding.dockable(identifier)` and applies values carried by the `DockableContent` to it, leaving unspecified attributes at their defaults. All `DockableContent` attributes are optional:
 
 | Attribute                                       | Kind                                                              |
 |-------------------------------------------------|-------------------------------------------------------------------|
-| `title`<br/>`tooltip`<br/>`dragGroupMask`<br/>`isClosable` | Plain text, copied onto the dockable                              |
+| `title`<br/>`tooltip`<br/>`dragGroupMask`<br/>`isClosable` | Plain values, copied onto the dockable                            |
 | `dockableNode`                                  | A live JavaFX `Node`, handed to the dockable and then owned by it |
 | `dockableIconFactory`<br/>`dockableMenuFactory`      | Live factories the dockable calls as needed                       |
 | `dockableConsumer`                              | A live `Consumer<Dockable>` applied to the finished dockable      |
 
-As mentioned, every carried value is optional, **including the node**. A state with a title, tooltip and icon but no `dockableNode` produces a restored tab that shows those, with `placeholderBuilding()` supplying content that would have otherwise been occupied by the node. 
+As mentioned, every carried value is optional, **including the node**. A `DockableContent` with a title, tooltip and icon but no `dockableNode` produces a restored tab that shows those, with `placeholderBuilding()` supplying content that would have otherwise been occupied by the node.
 
 Carrying a live node rather than instructions for building one has two consequences that affect how a provider is written:
 
-1. A state cannot be created before JavaFX is ready.
-2. A state instance can be used exactly once.
+1. A `DockableContent` cannot be created before JavaFX is ready.
+2. A `DockableContent` instance can be used exactly once.
 
 Both are covered under [Provider Responsibilities](#provider-responsibilities).
 
+<h4 id="updating-dockable-properties-at-runtime">Updating Dockable Properties at Runtime</h4>
+
+A saved layout records only each dockable's identifier and where it was placed. None of the values in the table above are saved. A restored dockable shows whatever the provider returns, so the application is responsible for every one of those values, in the default layout and after a restore alike.
+
+An application that changes a dockable's properties while it runs does so on the `Dockable` itself, and the `dockableConsumer` is how it gets that `Dockable`. The consumer is called once, after the other values have been applied and the dockable has been added to the layout. It can keep the reference, or bind the dockable's properties to the application's own model so they follow it.
+
+For example, a dockable that shows a file can keep its title in step with the file's name:
+
+```java
+private DockableContent buildFileDockableContent(final OpenFile file) {
+    return new DockableContentBuilder()
+            .setDockableNode(new FileEditor(file))
+            .setDockableConsumer(dockable -> {
+                dockable.titleProperty().bind(file.nameProperty());
+                dockable.addCloseListener((path, closed) ->
+                        closed.titleProperty().unbind());
+            })
+            .build();
+}
+```
+
+Renaming the file now renames the tab. The close listener removes the binding, so a closed tab stops following the file.
+
+Three rules apply:
+
+1. **Runtime changes are not saved.** A title the application changed is not restored by itself after a restart. The provider derives it again when it next builds the content, which in the example means reading the file's name again.
+2. **The default layout needs the same treatment.** When the application builds its default layout itself, it applies the content's values to each `Dockable`, adds it to its container, and then calls the consumer. Otherwise a dockable behaves differently in the default layout than after a restore.
+3. **Changes are made on the JavaFX Application Thread.** The consumer is called there, and any later change to the `Dockable` must be made there too.
+
 <h3 id="dockablemenufactoryprovider"><code>DockableMenuFactoryProvider</code></h3>
 
-`DockableMenuFactoryProvider` looks up a `DockableMenuFactory` by identifier, for application code building a `DockableState`. `DockableMenuFactoryProvider` is not a parameter of either `DockingLayoutPersistenceProvider.getLayoutSaver` or `DockingLayoutPersistenceProvider.getLayoutRestorer`, and no persistence code calls it. 
+`DockableMenuFactoryProvider` looks up a `DockableMenuFactory` by identifier, for application code building a `DockableContent`. `DockableMenuFactoryProvider` is not a parameter of either `DockingLayoutPersistenceProvider.getLayoutSaver` or `DockingLayoutPersistenceProvider.getLayoutRestorer`, and no persistence code calls it.
 
-`DockableMenuFactoryProvider` is the one provider the framework never uses. A restored dockable takes its context menu from `DockableState.dockableMenuFactory`, which the application sets while building the state. The `DockableMenuFactoryProvider` interface exists because looking up a menu factory by identifier is a common thing to need at that point. But an application can set the factory directly and never implement it. The persistence demo does implement one, and passes it to `BoxAppDockableStateProvider` as a `@Nullable` constructor argument.
+`DockableMenuFactoryProvider` is the one provider the framework never uses. A restored dockable takes its context menu from `DockableContent.dockableMenuFactory`, which the application sets while building the content. The `DockableMenuFactoryProvider` interface exists because looking up a menu factory by identifier is a common thing to need at that point. But an application can set the factory directly and never implement it. The persistence demo does implement one, and passes it to `BoxAppDockableContentProvider` as a `@Nullable` constructor argument.
 
 <h3 id="dockcontainerleafmenufactoryprovider"><code>DockContainerLeafMenuFactoryProvider</code></h3>
 
@@ -129,7 +159,7 @@ Both are covered under [Provider Responsibilities](#provider-responsibilities).
 
 <h3 id="dockinglayoutpersistenceprovider"><code>DockingLayoutPersistenceProvider</code></h3>
 
-`DockingLayoutPersistenceProvider` supplies the application-facing `LayoutSaver` and `LayoutRestorer`, and is the primary interface for interacting with the persistence framework. `DockingLayoutPersistenceProvider` is not a parameter of anything; it is the object whose methods an application calls. 
+`DockingLayoutPersistenceProvider` supplies the application-facing `LayoutSaver` and `LayoutRestorer`, and is the primary interface for interacting with the persistence framework. `DockingLayoutPersistenceProvider` is not a parameter of anything; it is the object whose methods an application calls.
 
 `DefaultDockingLayoutPersistenceProvider` can be constructed directly:
 
@@ -151,7 +181,7 @@ final LayoutSaver layoutSaver = persistenceProvider.getLayoutSaver(
 final LayoutRestorer layoutRestorer = persistenceProvider.getLayoutRestorer(
         layoutIdentifier,
         bentoProvider,
-        dockableStateProvider,
+        dockableContentProvider,
         stageIconImageProvider,               // Nullable
         dockContainerLeafMenuFactoryProvider  // Nullable
 );
@@ -190,13 +220,13 @@ Two `LayoutStorageProvider` implementations are bundled: `FileLayoutStorageProvi
 
 As previously described, the persistence framework restores the BentoFX layout structure and uses application providers to restore application-specific runtime objects that cannot be serialized safely. The providers can create objects statically, dynamically, eagerly, lazily, through dependency injection, or by any other mechanism. The important requirement is that a persisted identifier must resolve to the same kind of runtime object whenever the layout is restored.
 
-When providers create JavaFX objects, they must follow JavaFX threading rules. The persistence demo's `DockableState` values contain JavaFX controls, and a JavaFX `Application` constructor runs on the JavaFX-Launcher thread, so the demo builds them on first use rather than during construction. Both callers of `resolveDockableState` - the application while it starts, and the restorer through the persistence framework - are already on the JavaFX Application Thread:
+When providers create JavaFX objects, they must follow JavaFX threading rules. The persistence demo's `DockableContent` values contain JavaFX controls, and a JavaFX `Application` constructor runs on the JavaFX-Launcher thread, so the demo builds them on first use rather than during construction. Both callers of `findDockableContent` - the application while it starts, and the restorer through the persistence framework - are already on the JavaFX Application Thread:
 
 ```java
 @Override
-public Optional<DockableState> resolveDockableState(String id) {
+public Optional<DockableContent> findDockableContent(String id) {
     return DockableProperties.findByIdentifier(id)
-            .map(this::buildDockableState);
+            .map(this::buildDockableContent);
 }
 ```
 

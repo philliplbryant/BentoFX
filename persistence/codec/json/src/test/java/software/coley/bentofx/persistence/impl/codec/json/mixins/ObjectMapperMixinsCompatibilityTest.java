@@ -30,7 +30,6 @@ class ObjectMapperMixinsCompatibilityTest {
 	private static final String FIELD_ALWAYS_ON_TOP = "alwaysOnTop";
 	private static final String FIELD_AUTO_CLOSE_WHEN_EMPTY = "autoCloseWhenEmpty";
 	private static final String FIELD_CHILD_DOCK_CONTAINERS = "childDockContainers";
-	private static final String FIELD_DRAG_GROUP_MASK = "dragGroupMask";
 	private static final String FIELD_FOCUSED = "focused";
 	private static final String FIELD_FULL_SCREEN = "fullScreen";
 	private static final String FIELD_HEIGHT = "height";
@@ -38,7 +37,6 @@ class ObjectMapperMixinsCompatibilityTest {
 	private static final String FIELD_ICONIFIED = "iconified";
 	private static final String FIELD_INDEX = "index";
 	private static final String FIELD_IS_CAN_SPLIT = "isCanSplit";
-	private static final String FIELD_IS_CLOSABLE = "isClosable";
 	private static final String FIELD_IS_COLLAPSED = "isCollapsed";
 	private static final String FIELD_IS_RESIZABLE_WITH_PARENT = "isResizableWithParent";
 	private static final String FIELD_MAXIMIZED = "maximized";
@@ -54,7 +52,6 @@ class ObjectMapperMixinsCompatibilityTest {
 	private static final String FIELD_SHOWING = "showing";
 	private static final String FIELD_SIDE = "side";
 	private static final String FIELD_TITLE = "title";
-	private static final String FIELD_TOOLTIP_TEXT = "tooltipText";
 	private static final String FIELD_TYPE = "type";
 	private static final String FIELD_UNCOLLAPSED_SIZE_PX = "uncollapsedSizePx";
 	private static final String FIELD_WIDTH = "width";
@@ -309,26 +306,12 @@ class ObjectMapperMixinsCompatibilityTest {
 	}
 
 	/**
-	 * {@return the leaf inside the branch, whose dockable is the one carrying
-	 * every dockable property the format holds.}
+	 * {@return the leaf inside the branch.}
 	 *
 	 * @param factory the node factory to build with.
 	 */
 	private static ObjectNode createFirstLeafNode(final JsonNodeFactory factory) {
-		final ObjectNode leaf =
-				createLeafNode(factory, LEAF_IDENTIFIER, DOCKABLE_IDENTIFIER);
-
-		final ObjectNode dockable = (ObjectNode)
-				leaf.get(DOCKABLE_LIST_ELEMENT_NAME).get(0);
-		dockable.set(FIELD_TITLE, factory.textNode(DOCKABLE_TITLE));
-		dockable.set(FIELD_TOOLTIP_TEXT, factory.textNode(DOCKABLE_TOOLTIP_TEXT));
-		dockable.set(
-				FIELD_DRAG_GROUP_MASK,
-				factory.numberNode(DOCKABLE_DRAG_GROUP_MASK)
-		);
-		dockable.set(FIELD_IS_CLOSABLE, factory.booleanNode(true));
-
-		return leaf;
+		return createLeafNode(factory, LEAF_IDENTIFIER, DOCKABLE_IDENTIFIER);
 	}
 
 	/**

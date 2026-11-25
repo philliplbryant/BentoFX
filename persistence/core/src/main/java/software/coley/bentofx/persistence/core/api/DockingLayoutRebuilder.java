@@ -3,7 +3,7 @@ package software.coley.bentofx.persistence.core.api;
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.impl.DefaultDockingLayoutRebuilder;
@@ -39,27 +39,27 @@ public interface DockingLayoutRebuilder {
 	 *
 	 * @param bentoProvider supplies the {@code Bento} instances the rebuilt
 	 * state will be applied to.
-	 * @param dockableStateProvider resolves each persisted dockable identifier
-	 * to the runtime state the application wants to show for it.
+	 * @param dockableContentProvider finds, for each persisted dockable
+	 * identifier, the content the application wants to show for it.
 	 * @param stageIconImageProvider supplies icons for restored
 	 * {@link software.coley.bentofx.control.DragDropStage} instances, or
 	 * {@code null} to restore them without icons.
 	 * @param leafMenuFactoryProvider supplies the per-leaf menu factory, or
 	 * {@code null} to restore leaves without a factory.
 	 * @throws NullPointerException when {@code bentoProvider} or
-	 * {@code dockableStateProvider} is {@code null}.
+	 * {@code dockableContentProvider} is {@code null}.
 	 */
 	static DockingLayoutRebuilder create(
 			final BentoProvider bentoProvider,
-			final DockableStateProvider dockableStateProvider,
+			final DockableContentProvider dockableContentProvider,
 			final @Nullable StageIconImageProvider stageIconImageProvider,
 			final @Nullable DockContainerLeafMenuFactoryProvider leafMenuFactoryProvider
 	) {
 		return new DefaultDockingLayoutRebuilder(
 				Objects.requireNonNull(bentoProvider, "bentoProvider"),
 				Objects.requireNonNull(
-						dockableStateProvider,
-						"dockableStateProvider"
+						dockableContentProvider,
+						"dockableContentProvider"
 				),
 				stageIconImageProvider,
 				leafMenuFactoryProvider
@@ -75,7 +75,7 @@ public interface DockingLayoutRebuilder {
 	 * {@link LayoutSaver#saveLayout()} for the window where an auto-save would
 	 * find nothing to capture.</p>
 	 *
-	 * <p>A dockable the {@link DockableStateProvider} cannot resolve is skipped
+	 * <p>A dockable the {@link DockableContentProvider} cannot resolve is skipped
 	 * rather than failing the rebuild - matching the framework's existing
 	 * tolerance for a persisted layout that outlived the application component
 	 * it names.</p>

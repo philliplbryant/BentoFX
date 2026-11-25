@@ -22,8 +22,8 @@ import software.coley.bentofx.Bento;
 import software.coley.bentofx.building.DockBuilding;
 import software.coley.bentofx.control.DragDropStage;
 import software.coley.bentofx.demo.persistence.provider.BoxAppDockContainerLeafMenuFactoryProvider;
+import software.coley.bentofx.demo.persistence.provider.BoxAppDockableContentProvider;
 import software.coley.bentofx.demo.persistence.provider.BoxAppDockableMenuFactoryProvider;
-import software.coley.bentofx.demo.persistence.provider.BoxAppDockableStateProvider;
 import software.coley.bentofx.demo.persistence.provider.BoxAppStageIconImageProvider;
 import software.coley.bentofx.demo.persistence.provider.DockableProperties;
 import software.coley.bentofx.dockable.Dockable;
@@ -43,16 +43,26 @@ import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
 
 import java.util.List;
 import java.util.function.Supplier;
 
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.*;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.BOOKMARKS;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_1;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_2;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_3;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_4;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_5;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.LOGGING;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.MODIFICATIONS;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.PROBLEMS;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.TERMINAL;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.WORKSPACE;
 import static software.coley.bentofx.persistence.core.api.provider.BentoProvider.createBentoProvider;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
@@ -74,8 +84,8 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 	private final DockingLayoutPersistenceProvider persistenceProvider =
 			DockingLayoutPersistence.provider();
 
-	private final DockableStateProvider dockableStateProvider =
-			new BoxAppDockableStateProvider(
+	private final DockableContentProvider dockableContentProvider =
+			new BoxAppDockableContentProvider(
 					new BoxAppDockableMenuFactoryProvider()
 			);
 
@@ -217,45 +227,49 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 		branchRoot.setContainerCollapsed(leafTools, true);
 
 		// Adding dockables to the WorkspaceTools leaf
-		addDockable(WORKSPACE, dockableStateProvider, leafWorkspaceTools);
-		addDockable(BOOKMARKS, dockableStateProvider, leafWorkspaceTools);
-		addDockable(MODIFICATIONS, dockableStateProvider, leafWorkspaceTools);
+		addDockable(WORKSPACE, dockableContentProvider, leafWorkspaceTools);
+		addDockable(BOOKMARKS, dockableContentProvider, leafWorkspaceTools);
+		addDockable(MODIFICATIONS, dockableContentProvider, leafWorkspaceTools);
 
 		// Adding dockables to Tools leaf
-		addDockable(LOGGING, dockableStateProvider, leafTools);
-		addDockable(TERMINAL, dockableStateProvider, leafTools);
-		addDockable(PROBLEMS, dockableStateProvider, leafTools);
+		addDockable(LOGGING, dockableContentProvider, leafTools);
+		addDockable(TERMINAL, dockableContentProvider, leafTools);
+		addDockable(PROBLEMS, dockableContentProvider, leafTools);
 
 		// Adding dockables to WorkspaceHeaders leaf
-		addDockable(CLASS_1, dockableStateProvider, leafWorkspaceHeaders);
-		addDockable(CLASS_2, dockableStateProvider, leafWorkspaceHeaders);
-		addDockable(CLASS_3, dockableStateProvider, leafWorkspaceHeaders);
-		addDockable(CLASS_4, dockableStateProvider, leafWorkspaceHeaders);
-		addDockable(CLASS_5, dockableStateProvider, leafWorkspaceHeaders);
+		addDockable(CLASS_1, dockableContentProvider, leafWorkspaceHeaders);
+		addDockable(CLASS_2, dockableContentProvider, leafWorkspaceHeaders);
+		addDockable(CLASS_3, dockableContentProvider, leafWorkspaceHeaders);
+		addDockable(CLASS_4, dockableContentProvider, leafWorkspaceHeaders);
+		addDockable(CLASS_5, dockableContentProvider, leafWorkspaceHeaders);
 
 		return branchRoot;
 	}
 
 	/**
 	 * Builds and returns the {@link Dockable} for the specified
-	 * {@link DockableState}.
+	 * identifier and {@link DockableContent}.
 	 *
-	 * @param dockableState the {@link DockableState} specifying the state of
-	 * the {@link Dockable} to be built.
+	 * @param dockableIdentifier the identifier of the {@link Dockable} to be
+	 * built.
+	 * @param dockableContent the {@link DockableContent} specifying the
+	 * content of the {@link Dockable} to be built.
 	 *
-	 * @return the {@link Dockable} for the specified {@link DockableState}.
+	 * @return the {@link Dockable} for the specified identifier and
+	 * {@link DockableContent}.
 	 */
 	private Dockable buildDockable(
-			final DockableState dockableState
+			final String dockableIdentifier,
+			final DockableContent dockableContent
 	) {
 		final DockBuilding dockBuilding = bento.dockBuilding();
 
-		final Dockable dockable = dockBuilding.dockable(dockableState.getIdentifier());
-		dockableState.getDockableNode().ifPresent(dockable::setNode);
-		dockableState.getTitle().ifPresent(dockable::setTitle);
-		dockableState.getTooltipText().ifPresent(tooltipText -> dockable.setTooltip(new Tooltip(tooltipText)));
-		dockableState.getDockableIconFactory().ifPresent(dockable::setIconFactory);
-		dockableState.getDockableMenuFactory().ifPresent(dockable::setContextMenuFactory);
+		final Dockable dockable = dockBuilding.dockable(dockableIdentifier);
+		dockableContent.getDockableNode().ifPresent(dockable::setNode);
+		dockableContent.getTitle().ifPresent(dockable::setTitle);
+		dockableContent.getTooltipText().ifPresent(tooltipText -> dockable.setTooltip(new Tooltip(tooltipText)));
+		dockableContent.getDockableIconFactory().ifPresent(dockable::setIconFactory);
+		dockableContent.getDockableMenuFactory().ifPresent(dockable::setContextMenuFactory);
 		return dockable;
 	}
 
@@ -307,16 +321,21 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 	 */
 	private void addDockable(
 			final DockableProperties dockableProperties,
-			final DockableStateProvider dockableStateProvider,
+			final DockableContentProvider dockableContentProvider,
 			final DockContainer container
 	) {
-		dockableStateProvider.resolveDockableState(dockableProperties.getIdentifier())
+		dockableContentProvider.getDockableContent(dockableProperties.getIdentifier())
 				.ifPresentOrElse(
-						dockableState ->
+						dockableContent ->
 								// Our application isn't doing anything with the
 								// reconstructed Dockable. Just add it to the
 								// container.
-								container.addDockable(buildDockable(dockableState)),
+								container.addDockable(
+										buildDockable(
+												dockableProperties.getIdentifier(),
+												dockableContent
+										)
+								),
 						() -> logger.warn("Could not add dockable {}.", dockableProperties)
 				);
 	}
@@ -405,7 +424,7 @@ public class BoxApp extends Application implements DockingLayoutRestorable {
 					 persistenceProvider.getLayoutRestorer(
 							 layoutPersistenceProfile,
 							 bentoProvider,
-							 dockableStateProvider,
+							 dockableContentProvider,
 							 stageIconImageProvider,
 							 dockContainerLeafMenuFactoryProvider
 					 )) {

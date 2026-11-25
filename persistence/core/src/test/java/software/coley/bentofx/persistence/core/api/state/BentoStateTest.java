@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 
 import java.util.List;
@@ -53,27 +52,17 @@ class BentoStateTest {
 
 	@Test
 	void bentoStateCanRepresentNestedRootBranchesAndDetachedStages() {
-		DockableState editor =
-				new DockableStateBuilder(DOCKABLE_IDENTIFIER)
-						.setTitle("Editor")
-						.build();
-
-		DockableState terminal =
-				new DockableStateBuilder("dockable:terminal")
-						.setTitle("Terminal")
-						.build();
-
 		DockContainerLeafState editorLeaf =
 				new DockContainerLeafStateBuilder("leaf:editor")
 						.setSide(Side.TOP)
 						.setSelectedDockableStateIdentifier(DOCKABLE_IDENTIFIER)
-						.addChildDockableState(editor)
+						.addDockableIdentifier(DOCKABLE_IDENTIFIER)
 						.build();
 
 		DockContainerLeafState terminalLeaf =
 				new DockContainerLeafStateBuilder("leaf:terminal")
 						.setSide(Side.BOTTOM)
-						.addChildDockableState(terminal)
+						.addDockableIdentifier("dockable:terminal")
 						.build();
 
 		DockContainerRootBranchState root =

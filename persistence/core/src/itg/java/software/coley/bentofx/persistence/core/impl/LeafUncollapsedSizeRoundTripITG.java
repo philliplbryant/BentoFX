@@ -13,12 +13,12 @@ import software.coley.bentofx.layout.container.DockContainerBranch;
 import software.coley.bentofx.layout.container.DockContainerLeaf;
 import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.BentoState.BentoStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
@@ -177,7 +177,7 @@ class LeafUncollapsedSizeRoundTripITG {
 		robot.interact(() -> {
 			final DockingLayout dockingLayout = new DefaultDockingLayoutRebuilder(
 					new DefaultBentoProvider(new Bento(BENTO_ID)),
-					LeafUncollapsedSizeRoundTripITG::findDockableState,
+					LeafUncollapsedSizeRoundTripITG::findDockableContent,
 					null,
 					null
 			).rebuild(List.of(persistedBentoState()));
@@ -221,9 +221,7 @@ class LeafUncollapsedSizeRoundTripITG {
 		collapsedLeafBuilder.setSide(LEFT);
 		collapsedLeafBuilder.setCollapsed(true);
 		collapsedLeafBuilder.setUncollapsedSizePx(PERSISTED_UNCOLLAPSED_SIZE);
-		collapsedLeafBuilder.addChildDockableState(
-				dockableState(COLLAPSED_DOCKABLE_ID)
-		);
+		collapsedLeafBuilder.addDockableIdentifier(COLLAPSED_DOCKABLE_ID);
 
 		final DockContainerLeafStateBuilder openLeafBuilder =
 				new DockContainerLeafStateBuilder(OPEN_LEAF_ID);
@@ -232,9 +230,7 @@ class LeafUncollapsedSizeRoundTripITG {
 		// Deliberately also carries the persisted size. An uncollapsed leaf must
 		// ignore it rather than adopt it.
 		openLeafBuilder.setUncollapsedSizePx(PERSISTED_UNCOLLAPSED_SIZE);
-		openLeafBuilder.addChildDockableState(
-				dockableState(OPEN_DOCKABLE_ID)
-		);
+		openLeafBuilder.addDockableIdentifier(OPEN_DOCKABLE_ID);
 
 		final DockContainerRootBranchStateBuilder rootBranchBuilder =
 				new DockContainerRootBranchStateBuilder(ROOT_BRANCH_ID);
@@ -247,18 +243,16 @@ class LeafUncollapsedSizeRoundTripITG {
 				.build();
 	}
 
-	private static DockableState dockableState(final String identifier) {
-		return new DockableStateBuilder(identifier)
-				.setTitle(identifier)
-				.build();
-	}
-
-	private static Optional<DockableState> findDockableState(
+	private static Optional<DockableContent> findDockableContent(
 			final String identifier
 	) {
 		if (COLLAPSED_DOCKABLE_ID.equals(identifier)
 				|| OPEN_DOCKABLE_ID.equals(identifier)) {
-			return Optional.of(dockableState(identifier));
+			return Optional.of(
+					new DockableContentBuilder(identifier)
+							.setTitle(identifier)
+							.build()
+			);
 		}
 
 		return Optional.empty();

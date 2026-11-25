@@ -22,7 +22,6 @@ public class DockContainerRootBranchState extends DockContainerBranchState {
 	private DockContainerRootBranchState(
 			final String identifier,
 			final @Nullable Boolean pruneWhenEmpty,
-			final List<DockableState> childDockableStates,
 			final @Nullable Orientation orientation,
 			final Map<Integer, Double> dividerPositions,
 			final List<DockContainerState> childDockContainerStates
@@ -30,7 +29,6 @@ public class DockContainerRootBranchState extends DockContainerBranchState {
 		super(
 				identifier,
 				pruneWhenEmpty,
-				childDockableStates,
 				orientation,
 				dividerPositions,
 				childDockContainerStates
@@ -127,7 +125,6 @@ public class DockContainerRootBranchState extends DockContainerBranchState {
 			return new DockContainerRootBranchState(
 					branchState.getIdentifier(),
 					branchState.doPruneWhenEmpty().orElse(null),
-					branchState.getChildDockableStates(),
 					branchState.getOrientation().orElse(null),
 					branchState.getDividerPositions(),
 					branchState.getChildDockContainerStates()

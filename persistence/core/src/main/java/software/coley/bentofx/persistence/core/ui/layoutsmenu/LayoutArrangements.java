@@ -13,7 +13,6 @@ import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
-import software.coley.bentofx.persistence.core.api.state.IdentifiableState;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -181,9 +180,7 @@ final class LayoutArrangements {
 							&& expectedLeaf.getSide()
 									.equals(Optional.ofNullable(actualLeaf.getSide()))
 							&& expectedLeaf.isCollapsed().orElse(false) == actualLeaf.isCollapsed()
-							&& expectedLeaf.getChildDockableStates().stream()
-									.map(IdentifiableState::getIdentifier)
-									.toList()
+							&& expectedLeaf.getDockableIdentifiers()
 									.equals(actualLeaf.getDockables().stream()
 											.map(Dockable::getIdentifier)
 											.toList())

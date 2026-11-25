@@ -269,6 +269,42 @@ class JsonLayoutCodecTest {
 				.isEqualTo(original);
 	}
 
+	/**
+	 * Layouts saved by an earlier version also recorded each dockable's title,
+	 * tooltip, drag group mask and closable flag. Only the identifier is
+	 * recorded now, so those layouts have to load with the extra properties
+	 * ignored.
+	 */
+	@Test
+	void decodeIgnoresDockablePropertiesRecordedByAnEarlierVersion() throws Exception {
+		final JsonLayoutCodec codec = new JsonLayoutCodec();
+		final List<BentoState> original = createBentoStates();
+
+		final ByteArrayOutputStream out = new ByteArrayOutputStream();
+		codec.encode(LayoutState.of(original), out);
+
+		final String withLegacyProperties = out.toString(StandardCharsets.UTF_8)
+				.replaceFirst(
+						"\"identifier\"\\s*:\\s*\"dockable-A1\"",
+						"$0, \"title\" : \"Old Title\", \"tooltipText\" : \"Old Tooltip\","
+								+ " \"dragGroupMask\" : 6, \"isClosable\" : true"
+				);
+
+		assertThat(withLegacyProperties)
+				.describedAs("JSON with an earlier version's dockable properties added")
+				.contains("\"Old Title\"", "\"isClosable\" : true");
+
+		final List<BentoState> restored = codec.decode(
+				new ByteArrayInputStream(
+						withLegacyProperties.getBytes(StandardCharsets.UTF_8))
+		).bentoStates();
+
+		assertThat(restored)
+				.describedAs("layout restored from JSON with an earlier version's dockable properties")
+				.usingRecursiveComparison()
+				.isEqualTo(original);
+	}
+
 	@Test
 	void encodeThenDecodeRoundTripsTheWholeLayout() throws Exception {
 		// This codec cannot require a started JavaFX runtime: an external tool

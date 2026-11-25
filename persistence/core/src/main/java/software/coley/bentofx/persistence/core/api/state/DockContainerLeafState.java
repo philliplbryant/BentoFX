@@ -17,6 +17,7 @@ import static java.util.Objects.requireNonNull;
  */
 public non-sealed class DockContainerLeafState extends DockContainerState {
 
+	private final List<String> dockableIdentifiers;
 	@Nullable
 	private final Side side;
 	@Nullable
@@ -35,7 +36,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 	private DockContainerLeafState(
 			final String identifier,
 			final @Nullable Boolean doPruneWhenEmpty,
-			final List<DockableState> childDockableStates,
+			final List<String> dockableIdentifiers,
 			final @Nullable Side side,
 			final @Nullable String selectedDockableIdentifier,
 			final @Nullable Boolean isResizableWithParent,
@@ -45,15 +46,24 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 			) {
 		super(
 				identifier,
-				doPruneWhenEmpty,
-				childDockableStates
+				doPruneWhenEmpty
 		);
+		this.dockableIdentifiers = List.copyOf(dockableIdentifiers);
 		this.side = side;
 		this.selectedDockableIdentifier = selectedDockableIdentifier;
 		this.isResizableWithParent = isResizableWithParent;
 		this.isCanSplit = isCanSplit;
 		this.uncollapsedSizePx = uncollapsedSizePx;
 		this.isCollapsed = isCollapsed;
+	}
+
+	/**
+	 * {@return an immutable {@link List} of the identifiers of the
+	 * {@code Dockable}s the leaf holds, in order. Empty when the leaf holds no
+	 * {@code Dockable}s.}
+	 */
+	public List<String> getDockableIdentifiers() {
+		return dockableIdentifiers;
 	}
 
 	/**
@@ -112,9 +122,10 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 	}
 
 	/**
-	 * Extends {@link DockContainerState#equals(Object)} with the side, the selected
-	 * dockable identifier, the resize-with-parent and can-split flags, the
-	 * uncollapsed size and the collapsed flag. See
+	 * Extends {@link DockContainerState#equals(Object)} with the ordered dockable
+	 * identifiers, the side, the selected dockable identifier, the
+	 * resize-with-parent and can-split flags, the uncollapsed size and the
+	 * collapsed flag. See
 	 * {@link IdentifiableState#equals(Object)} for the contract.
 	 *
 	 * @param o the object to compare against, may be {@code null}.
@@ -135,7 +146,8 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 			return false;
 		}
 
-		return side == that.side
+		return dockableIdentifiers.equals(that.dockableIdentifiers)
+				&& side == that.side
 				&& Objects.equals(
 						selectedDockableIdentifier,
 						that.selectedDockableIdentifier
@@ -153,6 +165,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 	public int hashCode() {
 		return Objects.hash(
 				super.hashCode(),
+				dockableIdentifiers,
 				side,
 				selectedDockableIdentifier,
 				isResizableWithParent,
@@ -168,7 +181,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 	public static class DockContainerLeafStateBuilder {
 
 		private final String identifier;
-		private final List<DockableState> childDockableStates = new ArrayList<>();
+		private final List<String> dockableIdentifiers = new ArrayList<>();
 		private @Nullable Boolean pruneWhenEmpty;
 		private @Nullable Side side;
 		private @Nullable String selectedDockableStateIdentifier;
@@ -189,10 +202,15 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 
 		/**
 		 * {@return this builder for chaining method calls.}
-		 * @param dockableState the {@link DockableState} to add.
+		 * @param dockableIdentifier the identifier of the {@code Dockable} to
+		 * add. Identifiers keep the order in which they are added.
 		 */
-		public DockContainerLeafStateBuilder addChildDockableState(final DockableState dockableState) {
-			this.childDockableStates.add(requireNonNull(dockableState));
+		public DockContainerLeafStateBuilder addDockableIdentifier(
+				final String dockableIdentifier
+		) {
+			this.dockableIdentifiers.add(
+					requireNonNull(dockableIdentifier, "dockableIdentifier")
+			);
 			return this;
 		}
 
@@ -288,7 +306,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 			return new DockContainerLeafState(
 					identifier,
 					pruneWhenEmpty,
-					childDockableStates,
+					dockableIdentifiers,
 					side,
 					selectedDockableStateIdentifier,
 					isResizableWithParent,

@@ -13,7 +13,7 @@ import java.util.Optional;
  * This demo's {@link DockableMenuFactoryProvider}, returning the same sample menu
  * for every {@link Dockable}.
  *
- * <p>Constructed by, and called only from, {@link BoxAppDockableStateProvider}.</p>
+ * <p>Constructed by, and called only from, {@link BoxAppDockableContentProvider}.</p>
  *
  * @author Phil Bryant
  */

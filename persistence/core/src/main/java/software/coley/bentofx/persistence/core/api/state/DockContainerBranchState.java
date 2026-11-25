@@ -28,8 +28,6 @@ public non-sealed class DockContainerBranchState extends DockContainerState {
 	 * @param identifier the {@code DockContainerBranch} identifier.
 	 * @param pruneWhenEmpty whether empty branches should be pruned,
 	 * {@code null} leaves it unspecified.
-	 * @param childDockableStates the {@link DockableState}s for the
-	 * {@code Dockable}s the branch holds directly.
 	 * @param orientation the branch orientation, {@code null} leaves it
 	 * unspecified.
 	 * @param dividerPositions divider index to divider position, each between
@@ -40,15 +38,13 @@ public non-sealed class DockContainerBranchState extends DockContainerState {
 	protected DockContainerBranchState(
 			final String identifier,
 			final @Nullable Boolean pruneWhenEmpty,
-			final List<DockableState> childDockableStates,
 			final @Nullable Orientation orientation,
 			final Map<Integer, Double> dividerPositions,
 			final List<DockContainerState> childDockContainerStates
 	) {
 		super(
 				identifier,
-				pruneWhenEmpty,
-				childDockableStates
+				pruneWhenEmpty
 		);
 		this.orientation = orientation;
 		this.dividerPositions = Map.copyOf(dividerPositions);
@@ -207,7 +203,6 @@ public non-sealed class DockContainerBranchState extends DockContainerState {
 			return new DockContainerBranchState(
 					identifier,
 					pruneWhenEmpty,
-					List.of(),
 					orientation,
 					dividerPositions,
 					childDockContainerStates

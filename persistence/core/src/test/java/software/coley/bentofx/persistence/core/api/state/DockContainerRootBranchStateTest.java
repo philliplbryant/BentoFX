@@ -21,7 +21,6 @@ class DockContainerRootBranchStateTest {
 				.forClass(DockContainerRootBranchState.class)
 				.withNonnullFields(
 						"identifier",
-						"childDockableStates",
 						"dividerPositions",
 						"childDockContainerStates"
 				)

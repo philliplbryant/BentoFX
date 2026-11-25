@@ -20,7 +20,6 @@ import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
@@ -134,9 +133,6 @@ class DefaultBentoStateCapturerITG {
 			assertThat(rootBranchState.doPruneWhenEmpty())
 					.describedAs("rootBranchState.doPruneWhenEmpty()")
 					.contains(false);
-			assertThat(rootBranchState.getChildDockableStates())
-					.describedAs("rootBranchState.getChildDockableStates()")
-					.isEmpty();
 			assertThat(rootBranchState.getChildDockContainerStates())
 					.describedAs("rootBranchState.getChildDockContainerStates()")
 					.hasSize(1);
@@ -157,12 +153,6 @@ class DefaultBentoStateCapturerITG {
 			assertThat(branchState.getChildDockContainerStates())
 					.describedAs("branchState.getChildDockContainerStates()")
 					.hasSize(1);
-			// The leaf below owns LEAF_DOCKABLE_ID. Capturing it here as well
-			// would record it twice - once per level of nesting - because
-			// DockContainerBranch.getDockables() is a recursive view.
-			assertThat(branchState.getChildDockableStates())
-					.describedAs("branchState.getChildDockableStates()")
-					.isEmpty();
 
 			final DockContainerLeafState leafState =
 					(DockContainerLeafState) branchState
@@ -183,9 +173,8 @@ class DefaultBentoStateCapturerITG {
 			assertThat(leafState.getSelectedDockableIdentifier())
 					.describedAs("leafState.getSelectedDockableIdentifier()")
 					.contains(LEAF_DOCKABLE_ID);
-			assertThat(leafState.getChildDockableStates())
-					.describedAs("leafState.getChildDockableStates()")
-					.extracting(DockableState::getIdentifier)
+			assertThat(leafState.getDockableIdentifiers())
+					.describedAs("leafState.getDockableIdentifiers()")
 					.containsExactly(LEAF_DOCKABLE_ID);
 		} finally {
 			robot.interact(primaryStage::hide);

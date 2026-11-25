@@ -37,9 +37,6 @@ public final class SampleDockingLayoutDtoFactory {
 	public static final String STAGE_LEAF_IDENTIFIER = "leaf-3";
 	public static final String STAGE_LEAF_DOCKABLE_IDENTIFIER = "dockable-3";
 	public static final String STAGE_TITLE = "Stage";
-	public static final String DOCKABLE_TITLE = "Dockable One";
-	public static final String DOCKABLE_TOOLTIP_TEXT = "The first dockable";
-	public static final int DOCKABLE_DRAG_GROUP_MASK = 6;
 
 	private static final int DIVIDER_INDEX = 0;
 	private static final double ROOT_DIVIDER_POSITION = 0.42;
@@ -58,10 +55,6 @@ public final class SampleDockingLayoutDtoFactory {
 	public static DockingLayoutDto createDockingLayoutDto() {
 		final DockableDto dockable = new DockableDto();
 		dockable.identifier = DOCKABLE_IDENTIFIER;
-		dockable.title = DOCKABLE_TITLE;
-		dockable.tooltipText = DOCKABLE_TOOLTIP_TEXT;
-		dockable.dragGroupMask = DOCKABLE_DRAG_GROUP_MASK;
-		dockable.isClosable = true;
 
 		final DockContainerLeafDto leaf = new DockContainerLeafDto();
 		leaf.identifier = LEAF_IDENTIFIER;

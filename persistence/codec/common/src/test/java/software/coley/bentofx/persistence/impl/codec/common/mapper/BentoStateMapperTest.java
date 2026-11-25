@@ -11,8 +11,6 @@ import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.LayoutState;
@@ -50,12 +48,10 @@ class BentoStateMapperTest {
 		final String expectedStageTitle = "Stage Title";
 
 		// Set up the Domain Objects
-		final DockableState dockableState = new DockableStateBuilder(expectedDockableIdentifier).build();
-
 		final DockContainerLeafState leafState = new DockContainerLeafStateBuilder(expectedLeafIdentifier)
 				.setPruneWhenEmpty(TRUE)
 				.setCanSplit(TRUE)
-				.addChildDockableState(dockableState)
+				.addDockableIdentifier(expectedDockableIdentifier)
 				.build();
 
 		final DockContainerBranchState branchState = new DockContainerBranchStateBuilder(expectedBranchIdentifier)
@@ -210,15 +206,9 @@ class BentoStateMapperTest {
 		assertThat(deserializedLeafState.doPruneWhenEmpty())
 				.describedAs("deserializedLeafState.doPruneWhenEmpty()")
 				.contains(TRUE);
-		assertThat(deserializedLeafState.getChildDockableStates())
-				.describedAs("deserializedLeafState.getChildDockableStates()")
-				.hasSize(1);
-
-		final DockableState deserializedDockableState =
-				deserializedLeafState.getChildDockableStates().getFirst();
-		assertThat(deserializedDockableState.getIdentifier())
-				.describedAs("deserializedDockableState.getIdentifier()")
-				.isEqualTo(expectedDockableIdentifier);
+		assertThat(deserializedLeafState.getDockableIdentifiers())
+				.describedAs("deserializedLeafState.getDockableIdentifiers()")
+				.containsExactly(expectedDockableIdentifier);
 	}
 	@Test
 	void mixedRootChildrenRoundTripInOrder() throws BentoStateException {
@@ -453,10 +443,15 @@ class BentoStateMapperTest {
 				.isInstanceOf(NullPointerException.class)
 				.hasMessage("stageState");
 
-		assertThatThrownBy(() -> BentoStateMapper.toDto((DockableState) null))
-				.describedAs("toDto(DockableState) null argument")
+		assertThatThrownBy(() -> BentoStateMapper.toDockableDto(null))
+				.describedAs("toDockableDto(String) null argument")
 				.isInstanceOf(NullPointerException.class)
-				.hasMessage("dockableState");
+				.hasMessage("dockableIdentifier");
+
+		assertThatThrownBy(() -> BentoStateMapper.toDockableIdentifier(null))
+				.describedAs("toDockableIdentifier(DockableDto) null argument")
+				.isInstanceOf(NullPointerException.class)
+				.hasMessage("dockableDto");
 
 		assertThatThrownBy(() -> BentoStateMapper.toDto((DockContainerBranchState) null))
 				.describedAs("toDto(DockContainerBranchState) null argument")

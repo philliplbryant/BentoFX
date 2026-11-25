@@ -61,10 +61,6 @@ class DockContainerRootBranchStateBuilderTest {
 				.containsEntry(0, expectedDividerPosition0)
 				.containsEntry(1, expectedDividerPosition1);
 
-		assertThat(rootBranchState.getChildDockableStates())
-				.describedAs("rootBranchState.getChildDockableStates()")
-				.isEmpty();
-
 		assertThat(rootBranchState.getChildDockContainerStates())
 				.describedAs("rootBranchState.getChildDockContainerStates()")
 				.containsExactly(childLeaf);

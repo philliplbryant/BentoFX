@@ -8,8 +8,6 @@ import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.DockContainerLeafStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 
@@ -99,8 +97,8 @@ public final class SampleBentoStateFactory {
 				.setCanSplit(false)
 				.setUncollapsedSizePx(321.5)
 				.setCollapsed(false)
-				.addChildDockableState(dockableState(FIRST_DOCKABLE_IDENTIFIER))
-				.addChildDockableState(dockableState(SECOND_DOCKABLE_IDENTIFIER))
+				.addDockableIdentifier(FIRST_DOCKABLE_IDENTIFIER)
+				.addDockableIdentifier(SECOND_DOCKABLE_IDENTIFIER)
 				.build();
 	}
 
@@ -122,7 +120,7 @@ public final class SampleBentoStateFactory {
 				.setCanSplit(true)
 				.setUncollapsedSizePx(120.0)
 				.setCollapsed(true)
-				.addChildDockableState(dockableState(NESTED_DOCKABLE_IDENTIFIER))
+				.addDockableIdentifier(NESTED_DOCKABLE_IDENTIFIER)
 				.build();
 	}
 
@@ -164,26 +162,9 @@ public final class SampleBentoStateFactory {
 				.addDockContainerState(
 						new DockContainerLeafStateBuilder(STAGE_LEAF_IDENTIFIER)
 								.setSide(TOP)
-								.addChildDockableState(
-										dockableState(STAGE_DOCKABLE_IDENTIFIER)
-								)
+								.addDockableIdentifier(STAGE_DOCKABLE_IDENTIFIER)
 								.build()
 				)
-				.build();
-	}
-
-	/**
-	 * {@return a dockable whose every persistable property is set, each derived
-	 * from its identifier so no two dockables in the layout share a value.}
-	 *
-	 * @param identifier the dockable's identifier.
-	 */
-	private static DockableState dockableState(final String identifier) {
-		return new DockableStateBuilder(identifier)
-				.setTitle("Title of " + identifier)
-				.setTooltipText("Tooltip for " + identifier)
-				.setDragGroupMask(identifier.length())
-				.setClosable(identifier.endsWith("1"))
 				.build();
 	}
 }

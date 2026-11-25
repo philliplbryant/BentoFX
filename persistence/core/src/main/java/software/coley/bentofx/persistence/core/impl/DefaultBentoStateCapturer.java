@@ -25,8 +25,6 @@ import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState.
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerRootBranchState.DockContainerRootBranchStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.api.state.DragDropStageState.DragDropStageStateBuilder;
 
 import java.util.HashSet;
@@ -425,23 +423,10 @@ public final class DefaultBentoStateCapturer implements BentoStateCapturer {
 		// failure reported a successful save and then truncated the last good
 		// file with a layout missing a pane.
 		for (final Dockable dockable : leaf.getDockables()) {
-			leafStateBuilder.addChildDockableState(buildDockableState(dockable));
+			leafStateBuilder.addDockableIdentifier(dockable.getIdentifier());
 		}
 
 		return leafStateBuilder.build();
-	}
-
-	/**
-	 * Builds a {@link DockableState} for a {@link Dockable}.
-	 *
-	 * @param dockable the {@link Dockable} whose {@link DockableState} is to
-	 * be built.
-	 *
-	 * @return the {@link DockableState}.
-	 */
-	private DockableState buildDockableState(final Dockable dockable) {
-		return new DockableStateBuilder(dockable.getIdentifier())
-				.build();
 	}
 
 	/**

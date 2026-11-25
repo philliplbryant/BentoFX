@@ -8,8 +8,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import software.coley.bentofx.Bento;
 import software.coley.bentofx.dockable.Dockable;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -17,9 +17,7 @@ import java.util.function.Consumer;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(ApplicationExtension.class)
-class DockableStateBuilderITG {
-
-	private static final String DOCKABLECONSUMER_CONSUMEDDOCKABLE = "DockableConsumer.consumedDockable";
+class DockableContentBuilderITG {
 
 	@Test
 	void testDockableBuilder() {
@@ -34,8 +32,8 @@ class DockableStateBuilderITG {
 		final Dockable expectedDockable =
 				new Dockable(expectedBento, expectedDockableId);
 
-		DockableState dockable =
-				new DockableStateBuilder(expectedDockableId)
+		DockableContent dockable =
+				new DockableContentBuilder(expectedDockableId)
 						.setDockableNode(expectedDockableNode)
 						.setTitle(expectedTitle)
 						.setTooltipText(expectedTooltip)
@@ -45,10 +43,6 @@ class DockableStateBuilderITG {
 						.setClosable(expectedClosable)
 						.setDockableConsumer(DockableConsumer::consumeDockable)
 						.build();
-
-		assertThat(dockable.getIdentifier())
-				.describedAs("dockable.getIdentifier()")
-				.isEqualTo(expectedDockableId);
 
 		assertThat(dockable.getDockableNode())
 				.describedAs("dockable.getDockableNode()")
@@ -85,12 +79,12 @@ class DockableStateBuilderITG {
 				.isPresent();
 
 		assertThat(DockableConsumer.consumedDockable)
-				.describedAs(DOCKABLECONSUMER_CONSUMEDDOCKABLE)
+				.describedAs("consumedDockable")
 				.isNull();
 
 		optionalDockableConsumer.get().accept(expectedDockable);
 		assertThat(DockableConsumer.consumedDockable)
-				.describedAs(DOCKABLECONSUMER_CONSUMEDDOCKABLE)
+				.describedAs("consumedDockable")
 				.isEqualTo(expectedDockable);
 	}
 

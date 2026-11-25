@@ -7,13 +7,13 @@
  * knows - which {@code Bento}s exist, what belongs inside a restored dockable, how a
  * window should look:
  * {@link software.coley.bentofx.persistence.core.api.provider.BentoProvider},
- * {@link software.coley.bentofx.persistence.core.api.provider.DockableStateProvider},
+ * {@link software.coley.bentofx.persistence.core.api.provider.DockableContentProvider},
  * {@link software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider} and
  * {@link software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider}.
  * </p>
  * <p>{@link software.coley.bentofx.persistence.core.api.provider.DockableMenuFactoryProvider}
  * is one step further out: the framework never receives one, and it exists only as a
- * shape a {@code DockableStateProvider} implementation can use internally.
+ * shape a {@code DockableContentProvider} implementation can use internally.
  * </p>
  * <p><b>A dependency supplies these</b>, and the application selects between them
  * without writing any code. They are the replaceable parts - the format a layout is

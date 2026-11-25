@@ -14,11 +14,10 @@ import software.coley.bentofx.dockable.Dockable;
 import software.coley.bentofx.layout.container.DockContainerLeaf;
 import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockableStateProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
+import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
@@ -102,7 +101,7 @@ class CaptureAndRebuildBentoStateITG {
 			final DockingLayoutRebuilder rebuilder = DockingLayoutRebuilder.create(
 					bentoProvider,
 					id -> Optional.of(
-							new DockableStateBuilder(id)
+							new DockableContentBuilder(DOCKABLE_ID)
 									.setTitle(DOCKABLE_TITLE)
 									.build()
 					),
@@ -131,8 +130,7 @@ class CaptureAndRebuildBentoStateITG {
 										.isInstanceOfSatisfying(
 												DockContainerLeafState.class,
 												leafState ->
-														assertThat(leafState.getChildDockableStates())
-																.extracting(DockableState::getIdentifier)
+														assertThat(leafState.getDockableIdentifiers())
 																.containsExactly(DOCKABLE_ID)
 										);
 							});
@@ -186,13 +184,13 @@ class CaptureAndRebuildBentoStateITG {
 	@SuppressWarnings("all")
 	void rebuilderFactoryRejectsNullRequiredProviders() {
 		final DefaultBentoProvider bentoProvider = new DefaultBentoProvider();
-		final DockableStateProvider dockableStateProvider =
+		final DockableContentProvider dockableContentProvider =
 				id -> Optional.empty();
 
 		assertThatThrownBy(() ->
 				DockingLayoutRebuilder.create(
 						null,
-						dockableStateProvider,
+						dockableContentProvider,
 						null,
 						null
 				)
@@ -208,7 +206,7 @@ class CaptureAndRebuildBentoStateITG {
 						null
 				)
 		)
-				.describedAs("NPE for null DockableStateProvider")
+				.describedAs("NPE for null DockableContentProvider")
 				.isInstanceOf(NullPointerException.class);
 	}
 

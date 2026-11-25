@@ -150,6 +150,42 @@ class XmlLayoutCodecTest {
 				.isEqualTo(original);
 	}
 
+	/**
+	 * Layouts saved by an earlier version also recorded each dockable's title,
+	 * tooltip, drag group mask and closable flag. Only the identifier is
+	 * recorded now, so those layouts have to load with the extra attributes
+	 * ignored.
+	 */
+	@Test
+	void decodeIgnoresDockableAttributesRecordedByAnEarlierVersion() throws Exception {
+		final XmlLayoutCodec codec = new XmlLayoutCodec();
+		final List<BentoState> original = createBentoStates();
+
+		final ByteArrayOutputStream out = new ByteArrayOutputStream();
+		codec.encode(LayoutState.of(original), out);
+
+		final String withLegacyAttributes = out.toString(StandardCharsets.UTF_8)
+				.replaceFirst(
+						"identifier=\"dockable-A1\"",
+						"$0 title=\"Old Title\" tooltipText=\"Old Tooltip\""
+								+ " dragGroupMask=\"6\" isClosable=\"true\""
+				);
+
+		assertThat(withLegacyAttributes)
+				.describedAs("XML with an earlier version's dockable attributes added")
+				.contains("title=\"Old Title\"", "isClosable=\"true\"");
+
+		final List<BentoState> restored = codec.decode(
+				new ByteArrayInputStream(
+						withLegacyAttributes.getBytes(StandardCharsets.UTF_8))
+		).bentoStates();
+
+		assertThat(restored)
+				.describedAs("layout restored from XML with an earlier version's dockable attributes")
+				.usingRecursiveComparison()
+				.isEqualTo(original);
+	}
+
 	@Test
 	void encodeThenDecodeRoundTripsTheWholeLayout() throws Exception {
 		// This codec cannot require a started JavaFX runtime: an external tool

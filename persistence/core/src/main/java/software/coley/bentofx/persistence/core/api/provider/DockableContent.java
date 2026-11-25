@@ -1,8 +1,9 @@
-package software.coley.bentofx.persistence.core.api.state;
+package software.coley.bentofx.persistence.core.api.provider;
 
 import javafx.scene.Node;
 import javafx.scene.control.Tooltip;
 import org.jspecify.annotations.Nullable;
+import software.coley.bentofx.Identifiable;
 import software.coley.bentofx.dockable.Dockable;
 import software.coley.bentofx.dockable.DockableIconFactory;
 import software.coley.bentofx.dockable.DockableMenuFactory;
@@ -11,16 +12,19 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import static java.util.Objects.requireNonNull;
-
 /**
- * Represents the properties and factories necessary for constructing a
- * {@code Dockable}.
+ * Represents the properties and factories the application supplies for
+ * constructing a {@code Dockable}.
+ *
+ * <p>Instances are immutable. An instance holds the {@link Node} and the
+ * factories it was built with, so it should be created and used on the JavaFX
+ * Application Thread.</p>
  *
  * @author Phil Bryant
  */
-public class DockableState extends IdentifiableState {
+public class DockableContent implements Identifiable {
 
+	private final String identifier;
 	private final @Nullable Node dockableNode;
 	private final @Nullable String title;
 	private final @Nullable String tooltip;
@@ -32,7 +36,7 @@ public class DockableState extends IdentifiableState {
 
 	// This is a read-only class whose attributes are set using the constructor.
 	@SuppressWarnings("java:S107")
-	private DockableState(
+	private DockableContent(
 			final String identifier,
 			final @Nullable Node dockableNode,
 			final @Nullable String title,
@@ -43,7 +47,7 @@ public class DockableState extends IdentifiableState {
 			final @Nullable Boolean isClosable,
 			final @Nullable Consumer<Dockable> dockableConsumer
 	) {
-		super(identifier);
+		this.identifier = identifier;
 		this.dockableNode = dockableNode;
 		this.title = title;
 		this.tooltip = tooltip;
@@ -55,9 +59,17 @@ public class DockableState extends IdentifiableState {
 	}
 
 	/**
+	 * {@return the identifier for the dockable that is being contained.}
+	 */
+	@Override
+	public String getIdentifier() {
+		return identifier;
+	}
+
+	/**
 	 * {@return an {@link Optional} containing the {@link Node} to display when
 	 * the dockable is selected, an empty {@code Optional} when no
-	 * {@link Node} was provided when building this {@link DockableState}.}
+	 * {@link Node} was provided when building this {@link DockableContent}.}
 	 */
 	public Optional<Node> getDockableNode() {
 		return Optional.ofNullable(dockableNode);
@@ -66,7 +78,7 @@ public class DockableState extends IdentifiableState {
 	/**
 	 * {@return an {@link Optional} containing the text for the
 	 * {@link Dockable}'s {@code Header}, an empty {@link Optional} when no text
-	 * was provided when building this {@link DockableState}.}
+	 * was provided when building this {@link DockableContent}.}
 	 */
 	public Optional<String> getTitle() {
 		return Optional.ofNullable(title);
@@ -76,7 +88,7 @@ public class DockableState extends IdentifiableState {
 	 * {@return an {@link Optional} containing the text to display when hovering
 	 * the mouse over the {@link Dockable}'s {@code Header}, an empty
 	 * {@link Optional} when no tooltip text was provided when building this
-	 * {@link DockableState}.}
+	 * {@link DockableContent}.}
 	 */
 	public Optional<String> getTooltipText() {
 		return Optional.ofNullable(tooltip);
@@ -87,7 +99,7 @@ public class DockableState extends IdentifiableState {
 	 * for creating the {@link Node} graphic in the {@link Dockable}'s
 	 * {@code Header}, an empty {@code Optional} when no
 	 * {@link DockableIconFactory} was provided when building this
-	 * {@link DockableState}.}
+	 * {@link DockableContent}.}
 	 */
 	public Optional<DockableIconFactory> getDockableIconFactory() {
 		return Optional.ofNullable(dockableIconFactory);
@@ -97,7 +109,7 @@ public class DockableState extends IdentifiableState {
 	 * {@return an {@link Optional} containing {@link DockableMenuFactory} for
 	 * creating the context menu for a {@link Dockable}, an empty {@link Optional}
 	 * when no {@link DockableMenuFactory} was provided when building this
-	 * {@link DockableState}.}
+	 * {@link DockableContent}.}
 	 */
 	public Optional<DockableMenuFactory> getDockableMenuFactory() {
 		return Optional.ofNullable(dockableMenuFactory);
@@ -106,7 +118,7 @@ public class DockableState extends IdentifiableState {
 	/**
 	 * {@return an {@link Optional} containing the drag group mask for the
 	 * {@link Dockable}, an empty {@code Optional} when no drag drop group mask
-	 * was provided when building this {@link DockableState}.}
+	 * was provided when building this {@link DockableContent}.}
 	 */
 	public Optional<Integer> getDragGroupMask() {
 		return Optional.ofNullable(dragGroupMask);
@@ -115,30 +127,29 @@ public class DockableState extends IdentifiableState {
 	/**
 	 * {@return an {@link Optional} containing {@code true} if the dockable is
 	 * closable, {@code false} if not, and an empty {@link Optional} if
-	 * closability was not specified when building this {@link DockableState}.}
+	 * closability was not specified when building this {@link DockableContent}.}
 	 */
 	public Optional<Boolean> isClosable() {
 		return Optional.ofNullable(isClosable);
 	}
 
 	/**
-	 * {@return an {@link Optional} containing the {@link Consumer} to call when
-	 * the {@link Dockable} has been added to the docking layout, an empty
-	 * {@code Optional} when no {@link Consumer} was provided when building this
-	 * {@link DockableState}.}
+	 * {@return an {@link Optional} containing the {@link Consumer} to call with
+	 * the {@link Dockable} once it has been added to the docking layout, or an
+	 * empty {@code Optional} when no {@link Consumer} was provided when building
+	 * this {@link DockableContent}.}
 	 */
 	public Optional<Consumer<Dockable>> getDockableConsumer() {
 		return Optional.ofNullable(dockableConsumer);
 	}
 
 	/**
-	 * Extends {@link IdentifiableState#equals(Object)} with every field this class
-	 * carries. See that method for the contract.
+	 * Compares every field this class carries.
 	 *
 	 * @param o the object to compare against, may be {@code null}.
 	 *
 	 * @return {@code true} when {@code o} has exactly this runtime type and equal
-	 * values for every persisted field.
+	 * values for every field.
 	 */
 	@Override
 	public boolean equals(final @Nullable Object o) {
@@ -146,13 +157,14 @@ public class DockableState extends IdentifiableState {
 			return true;
 		}
 
-		// The instanceof narrows the type for the compiler; super.equals settles the
-		// exact-runtime-type check documented on IdentifiableState.equals.
-		if (!(o instanceof final DockableState that) || !super.equals(o)) {
+		// The instanceof narrows the type for the compiler; the class comparison
+		// settles the exact-runtime-type check.
+		if (!(o instanceof final DockableContent that) || getClass() != that.getClass()) {
 			return false;
 		}
 
-		return Objects.equals(dockableNode, that.dockableNode)
+		return Objects.equals(identifier, that.identifier)
+				&& Objects.equals(dockableNode, that.dockableNode)
 				&& Objects.equals(dockableIconFactory, that.dockableIconFactory)
 				&& Objects.equals(dockableMenuFactory, that.dockableMenuFactory)
 				&& Objects.equals(dockableConsumer, that.dockableConsumer)
@@ -168,7 +180,7 @@ public class DockableState extends IdentifiableState {
 	@Override
 	public int hashCode() {
 		return Objects.hash(
-				super.hashCode(),
+				identifier,
 				dockableNode,
 				dockableIconFactory,
 				dockableMenuFactory,
@@ -181,9 +193,11 @@ public class DockableState extends IdentifiableState {
 	}
 
 	/**
-	 * Builds a {@link DockableState}.
+	 * Builds a {@link DockableContent}.
+	 *
+	 * <p>A builder is not thread-safe and should be used from a single thread.</p>
 	 */
-	public static class DockableStateBuilder {
+	public static class DockableContentBuilder {
 
 		private final String identifier;
 		private @Nullable Node dockableNode;
@@ -199,19 +213,16 @@ public class DockableState extends IdentifiableState {
 		 * Constructor.
 		 * @param identifier the {@link Dockable} identifier.
 		 */
-		public DockableStateBuilder(
-				final String identifier
-		) {
-			this.identifier = requireNonNull(identifier);
+		public DockableContentBuilder(String identifier) {
+			this.identifier = identifier;
 		}
-
 		/**
 		 * {@return this builder for chaining method calls.}
 		 * @param dockableNode {@link Node} to display when the dockable is
-		 * selected, {@code null} when no {@link Node} is selected.
+		 * selected, {@code null} when no {@link Node} is to be displayed.
 		 * @see Dockable#setNode(Node)
 		 */
-		public DockableStateBuilder setDockableNode(
+		public DockableContentBuilder setDockableNode(
 				final @Nullable Node dockableNode
 		) {
 			this.dockableNode = dockableNode;
@@ -224,7 +235,7 @@ public class DockableState extends IdentifiableState {
 		 * {@code null} when no text should be used for the {@link Dockable}.
 		 * @see Dockable#setTitle(String)
 		 */
-		public DockableStateBuilder setTitle(
+		public DockableContentBuilder setTitle(
 				final @Nullable String title
 		) {
 			this.title = title;
@@ -239,7 +250,7 @@ public class DockableState extends IdentifiableState {
 		 * @see Tooltip#setText(String)
 		 * @see Dockable#setTooltip(Tooltip)
 		 */
-		public DockableStateBuilder setTooltipText(
+		public DockableContentBuilder setTooltipText(
 				final @Nullable String tooltipText
 		) {
 			this.tooltipText = tooltipText;
@@ -250,10 +261,10 @@ public class DockableState extends IdentifiableState {
 		 * {@return this builder for chaining method calls.}
 		 * @param dockableIconFactory {@link DockableIconFactory} for creating a
 		 * {@link Node} graphic, {@code null} when no {@link DockableIconFactory}
-		 * is persisted.
+		 * is to be set.
 		 * @see Dockable#setIconFactory(DockableIconFactory)
 		 */
-		public DockableStateBuilder setDockableIconFactory(
+		public DockableContentBuilder setDockableIconFactory(
 				final @Nullable DockableIconFactory dockableIconFactory
 		) {
 			this.dockableIconFactory = dockableIconFactory;
@@ -264,10 +275,10 @@ public class DockableState extends IdentifiableState {
 		 * {@return this builder for chaining method calls.}
 		 * @param dockableMenuFactory {@link DockableMenuFactory} for creating
 		 * the context menu for a {@link Dockable}, {@code null} when no
-		 * {@link DockableMenuFactory} is persisted.
+		 * {@link DockableMenuFactory} is to be set.
 		 * @see Dockable#setContextMenuFactory(DockableMenuFactory)
 		 */
-		public DockableStateBuilder setDockableMenuFactory(
+		public DockableContentBuilder setDockableMenuFactory(
 				final @Nullable DockableMenuFactory dockableMenuFactory
 		) {
 			this.dockableMenuFactory = dockableMenuFactory;
@@ -280,7 +291,7 @@ public class DockableState extends IdentifiableState {
 		 * mask is to be set.
 		 * @see Dockable#setDragGroupMask(int)
 		 */
-		public DockableStateBuilder setDragGroupMask(
+		public DockableContentBuilder setDragGroupMask(
 				final @Nullable Integer dragGroupMask
 		) {
 			this.dragGroupMask = dragGroupMask;
@@ -294,7 +305,7 @@ public class DockableState extends IdentifiableState {
 		 * not to be specified.
 		 * @see Dockable#setClosable(boolean)
 		 */
-		public DockableStateBuilder setClosable(
+		public DockableContentBuilder setClosable(
 				@Nullable Boolean isClosable
 		) {
 			this.isClosable = isClosable;
@@ -302,16 +313,27 @@ public class DockableState extends IdentifiableState {
 		}
 
 		/**
-		 * Specifies the {@link Consumer} to call when the {@link Dockable}
-		 * represented by the {@link DockableState} has been added to the
-		 * docking layout.
-		 * @param dockableConsumer the {@link Consumer} to call when the
-		 * {@link Dockable} represented by the {@link DockableState} has been
-		 * added to the docking layout, {@code null} when no {@link Consumer}
-		 * is to be called.
+		 * Specifies the {@link Consumer} to call with the {@link Dockable} once
+		 * it has been added to the docking layout. By then the other values in
+		 * this {@link DockableContent} have been applied to it.
+		 *
+		 * <p>The {@link Consumer} is how an application reaches the
+		 * {@link Dockable} to change its properties while the application runs.
+		 * It can keep the reference, or bind the {@link Dockable}'s properties,
+		 * such as {@link Dockable#titleProperty()}, to the application's own
+		 * model. A binding or listener added here should be removed when the
+		 * {@link Dockable} closes, for example with
+		 * {@link Dockable#addCloseListener}.</p>
+		 *
+		 * <p>Changes to a {@link Dockable} should only be made on the JavaFX
+		 * Application Thread.</p>
+		 *
+		 * @param dockableConsumer the {@link Consumer} to call with the
+		 * {@link Dockable}, or {@code null} when no {@link Consumer} is to be
+		 * called.
 		 * @return this builder for chaining method calls.
 		 */
-		public DockableStateBuilder setDockableConsumer(
+		public DockableContentBuilder setDockableConsumer(
 				@Nullable Consumer<Dockable> dockableConsumer
 		) {
 			this.dockableConsumer = dockableConsumer;
@@ -319,10 +341,11 @@ public class DockableState extends IdentifiableState {
 		}
 
 		/**
-		 * {@return a {@link DockableState}.}
+		 * {@return a {@link DockableContent} holding the values set on this
+		 * builder.}
 		 */
-		public DockableState build() {
-			return new DockableState(
+		public DockableContent build() {
+			return new DockableContent(
 					identifier,
 					dockableNode,
 					title,

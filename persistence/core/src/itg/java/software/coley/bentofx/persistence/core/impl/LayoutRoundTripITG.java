@@ -16,12 +16,12 @@ import software.coley.bentofx.layout.container.DockContainerBranch;
 import software.coley.bentofx.layout.container.DockContainerLeaf;
 import software.coley.bentofx.layout.container.DockContainerRootBranch;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent;
+import software.coley.bentofx.persistence.core.api.provider.DockableContent.DockableContentBuilder;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerBranchState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerLeafState;
 import software.coley.bentofx.persistence.core.api.state.DockContainerState;
-import software.coley.bentofx.persistence.core.api.state.DockableState;
-import software.coley.bentofx.persistence.core.api.state.DockableState.DockableStateBuilder;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
 
 import java.util.List;
@@ -186,7 +186,7 @@ class LayoutRoundTripITG {
 			final DockingLayout dockingLayout =
 					new DefaultDockingLayoutRebuilder(
 							new DefaultBentoProvider(restoredBento),
-							LayoutRoundTripITG::findDockableState,
+							LayoutRoundTripITG::findDockableContent,
 							null,
 							null
 					).rebuild(captured);
@@ -315,11 +315,11 @@ class LayoutRoundTripITG {
 	 * The restorer resolves dockables through a provider, so the test has to supply
 	 * one for each identifier the captured state names.
 	 */
-	private static Optional<DockableState> findDockableState(
+	private static Optional<DockableContent> findDockableContent(
 			final String dockableIdentifier
 	) {
 		return Optional.of(
-				new DockableStateBuilder(dockableIdentifier)
+				new DockableContentBuilder(dockableIdentifier)
 						.setDockableNode(new Label(dockableIdentifier))
 						.build()
 		);
