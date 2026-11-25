@@ -33,8 +33,8 @@ import software.coley.bentofx.persistence.core.api.LayoutSaver;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
@@ -110,7 +110,7 @@ class LayoutsMenuITG {
 	private Stage owner;
 
 	private RecordingPersistenceProvider persistenceProvider;
-	private RecordingRestorable restorable;
+	private RecordingLayoutOwner layoutOwner;
 
 	@SuppressWarnings("NullAway.Init")
 	private LayoutsMenu menu;
@@ -118,13 +118,13 @@ class LayoutsMenuITG {
 	@BeforeEach
 	void setUp(final FxRobot robot) {
 		persistenceProvider = new RecordingPersistenceProvider();
-		restorable = new RecordingRestorable(persistenceProvider);
+		layoutOwner = new RecordingLayoutOwner(persistenceProvider);
 
 		robot.interact(() -> {
 			owner = new Stage();
 			owner.setScene(new Scene(new Pane(), 200, 200));
 			owner.show();
-			menu = new LayoutsMenu(owner, restorable);
+			menu = new LayoutsMenu(owner, layoutOwner);
 		});
 	}
 
@@ -160,8 +160,8 @@ class LayoutsMenuITG {
 			root.addContainer(bento.dockBuilding().leaf("leaf"));
 			// A root branch registers with its Bento once it is in a Scene.
 			new Scene(root);
-			restorable.bentoProvider = createBentoProvider(bento);
-			menu = new LayoutsMenu(owner, restorable);
+			layoutOwner.bentoProvider = createBentoProvider(bento);
+			menu = new LayoutsMenu(owner, layoutOwner);
 		});
 		repopulate();
 
@@ -188,7 +188,7 @@ class LayoutsMenuITG {
 		persistenceProvider.storedIdentifiers.add(GROUPED_ACTIVE_LAYOUT_ID);
 		persistenceProvider.activeLayoutIdentifier = GROUPED_ACTIVE_LAYOUT_ID;
 
-		robot.interact(() -> menu = new LayoutsMenu(owner, restorable));
+		robot.interact(() -> menu = new LayoutsMenu(owner, layoutOwner));
 		repopulate();
 
 		fireMenuAction(saveChangesItem());
@@ -215,7 +215,7 @@ class LayoutsMenuITG {
 	void constructingWithNoSessionLayoutRecordsTheDefaultArrangement(final FxRobot robot) {
 		persistenceProvider.isSessionStored = false;
 
-		robot.interact(() -> menu = new LayoutsMenu(owner, restorable));
+		robot.interact(() -> menu = new LayoutsMenu(owner, layoutOwner));
 		// Recording is deferred to the next pass of the event loop.
 		robot.interact(() -> { /* fence */ });
 
@@ -227,7 +227,7 @@ class LayoutsMenuITG {
 
 	@Test
 	void restoringTheDefaultLayoutRecordsTheDefaultArrangement(final FxRobot robot) {
-		restorable.switchSucceeds = true;
+		layoutOwner.switchSucceeds = true;
 
 		fireMenuAction(topItems().getFirst());
 		robot.interact(() -> { /* fence */ });
@@ -260,7 +260,7 @@ class LayoutsMenuITG {
 		persistenceProvider.storedIdentifiers.add(ACTIVE_LAYOUT_ID);
 		persistenceProvider.activeLayoutIdentifier = ACTIVE_LAYOUT_ID;
 
-		robot.interact(() -> menu = new LayoutsMenu(owner, restorable));
+		robot.interact(() -> menu = new LayoutsMenu(owner, layoutOwner));
 		repopulate();
 
 		assertThat(topItems().getFirst().getText())
@@ -294,7 +294,7 @@ class LayoutsMenuITG {
 		persistenceProvider.storedIdentifiers.add(GROUPED_ACTIVE_LAYOUT_ID);
 		persistenceProvider.activeLayoutIdentifier = GROUPED_ACTIVE_LAYOUT_ID;
 
-		robot.interact(() -> menu = new LayoutsMenu(owner, restorable));
+		robot.interact(() -> menu = new LayoutsMenu(owner, layoutOwner));
 		repopulate();
 
 		assertThat(restoreMenu().getText())
@@ -319,7 +319,7 @@ class LayoutsMenuITG {
 				)
 		);
 		persistenceProvider.storedIdentifiers.add(ACTIVE_LAYOUT_ID);
-		restorable.switchSucceeds = true;
+		layoutOwner.switchSucceeds = true;
 		repopulate();
 
 		fireMenuAction(restoreMenu().getItems().getFirst());
@@ -677,7 +677,7 @@ class LayoutsMenuITG {
 				.describedAs("groups the layouts record")
 				.extracting(LayoutPersistenceProfile::group)
 				.containsExactly(GROUP_NAME);
-		assertThat(restorable.switchCalls)
+		assertThat(layoutOwner.switchCalls)
 				.describedAs("layouts restored in order to move one")
 				.isEmpty();
 	}
@@ -702,7 +702,7 @@ class LayoutsMenuITG {
 	@Test
 	void restoreDefaultLayoutSwitchesAndClearsTheActiveProfile() {
 		makeActiveLayout();
-		restorable.switchSucceeds = true;
+		layoutOwner.switchSucceeds = true;
 
 		fireMenuAction(topItems().getFirst());
 		repopulate();
@@ -715,7 +715,7 @@ class LayoutsMenuITG {
 	@Test
 	void restoreDefaultLayoutShowsAnErrorAndLeavesTheActiveProfileWhenSwitchingFails() {
 		makeActiveLayout();
-		restorable.switchSucceeds = false;
+		layoutOwner.switchSucceeds = false;
 
 		fireMenuAction(topItems().getFirst(), dismiss(ButtonType.OK));
 		repopulate();
@@ -733,7 +733,7 @@ class LayoutsMenuITG {
 		persistenceProvider.storedLayouts.add(
 				LayoutPersistenceProfile.named(OTHER_LAYOUT_ID, "Other", null, null)
 		);
-		restorable.switchSucceeds = true;
+		layoutOwner.switchSucceeds = true;
 		repopulate();
 
 		fireMenuAction(restoreMenu().getItems().getFirst());
@@ -753,7 +753,7 @@ class LayoutsMenuITG {
 		persistenceProvider.storedLayouts.add(
 				LayoutPersistenceProfile.named(OTHER_LAYOUT_ID, "Other", null, null)
 		);
-		restorable.switchSucceeds = false;
+		layoutOwner.switchSucceeds = false;
 		repopulate();
 
 		// Sorted by display name: "Active Layout" then "Other".
@@ -1193,7 +1193,7 @@ class LayoutsMenuITG {
 				)
 		);
 		persistenceProvider.storedIdentifiers.add(ACTIVE_LAYOUT_ID);
-		restorable.switchSucceeds = true;
+		layoutOwner.switchSucceeds = true;
 		repopulate();
 
 		fireMenuAction(restoreMenu().getItems().getFirst());
@@ -1217,7 +1217,7 @@ class LayoutsMenuITG {
 				GROUP_NAME
 		);
 		persistenceProvider.storedIdentifiers.add(GROUPED_ACTIVE_LAYOUT_ID);
-		restorable.switchSucceeds = true;
+		layoutOwner.switchSucceeds = true;
 		repopulate();
 
 		fireMenuAction(((Menu) restoreMenu().getItems().getFirst()).getItems().getFirst());
@@ -1361,15 +1361,15 @@ class LayoutsMenuITG {
 				.orElseThrow(() -> new IllegalStateException("No dialog is currently showing"));
 	}
 
-	/** {@link DockingLayoutRestorable} test double controlling every branch {@link LayoutsMenu} reacts to. */
-	private static final class RecordingRestorable implements DockingLayoutRestorable {
+	/** {@link DockingLayoutOwner} test double controlling every branch {@link LayoutsMenu} reacts to. */
+	private static final class RecordingLayoutOwner implements DockingLayoutOwner {
 
 		private final DockingLayoutPersistenceProvider persistenceProvider;
 		private BentoProvider bentoProvider = new DefaultBentoProvider();
 		private final List<Supplier<DockingLayout>> switchCalls = new ArrayList<>();
 		private boolean switchSucceeds = true;
 
-		private RecordingRestorable(final DockingLayoutPersistenceProvider persistenceProvider) {
+		private RecordingLayoutOwner(final DockingLayoutPersistenceProvider persistenceProvider) {
 			this.persistenceProvider = persistenceProvider;
 		}
 
@@ -1397,7 +1397,7 @@ class LayoutsMenuITG {
 		}
 
 		@Override
-		public DockingLayoutPersistenceProvider getPersistenceProvider() {
+		public DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
 			return persistenceProvider;
 		}
 

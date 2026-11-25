@@ -5,8 +5,8 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 
@@ -41,7 +41,7 @@ class DefaultArrangementState {
 	private static final Logger logger =
 			LoggerFactory.getLogger(DefaultArrangementState.class);
 
-	private final DockingLayoutRestorable dockingLayoutRestorable;
+	private final DockingLayoutOwner dockingLayoutOwner;
 
 	/**
 	 * How the default layout was arranged when it was last applied, read from
@@ -61,12 +61,12 @@ class DefaultArrangementState {
 	 * recording is deferred to the FX event loop and must be constructed from
 	 * the FX Application Thread so the deferred task reaches the scene graph.
 	 *
-	 * @param dockingLayoutRestorable the application whose persistence providers
+	 * @param dockingLayoutOwner the application whose persistence providers
 	 * the default arrangement is read and written through.
 	 */
-	DefaultArrangementState(final DockingLayoutRestorable dockingLayoutRestorable) {
-		this.dockingLayoutRestorable =
-				Objects.requireNonNull(dockingLayoutRestorable, "dockingLayoutRestorable");
+	DefaultArrangementState(final DockingLayoutOwner dockingLayoutOwner) {
+		this.dockingLayoutOwner =
+				Objects.requireNonNull(dockingLayoutOwner, "dockingLayoutOwner");
 
 		// With no session layout saved, a restore fell back to the default
 		// layout, so that is what the application is showing.
@@ -117,7 +117,7 @@ class DefaultArrangementState {
 
 		return arrangement == null || LayoutArrangements.isShowing(
 				arrangement,
-				dockingLayoutRestorable.getBentoProvider()
+				dockingLayoutOwner.getBentoProvider()
 		);
 	}
 
@@ -151,7 +151,7 @@ class DefaultArrangementState {
 		try {
 			persistenceProvider().saveLayout(
 					getLayoutPersistenceProfile(DEFAULT_LAYOUT_IDENTIFIER),
-					dockingLayoutRestorable.getBentoProvider()
+					dockingLayoutOwner.getBentoProvider()
 			);
 			isDefaultArrangementRead = false;
 		} catch (final BentoStateException e) {
@@ -184,7 +184,7 @@ class DefaultArrangementState {
 	 * this state cannot be the reason a stale provider stays reachable.</p>
 	 */
 	private DockingLayoutPersistenceProvider persistenceProvider() {
-		return dockingLayoutRestorable.getPersistenceProvider();
+		return dockingLayoutOwner.getDockingLayoutPersistenceProvider();
 	}
 
 	/**

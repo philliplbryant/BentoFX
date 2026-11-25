@@ -7,7 +7,8 @@ import software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu;
 import java.util.function.Supplier;
 
 /**
- * An application whose docking layout can be replaced with another.
+ * The owner of an application's docking layout, which can replace the layout
+ * on screen with another.
  *
  * <p>Offered for applications to implement, but nothing in the persistence
  * framework calls it during a save or a restore. It is intended for use by
@@ -15,7 +16,7 @@ import java.util.function.Supplier;
  *
  * @author Phil Bryant
  */
-public interface DockingLayoutRestorable {
+public interface DockingLayoutOwner {
 
 	/**
 	 * {@return the layout the application builds for itself.}
@@ -57,12 +58,12 @@ public interface DockingLayoutRestorable {
 	/**
 	 * {@return the provider this application reads and writes layouts through.}
 	 *
-	 * <p>The application's own instance rather than a fresh
-	 * {@code DockingLayoutPersistence.provider()}: that call resolves the
-	 * service afresh every time, and is meant to be made once at start-up and
-	 * held.</p>
+	 * <p>This should be the application's own instance. Each call to
+	 * {@code DockingLayoutPersistence.getDockingLayoutPersistenceProvider()}
+	 * resolves the service again, so it is meant to be made once at start-up
+	 * and the result held.</p>
 	 */
-	DockingLayoutPersistenceProvider getPersistenceProvider();
+	DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider();
 
 	/**
 	 * {@return the provider naming the {@code Bento}s whose layouts this

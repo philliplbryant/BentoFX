@@ -30,8 +30,8 @@ import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifierProblem;
@@ -75,7 +75,7 @@ class LayoutOperationsITG {
 	private @Nullable Stage stage;
 
 	/**
-	 * Captured in {@link #start} so {@link #createRestorable} can hand it to
+	 * Captured in {@link #start} so {@link #createLayoutOwner} can hand it to
 	 * saveLayout. The bento holds a root branch attached to the stage's scene,
 	 * so capture finds something to persist rather than silently skipping with
 	 * a nothing-to-save guard.
@@ -110,13 +110,13 @@ class LayoutOperationsITG {
 	@Test
 	void writeLayoutPersistsAndActivatesProfile() throws BentoStateException {
 		final DockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("test-layout").withNaming("Test Layout", null);
 
@@ -140,14 +140,14 @@ class LayoutOperationsITG {
 	 */
 	@Test
 	void writeLayoutCallsShowLayoutErrorWhenSaveFails() {
-		final DockingLayoutRestorable restorable =
-				createRestorable(throwingOnSaveProvider());
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner =
+				createLayoutOwner(throwingOnSaveProvider());
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("failing-layout");
 
@@ -168,16 +168,16 @@ class LayoutOperationsITG {
 	@Test
 	void deleteStoredLayoutRemovesLayoutWhenConfirmed() throws BentoStateException {
 		final DockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext(); // confirmResult defaults to true
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("to-delete").withNaming("To Delete", null);
-		provider.saveLayout(profile, restorable.getBentoProvider());
+		provider.saveLayout(profile, layoutOwner.getBentoProvider());
 
 		ops.deleteStoredLayout(profile);
 
@@ -193,17 +193,17 @@ class LayoutOperationsITG {
 	@Test
 	void deleteStoredLayoutDoesNothingWhenDenied() throws BentoStateException {
 		final DockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		context.confirmResult = false;
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("kept").withNaming("Kept", null);
-		provider.saveLayout(profile, restorable.getBentoProvider());
+		provider.saveLayout(profile, layoutOwner.getBentoProvider());
 
 		ops.deleteStoredLayout(profile);
 
@@ -220,16 +220,16 @@ class LayoutOperationsITG {
 	void deleteStoredLayoutClearsActiveProfileWhenDeletingActiveLayout()
 			throws BentoStateException {
 		final DockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("active-one").withNaming("Active One", null);
-		provider.saveLayout(profile, restorable.getBentoProvider());
+		provider.saveLayout(profile, layoutOwner.getBentoProvider());
 		activeLayoutState.setActiveCustomLayoutProfile(profile);
 
 		ops.deleteStoredLayout(profile);
@@ -250,13 +250,13 @@ class LayoutOperationsITG {
 	@Test
 	void saveCurrentLayoutAsNewPersistsAndActivatesProfile() {
 		final DockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 
 		fireDialogOperation(
 				ops::saveCurrentLayoutAsNew,
@@ -282,16 +282,16 @@ class LayoutOperationsITG {
 	void renameStoredLayoutUpdatesDisplayNameAndKeepsActiveLayoutInStep()
 			throws BentoStateException {
 		final DockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("my-layout").withNaming("Old Name", null);
-		provider.saveLayout(profile, restorable.getBentoProvider());
+		provider.saveLayout(profile, layoutOwner.getBentoProvider());
 		activeLayoutState.setActiveCustomLayoutProfile(profile);
 
 		fireDialogOperation(
@@ -326,16 +326,16 @@ class LayoutOperationsITG {
 				getLayoutPersistenceProfile(SESSION_LAYOUT_IDENTIFIER),
 				List.of("Workspace")
 		);
-		final DockingLayoutRestorable restorable = createRestorable(provider);
-		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(restorable);
+		final DockingLayoutOwner layoutOwner = createLayoutOwner(provider);
+		final ActiveLayoutState activeLayoutState = new ActiveLayoutState(layoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				createDefaultArrangementState(restorable);
+				createDefaultArrangementState(layoutOwner);
 		final FakeContext context = new FakeContext();
 		final LayoutOperations ops =
-				createLayoutOperations(restorable, activeLayoutState, defaultArrangementState, context);
+				createLayoutOperations(layoutOwner, activeLayoutState, defaultArrangementState, context);
 		final LayoutPersistenceProfile profile =
 				getLayoutPersistenceProfile("my-layout").withNaming("My Layout", null);
-		provider.saveLayout(profile, restorable.getBentoProvider());
+		provider.saveLayout(profile, layoutOwner.getBentoProvider());
 
 		fireDialogOperation(
 				() -> ops.moveStoredLayoutToGroup(profile),
@@ -358,7 +358,7 @@ class LayoutOperationsITG {
 	 * {@link #start} as the dialog owner.}
 	 */
 	private LayoutOperations createLayoutOperations(
-			final DockingLayoutRestorable restorable,
+			final DockingLayoutOwner layoutOwner,
 			final ActiveLayoutState activeLayoutState,
 			final DefaultArrangementState defaultArrangementState,
 			final LayoutOperationsContext context
@@ -366,13 +366,13 @@ class LayoutOperationsITG {
 		Objects.requireNonNull(stage);
 		final ResourceBundle bundle = ResourceBundle.getBundle(BUNDLE_BASE_NAME);
 		final LayoutGroupOperations groupOperations = new LayoutGroupOperations(
-				restorable,
+				layoutOwner,
 				stage,
 				bundle,
 				stubGroupContext()
 		);
 		return new LayoutOperations(
-				restorable,
+				layoutOwner,
 				stage,
 				bundle,
 				groupOperations,
@@ -397,13 +397,13 @@ class LayoutOperationsITG {
 	 * {@link java.util.ConcurrentModificationException}. Draining the FX event
 	 * queue here lets the bootstrap complete before the caller continues.</p>
 	 *
-	 * @param restorable the application whose persistence providers the
+	 * @param layoutOwner the application whose persistence providers the
 	 * default arrangement is read and written through.
 	 */
 	private static DefaultArrangementState createDefaultArrangementState(
-			final DockingLayoutRestorable restorable
+			final DockingLayoutOwner layoutOwner
 	) {
-		final DefaultArrangementState state = new DefaultArrangementState(restorable);
+		final DefaultArrangementState state = new DefaultArrangementState(layoutOwner);
 		WaitForAsyncUtils.waitForFxEvents();
 		return state;
 	}
@@ -430,20 +430,20 @@ class LayoutOperationsITG {
 	}
 
 	/**
-	 * {@return a {@link DockingLayoutRestorable} backed by the supplied
+	 * {@return a {@link DockingLayoutOwner} backed by the supplied
 	 * provider, throwing {@link UnsupportedOperationException} for every method
 	 * {@link LayoutOperations} does not use through this fixture.}
 	 *
-	 * @param provider what {@link DockingLayoutRestorable#getPersistenceProvider()}
+	 * @param provider what {@link DockingLayoutOwner#getDockingLayoutPersistenceProvider()}
 	 * hands back.
 	 */
-	private DockingLayoutRestorable createRestorable(
+	private DockingLayoutOwner createLayoutOwner(
 			final DockingLayoutPersistenceProvider provider
 	) {
 		final BentoProvider bentos = Objects.requireNonNull(
 				bentoProvider, "bentoProvider (did @Start run?)"
 		);
-		return new DockingLayoutRestorable() {
+		return new DockingLayoutOwner() {
 			@Override
 			public DockingLayout getDefaultDockingLayout() {
 				throw new UnsupportedOperationException();
@@ -465,7 +465,7 @@ class LayoutOperationsITG {
 			}
 
 			@Override
-			public DockingLayoutPersistenceProvider getPersistenceProvider() {
+			public DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
 				return provider;
 			}
 

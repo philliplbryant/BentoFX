@@ -7,8 +7,8 @@ import javafx.scene.control.MenuItem;
 import javafx.stage.Window;
 import org.jspecify.annotations.Nullable;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifierProblem;
 
@@ -26,13 +26,13 @@ import static software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu
  * itself and the layouts a user has named, and save, rename, and delete those.
  *
  * <p>Nothing here is particular to one application. What an application
- * supplies is a {@link DockingLayoutRestorable} to act on and the window
+ * supplies is a {@link DockingLayoutOwner} to act on and the window
  * dialogs belong to; the providers that reach storage come from the
- * restorable, which cannot be implemented without them anyway. Drop the menu
+ * layout owner, which cannot be implemented without them anyway. Drop the menu
  * wherever it belongs - a menu bar, a {@code Window} menu, a context menu:</p>
  *
  * <pre>{@code
- * windowMenu.getItems().add(new LayoutsMenu(application, stage));
+ * windowMenu.getItems().add(new LayoutsMenu(stage, application));
  * }</pre>
  *
  * <p>This menu owns which named layout is showing, reading and writing which
@@ -70,10 +70,10 @@ public class LayoutsMenu extends Menu {
 	private static final String BUNDLE_BASE_NAME =
 			"software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu";
 
-	private final DockingLayoutRestorable dockingLayoutRestorable;
+	private final DockingLayoutOwner dockingLayoutOwner;
 
 	/** The window the dialogs raised from this menu belong to. */
-	private final Window owner;
+	private final Window ownerWindow;
 
 	/** Every word a user reads from this menu. */
 	private final ResourceBundle resourceBundle;
@@ -89,15 +89,15 @@ public class LayoutsMenu extends Menu {
 	 * Builds a menu that reads the text this framework provides, in the
 	 * default locale.
 	 *
-	 * @param owner the window the dialogs these items raise belong to.
-	 * @param dockingLayoutRestorable the application whose docking layout these
+	 * @param ownerWindow the window the dialogs these items raise belong to.
+	 * @param dockingLayoutOwner the application whose docking layout these
 	 * items switch, and whose providers they read and write it through.
 	 */
 	public LayoutsMenu(
-			final Window owner,
-			final DockingLayoutRestorable dockingLayoutRestorable
+			final Window ownerWindow,
+			final DockingLayoutOwner dockingLayoutOwner
 	) {
-		this(owner, dockingLayoutRestorable, ResourceBundle.getBundle(BUNDLE_BASE_NAME));
+		this(ownerWindow, dockingLayoutOwner, ResourceBundle.getBundle(BUNDLE_BASE_NAME));
 	}
 
 	/**
@@ -108,30 +108,30 @@ public class LayoutsMenu extends Menu {
 	 * through this constructor is the one way to share one load between the
 	 * two without reading the bundle twice.
 	 *
-	 * @param owner the window the dialogs these items raise belong to.
-	 * @param dockingLayoutRestorable the application whose docking layout these
+	 * @param ownerWindow the window the dialogs these items raise belong to.
+	 * @param dockingLayoutOwner the application whose docking layout these
 	 * items switch, and whose providers they read and write it through.
 	 * @param resourceBundle every word a user reads from this menu.
 	 */
 	private LayoutsMenu(
-			final Window owner,
-			final DockingLayoutRestorable dockingLayoutRestorable,
+			final Window ownerWindow,
+			final DockingLayoutOwner dockingLayoutOwner,
 			final ResourceBundle resourceBundle
 	) {
 		super(resourceBundle.getString(LAYOUTS_MENU_KEY));
 
-		this.dockingLayoutRestorable =
-				Objects.requireNonNull(dockingLayoutRestorable, "dockingLayoutRestorable");
-		this.owner = Objects.requireNonNull(owner, "owner");
+		this.dockingLayoutOwner =
+				Objects.requireNonNull(dockingLayoutOwner, "dockingLayoutOwner");
+		this.ownerWindow = Objects.requireNonNull(ownerWindow, "ownerWindow");
 		this.resourceBundle = resourceBundle;
 
 		final ActiveLayoutState activeLayoutState =
-				new ActiveLayoutState(dockingLayoutRestorable);
+				new ActiveLayoutState(dockingLayoutOwner);
 		final DefaultArrangementState defaultArrangementState =
-				new DefaultArrangementState(dockingLayoutRestorable);
+				new DefaultArrangementState(dockingLayoutOwner);
 		final LayoutGroupOperations groupOperations = new LayoutGroupOperations(
-				dockingLayoutRestorable,
-				owner,
+				dockingLayoutOwner,
+				ownerWindow,
 				resourceBundle,
 				new LayoutGroupOperationsContext() {
 					@Override
@@ -167,8 +167,8 @@ public class LayoutsMenu extends Menu {
 				}
 		);
 		final LayoutOperations layoutOperations = new LayoutOperations(
-				dockingLayoutRestorable,
-				owner,
+				dockingLayoutOwner,
+				ownerWindow,
 				resourceBundle,
 				groupOperations,
 				activeLayoutState,
@@ -503,7 +503,7 @@ public class LayoutsMenu extends Menu {
 	 * this menu cannot be the reason a stale provider stays reachable.</p>
 	 */
 	private DockingLayoutPersistenceProvider persistenceProvider() {
-		return dockingLayoutRestorable.getPersistenceProvider();
+		return dockingLayoutOwner.getDockingLayoutPersistenceProvider();
 	}
 
 /**
@@ -611,7 +611,7 @@ public class LayoutsMenu extends Menu {
 	) {
 		final Alert alert = new Alert(Alert.AlertType.ERROR);
 
-		alert.initOwner(owner);
+		alert.initOwner(ownerWindow);
 		alert.setTitle(getTextFromResourceBundle(TITLE_DIALOG_KEY));
 		alert.setHeaderText(header);
 		alert.setContentText(content);
@@ -633,7 +633,7 @@ public class LayoutsMenu extends Menu {
 	) {
 		final Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
 
-		alert.initOwner(owner);
+		alert.initOwner(ownerWindow);
 		alert.setTitle(getTextFromResourceBundle(TITLE_DIALOG_KEY));
 		alert.setHeaderText(header);
 		alert.setContentText(content);

@@ -18,8 +18,7 @@
  * <p><b>A dependency supplies these</b>, and the application selects between them
  * without writing any code. They are the replaceable parts - the format a layout is
  * written in and where it is written to - and they are the only two interfaces here
- * extending
- * {@link software.coley.bentofx.persistence.core.api.provider.LayoutPersistenceComponentProvider}:
+ * extending {@link software.coley.bentofx.persistence.core.api.provider.Candidate}:
  * {@link software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider} and
  * {@link software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider}. Pick
  * between several with

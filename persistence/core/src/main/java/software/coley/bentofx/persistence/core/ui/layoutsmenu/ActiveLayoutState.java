@@ -5,8 +5,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 
 import java.util.Objects;
@@ -30,7 +30,7 @@ class ActiveLayoutState {
 	private static final Logger logger =
 			LoggerFactory.getLogger(ActiveLayoutState.class);
 
-	private final DockingLayoutRestorable dockingLayoutRestorable;
+	private final DockingLayoutOwner dockingLayoutOwner;
 
 	/**
 	 * The custom layout showing now, or {@code null} when no named layout is
@@ -43,12 +43,12 @@ class ActiveLayoutState {
 	private @Nullable LayoutPersistenceProfile activeCustomLayoutProfile;
 
 	/**
-	 * @param dockingLayoutRestorable the application whose persistence providers
+	 * @param dockingLayoutOwner the application whose persistence providers
 	 * the active-layout identifier is read and written through.
 	 */
-	ActiveLayoutState(final DockingLayoutRestorable dockingLayoutRestorable) {
-		this.dockingLayoutRestorable =
-				Objects.requireNonNull(dockingLayoutRestorable, "dockingLayoutRestorable");
+	ActiveLayoutState(final DockingLayoutOwner dockingLayoutOwner) {
+		this.dockingLayoutOwner =
+				Objects.requireNonNull(dockingLayoutOwner, "dockingLayoutOwner");
 		this.activeCustomLayoutProfile = findActiveLayoutProfile();
 	}
 
@@ -187,7 +187,7 @@ class ActiveLayoutState {
 	 * this state cannot be the reason a stale provider stays reachable.</p>
 	 */
 	private DockingLayoutPersistenceProvider persistenceProvider() {
-		return dockingLayoutRestorable.getPersistenceProvider();
+		return dockingLayoutOwner.getDockingLayoutPersistenceProvider();
 	}
 
 	/**

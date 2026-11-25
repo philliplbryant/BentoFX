@@ -1,18 +1,18 @@
 package software.coley.bentofx.persistence.testfixtures.provider;
 
-import software.coley.bentofx.persistence.core.api.provider.LayoutPersistenceComponentProvider;
+import software.coley.bentofx.persistence.core.api.provider.Candidate;
 
 /**
  * Shared configurable provider metadata for persistence provider tests.
  *
- * <p>Declares {@link LayoutPersistenceComponentProvider} rather than supplying its
+ * <p>Declares {@link Candidate} rather than supplying its
  * two methods by coincidence of name, so that a change to that interface fails here
  * instead of in whichever subclass was relying on these signatures.</p>
  *
  * @author Phil Bryant
  */
 public abstract class AbstractConfigurableLayoutProvider
-		implements LayoutPersistenceComponentProvider {
+		implements Candidate {
 
 	private final String identifier;
 	private final boolean defaultProvider;

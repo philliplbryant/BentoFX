@@ -6,8 +6,8 @@ import software.coley.bentofx.persistence.core.api.DockingLayout;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultDockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.testfixtures.codec.InMemoryLayoutCodec;
@@ -37,7 +37,7 @@ class ActiveLayoutStateTest {
 	void setActiveCustomLayoutProfileRecordsTheIdentifierThroughTheProvider()
 			throws BentoStateException {
 		final DefaultDockingLayoutPersistenceProvider provider = createPersistenceProvider();
-		final ActiveLayoutState state = new ActiveLayoutState(createRestorable(provider));
+		final ActiveLayoutState state = new ActiveLayoutState(createLayoutOwner(provider));
 		final LayoutPersistenceProfile profile =
 				LayoutPersistenceProfile.getLayoutPersistenceProfile("my-layout").withNaming("My Layout", null);
 
@@ -57,7 +57,7 @@ class ActiveLayoutStateTest {
 	@Test
 	void isActiveLayoutReturnsFalseWhenNoLayoutIsActive() {
 		final ActiveLayoutState state =
-				new ActiveLayoutState(createRestorable(createPersistenceProvider()));
+				new ActiveLayoutState(createLayoutOwner(createPersistenceProvider()));
 		final LayoutPersistenceProfile profile =
 				LayoutPersistenceProfile.getLayoutPersistenceProfile("any-layout");
 
@@ -83,17 +83,17 @@ class ActiveLayoutStateTest {
 	}
 
 	/**
-	 * {@return a {@link DockingLayoutRestorable} that returns the supplied
+	 * {@return a {@link DockingLayoutOwner} that returns the supplied
 	 * provider and throws {@link UnsupportedOperationException} for every
 	 * method not needed by {@link ActiveLayoutState}.}
 	 *
-	 * @param provider what {@link DockingLayoutRestorable#getPersistenceProvider()}
+	 * @param provider what {@link DockingLayoutOwner#getDockingLayoutPersistenceProvider()}
 	 * hands back.
 	 */
-	private static DockingLayoutRestorable createRestorable(
+	private static DockingLayoutOwner createLayoutOwner(
 			final DockingLayoutPersistenceProvider provider
 	) {
-		return new DockingLayoutRestorable() {
+		return new DockingLayoutOwner() {
 			@Override
 			public DockingLayout getDefaultDockingLayout() {
 				throw new UnsupportedOperationException();
@@ -113,7 +113,7 @@ class ActiveLayoutStateTest {
 			}
 
 			@Override
-			public DockingLayoutPersistenceProvider getPersistenceProvider() {
+			public DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
 				return provider;
 			}
 

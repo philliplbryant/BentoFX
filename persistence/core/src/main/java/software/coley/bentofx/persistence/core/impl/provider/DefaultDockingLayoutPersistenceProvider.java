@@ -13,7 +13,7 @@ import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMen
 import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
-import software.coley.bentofx.persistence.core.api.provider.LayoutPersistenceComponentProvider;
+import software.coley.bentofx.persistence.core.api.provider.Candidate;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
@@ -603,7 +603,7 @@ public class DefaultDockingLayoutPersistenceProvider
 				.toList();
 	}
 
-	private static <T extends LayoutPersistenceComponentProvider> T selectProvider(
+	private static <T extends Candidate> T selectProvider(
 			final Class<T> providerType,
 			final List<T> providers,
 			final @Nullable String requestedIdentifier
@@ -635,7 +635,7 @@ public class DefaultDockingLayoutPersistenceProvider
 		}
 
 		final List<T> defaultProviders = providers.stream()
-				.filter(LayoutPersistenceComponentProvider::isDefault)
+				.filter(Candidate::isDefault)
 				.toList();
 
 		if (defaultProviders.size() == 1) {
@@ -657,10 +657,10 @@ public class DefaultDockingLayoutPersistenceProvider
 	}
 
 	private static String providerIdentifiers(
-			final List<? extends LayoutPersistenceComponentProvider> providers
+			final List<? extends Candidate> providers
 	) {
 		return providers.stream()
-				.map(LayoutPersistenceComponentProvider::getIdentifier)
+				.map(Candidate::getIdentifier)
 				.collect(Collectors.joining(", ", "[", "]"));
 	}
 }

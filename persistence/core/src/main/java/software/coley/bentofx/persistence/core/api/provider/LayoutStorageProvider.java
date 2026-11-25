@@ -8,12 +8,6 @@ import java.util.List;
  * Supplies the {@link LayoutStorage} that decides where a docking layout is
  * written to.
  *
- * <p>Discovered at runtime, so an application changes where layouts are kept by
- * changing which storage implementation it depends on - see
- * {@link LayoutPersistenceComponentProvider}. The provider is the discoverable
- * type; the {@link LayoutStorage} it returns does not need to be discoverable
- * itself.</p>
- *
  * <p>Beyond handing out storage for one layout, a provider answers what its
  * destination holds: {@link #getLayoutIdentifiers(String)} and
  * {@link #deleteLayout(String, String)} are what an application needs to offer
@@ -36,7 +30,7 @@ import java.util.List;
  *
  * @author Phil Bryant
  */
-public interface LayoutStorageProvider extends LayoutPersistenceComponentProvider {
+public interface LayoutStorageProvider extends Candidate {
 
 	/**
 	 * Returns a {@link LayoutStorage} that can be used to persist a Bento

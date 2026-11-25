@@ -14,8 +14,8 @@ import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockContainerLeafMenuFactoryProvider;
 import software.coley.bentofx.persistence.core.api.provider.DockableContentProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
 import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvider;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultBentoProvider;
@@ -54,7 +54,7 @@ class DefaultArrangementStateITG {
 	@Test
 	void isDefaultLayoutShowingReturnsTrueWhenNoDefaultArrangementIsRecorded() {
 		final DefaultArrangementState state =
-				new DefaultArrangementState(createRestorable(createPersistenceProvider()));
+				new DefaultArrangementState(createLayoutOwner(createPersistenceProvider()));
 
 		assertThat(state.isDefaultLayoutShowing())
 				.describedAs("isDefaultLayoutShowing with no default arrangement stored")
@@ -70,7 +70,7 @@ class DefaultArrangementStateITG {
 	@Test
 	void isDefaultLayoutShowingReturnsTrueWhenProviderIsNotExtended() {
 		final DefaultArrangementState state =
-				new DefaultArrangementState(nonExtendedRestorable());
+				new DefaultArrangementState(nonExtendedLayoutOwner());
 
 		assertThat(state.isDefaultLayoutShowing())
 				.describedAs("isDefaultLayoutShowing with non-extended provider")
@@ -93,17 +93,17 @@ class DefaultArrangementStateITG {
 	}
 
 	/**
-	 * {@return a {@link DockingLayoutRestorable} backed by the supplied extended
+	 * {@return a {@link DockingLayoutOwner} backed by the supplied extended
 	 * provider, throwing {@link UnsupportedOperationException} for every method
 	 * {@link DefaultArrangementState} does not use.}
 	 *
-	 * @param provider what {@link DockingLayoutRestorable#getPersistenceProvider()}
+	 * @param provider what {@link DockingLayoutOwner#getDockingLayoutPersistenceProvider()}
 	 * hands back.
 	 */
-	private static DockingLayoutRestorable createRestorable(
+	private static DockingLayoutOwner createLayoutOwner(
 			final DockingLayoutPersistenceProvider provider
 	) {
-		return new DockingLayoutRestorable() {
+		return new DockingLayoutOwner() {
 			@Override
 			public DockingLayout getDefaultDockingLayout() {
 				throw new UnsupportedOperationException();
@@ -123,7 +123,7 @@ class DefaultArrangementStateITG {
 			}
 
 			@Override
-			public DockingLayoutPersistenceProvider getPersistenceProvider() {
+			public DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
 				return provider;
 			}
 
@@ -138,12 +138,12 @@ class DefaultArrangementStateITG {
 	}
 
 	/**
-	 * {@return a {@link DockingLayoutRestorable} backed by a provider that does
+	 * {@return a {@link DockingLayoutOwner} backed by a provider that does
 	 * NOT implement
 	 * {@link software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider}.}
 	 */
-	private static DockingLayoutRestorable nonExtendedRestorable() {
-		return createRestorable(new NonExtendedProvider());
+	private static DockingLayoutOwner nonExtendedLayoutOwner() {
+		return createLayoutOwner(new NonExtendedProvider());
 	}
 
 	/**

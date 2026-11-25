@@ -8,8 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.provider.PersistedDockingLayoutOrganizationProvider;
 import software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutGroups.GroupNameProblem;
 
@@ -42,28 +42,28 @@ class LayoutGroupOperations {
 	private static final Logger logger =
 			LoggerFactory.getLogger(LayoutGroupOperations.class);
 
-	private final DockingLayoutRestorable dockingLayoutRestorable;
-	private final Window owner;
+	private final DockingLayoutOwner dockingLayoutOwner;
+	private final Window ownerWindow;
 	private final ResourceBundle resourceBundle;
 	private final LayoutGroupOperationsContext context;
 
 	/**
-	 * @param dockingLayoutRestorable the application whose persistence providers
+	 * @param dockingLayoutOwner the application whose persistence providers
 	 * storage operations go through.
-	 * @param owner the window the dialogs raised here belong to.
+	 * @param ownerWindow the window the dialogs raised here belong to.
 	 * @param resourceBundle every word a user reads from the dialogs here.
 	 * @param context supplies the confirmation, error-reporting, and naming
 	 * callbacks this class cannot own itself.
 	 */
 	LayoutGroupOperations(
-			final DockingLayoutRestorable dockingLayoutRestorable,
-			final Window owner,
+			final DockingLayoutOwner dockingLayoutOwner,
+			final Window ownerWindow,
 			final ResourceBundle resourceBundle,
 			final LayoutGroupOperationsContext context
 	) {
-		this.dockingLayoutRestorable =
-				Objects.requireNonNull(dockingLayoutRestorable, "dockingLayoutRestorable");
-		this.owner = Objects.requireNonNull(owner, "owner");
+		this.dockingLayoutOwner =
+				Objects.requireNonNull(dockingLayoutOwner, "dockingLayoutOwner");
+		this.ownerWindow = Objects.requireNonNull(ownerWindow, "ownerWindow");
 		this.resourceBundle = Objects.requireNonNull(resourceBundle, "resourceBundle");
 		this.context = Objects.requireNonNull(context, "context");
 	}
@@ -117,7 +117,7 @@ class LayoutGroupOperations {
 		final ChoiceDialog<String> dialog =
 				new ChoiceDialog<>(startingChoice, choices);
 
-		dialog.initOwner(owner);
+		dialog.initOwner(ownerWindow);
 		dialog.setTitle(title);
 		dialog.setHeaderText(null);
 		dialog.setContentText(prompt);
@@ -402,7 +402,7 @@ class LayoutGroupOperations {
 	) {
 		final TextInputDialog dialog = new TextInputDialog(initialName);
 
-		dialog.initOwner(owner);
+		dialog.initOwner(ownerWindow);
 		dialog.setTitle(title);
 		dialog.setHeaderText(null);
 		dialog.setContentText(prompt);
@@ -414,7 +414,7 @@ class LayoutGroupOperations {
 	 * {@return the provider layouts are read, written, and listed through.}
 	 */
 	private DockingLayoutPersistenceProvider persistenceProvider() {
-		return dockingLayoutRestorable.getPersistenceProvider();
+		return dockingLayoutOwner.getDockingLayoutPersistenceProvider();
 	}
 
 	/**

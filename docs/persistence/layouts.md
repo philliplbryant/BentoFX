@@ -13,10 +13,10 @@
 To build a `Menu`, an application needs the ability to list, filter, and name layouts. The persistence module provides these capabilities. It also provides as the ready-made `LayoutsMenu` that can be used wherever a JavaFX `Menu` can be used - a `MenuBar`, a `Window` menu, or a context menu:
 
 ```java
-windowMenu.getItems().add(new LayoutsMenu(owner, dockingLayoutRestorable));
+windowMenu.getItems().add(new LayoutsMenu(ownerWindow, dockingLayoutOwner));
 ```
 
-where `owner` is the `Window` to which dialogs raised by `LayoutMenu` actions belong and `dockingLayoutRestorable` is usually the application, but can be any `DockingLayoutRestorable` implementation whose docking layout these
+where `ownerWindow` is the `Window` to which dialogs raised by `LayoutMenu` actions belong and `dockingLayoutOwner` is usually the application, but can be any `DockingLayoutOwner` implementation whose docking layout these
 `LayoutMenu` actions switch and whose providers can be used to read and write layouts.
 
 The `LayoutMenu` provides the ability to:
@@ -35,12 +35,12 @@ As indicated above, the `LayoutMenu` lets users organize their layouts into grou
 
 A group created this way must be created before any layouts can be added to it. And a group survives its last layout being moved out. Deleting a group keeps its layouts and leaves them in ungrouped.
 
-<h3 id="docking-layout-restorable">The `DockingLayoutRestorable` Interface</h3>
+<h3 id="docking-layout-owner">The `DockingLayoutOwner` Interface</h3>
 
-The second of the two arguments used to create a `LayoutMenu` is a `DockingLayoutRestorable` implementation, which is usually the application itself.
+The second of the two arguments used to create a `LayoutMenu` is a `DockingLayoutOwner` implementation, which is usually the application itself.
 
 ```java
-public class MyApp extends Application implements DockingLayoutRestorable {
+public class MyApp extends Application implements DockingLayoutOwner {
 
     @Override
     public DockingLayout getDefaultDockingLayout() { ... }

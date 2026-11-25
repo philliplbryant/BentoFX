@@ -17,7 +17,7 @@ import java.util.Optional;
  * <p>Kept apart from {@link DockingLayoutPersistenceProvider} so that an
  * implementation with no use for this menu is not forced to implement it.
  * {@link LayoutsMenu} tests for this with {@code instanceof} on whatever
- * {@link DockingLayoutRestorable#getPersistenceProvider()} returns; a
+ * {@link DockingLayoutOwner#getDockingLayoutPersistenceProvider()} returns; a
  * provider that does not implement it still restores and saves layouts
  * normally, but the menu offers no group management and starts every launch
  * on {@code Default}.</p>

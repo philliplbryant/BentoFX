@@ -10,8 +10,8 @@ import software.coley.bentofx.persistence.core.api.DockingLayout;
 import software.coley.bentofx.persistence.core.api.DockingLayout.DockingLayoutBuilder;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifierProblem;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers;
 import software.coley.bentofx.persistence.core.api.storage.LayoutNames;
@@ -43,8 +43,8 @@ class LayoutOperations {
 	private static final Logger logger =
 			LoggerFactory.getLogger(LayoutOperations.class);
 
-	private final DockingLayoutRestorable dockingLayoutRestorable;
-	private final Window owner;
+	private final DockingLayoutOwner dockingLayoutOwner;
+	private final Window ownerWindow;
 	private final ResourceBundle resourceBundle;
 	private final LayoutGroupOperations groupOperations;
 	private final ActiveLayoutState activeLayoutState;
@@ -52,9 +52,9 @@ class LayoutOperations {
 	private final LayoutOperationsContext context;
 
 	/**
-	 * @param dockingLayoutRestorable the application whose docking layout these
+	 * @param dockingLayoutOwner the application whose docking layout these
 	 * operations switch, and whose providers they read and write it through.
-	 * @param owner the window the dialogs raised here belong to.
+	 * @param ownerWindow the window the dialogs raised here belong to.
 	 * @param resourceBundle every word a user reads from the dialogs here.
 	 * @param groupOperations handles the group-choice dialog shown during
 	 * save-as-new and move-to-group.
@@ -65,17 +65,17 @@ class LayoutOperations {
 	 * this class cannot own itself.
 	 */
 	LayoutOperations(
-			final DockingLayoutRestorable dockingLayoutRestorable,
-			final Window owner,
+			final DockingLayoutOwner dockingLayoutOwner,
+			final Window ownerWindow,
 			final ResourceBundle resourceBundle,
 			final LayoutGroupOperations groupOperations,
 			final ActiveLayoutState activeLayoutState,
 			final DefaultArrangementState defaultArrangementState,
 			final LayoutOperationsContext context
 	) {
-		this.dockingLayoutRestorable =
-				Objects.requireNonNull(dockingLayoutRestorable, "dockingLayoutRestorable");
-		this.owner = Objects.requireNonNull(owner, "owner");
+		this.dockingLayoutOwner =
+				Objects.requireNonNull(dockingLayoutOwner, "dockingLayoutOwner");
+		this.ownerWindow = Objects.requireNonNull(ownerWindow, "ownerWindow");
 		this.resourceBundle = Objects.requireNonNull(resourceBundle, "resourceBundle");
 		this.groupOperations = Objects.requireNonNull(groupOperations, "groupOperations");
 		this.activeLayoutState =
@@ -92,7 +92,7 @@ class LayoutOperations {
 	 */
 	void restoreDefaultLayout() {
 		if (switchToLayout(
-				dockingLayoutRestorable::getDefaultDockingLayout
+				dockingLayoutOwner::getDefaultDockingLayout
 		)) {
 			activeLayoutState.setActiveCustomLayoutProfile(null);
 			defaultArrangementState.recordDefaultArrangementLater();
@@ -112,7 +112,7 @@ class LayoutOperations {
 			final LayoutPersistenceProfile layoutPersistenceProfile
 	) {
 		final boolean isSwitched = switchToLayout(
-				() -> dockingLayoutRestorable.getDockingLayout(
+				() -> dockingLayoutOwner.getDockingLayout(
 						layoutPersistenceProfile,
 
 						// An empty layout rather than the default one. A read
@@ -455,7 +455,7 @@ class LayoutOperations {
 	) {
 		final TextInputDialog dialog = new TextInputDialog(initialName);
 
-		dialog.initOwner(owner);
+		dialog.initOwner(ownerWindow);
 		dialog.setTitle(title);
 		dialog.setHeaderText(null);
 		dialog.setContentText(prompt);
@@ -512,7 +512,7 @@ class LayoutOperations {
 	 * this type cannot be the reason a stale provider stays reachable.</p>
 	 */
 	private DockingLayoutPersistenceProvider persistenceProvider() {
-		return dockingLayoutRestorable.getPersistenceProvider();
+		return dockingLayoutOwner.getDockingLayoutPersistenceProvider();
 	}
 
 /**
@@ -521,7 +521,7 @@ class LayoutOperations {
 	 * @see #persistenceProvider()
 	 */
 	private BentoProvider bentoProvider() {
-		return dockingLayoutRestorable.getBentoProvider();
+		return dockingLayoutOwner.getBentoProvider();
 	}
 
 	/**
@@ -561,7 +561,7 @@ class LayoutOperations {
 	private boolean switchToLayout(
 			final Supplier<DockingLayout> dockingLayoutSupplier
 	) {
-		if (dockingLayoutRestorable.switchToLayout(dockingLayoutSupplier)) {
+		if (dockingLayoutOwner.switchToLayout(dockingLayoutSupplier)) {
 			return true;
 		}
 

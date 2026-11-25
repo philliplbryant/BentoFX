@@ -4,7 +4,7 @@ import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.stage.Window;
-import software.coley.bentofx.persistence.core.api.provider.DockingLayoutRestorable;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutOwner;
 import software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu;
 
 /**
@@ -20,14 +20,14 @@ import software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu;
 final class BoxAppMenuBar extends MenuBar {
 
 	/**
-	 * @param owner the window to which raised dialogs will belong.
-	 * @param dockingLayoutRestorable the application whose docking layout the
+	 * @param ownerWindow the window to which raised dialogs will belong.
+	 * @param dockingLayoutOwner the application whose docking layout the
 	 * {@code Layouts} menu item switches.
 	 * @param onExit what the {@code File | Exit} menu item runs.
 	 */
 	BoxAppMenuBar(
-			final Window owner,
-			final DockingLayoutRestorable dockingLayoutRestorable,
+			final Window ownerWindow,
+			final DockingLayoutOwner dockingLayoutOwner,
 			final Runnable onExit
 	) {
 		// Assemble the File menu
@@ -39,7 +39,7 @@ final class BoxAppMenuBar extends MenuBar {
 
 		// Assemble the Window menu
 		final MenuItem layoutsMenu =
-				new LayoutsMenu(owner, dockingLayoutRestorable);
+				new LayoutsMenu(ownerWindow, dockingLayoutOwner);
 
 		final Menu windowMenu = new Menu("_Window");
 		windowMenu.getItems().add(layoutsMenu);
