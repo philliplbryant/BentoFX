@@ -8,6 +8,9 @@ import java.util.Objects;
 /**
  * Represents the layout state of an {@link Identifiable}.
  *
+ * <p>Instances should be immutable, so that a state can be read from any
+ * thread.</p>
+ *
  * @author Phil Bryant
  */
 public abstract class IdentifiableState implements Identifiable {
@@ -35,40 +38,25 @@ public abstract class IdentifiableState implements Identifiable {
 	}
 
 	/**
-	 * Compares this state to another by exact runtime type and by every
+	 * Compares this state with another by exact runtime type and by every
 	 * persisted field, this class contributing the identifier.
 	 *
-	 * <p>Two states are equal when they would restore the same layout, which
-	 * makes this the check for "did the layout actually change" - comparing a
-	 * freshly captured state against the previous one, without encoding
-	 * either.</p>
+	 * <p>Two states are equal when they would restore the same layout. The
+	 * runtime types must match exactly, so a state is never equal to an
+	 * instance of a subclass or a superclass, even one with the same field
+	 * values.</p>
 	 *
-	 * <p><b>Exact runtime type, not {@code instanceof}.</b> Two things force it.
-	 * {@link DockContainerRootBranchState} extends
-	 * {@link DockContainerBranchState} and adds no field of its own, yet the
-	 * two restore differently - one becomes a root branch, the other an
-	 * ordinary child branch - so a fields-only comparison would call them
-	 * equal. And {@link DockContainerBranchState} and
-	 * {@link DockContainerLeafState} are {@code non-sealed}, so an application
-	 * may subclass either and add fields of its own; comparing exact types
-	 * keeps this relation symmetric and transitive against such a subclass,
-	 * which {@code instanceof} cannot.</p>
-	 *
-	 * <p>Subclasses extend this by calling {@code super.equals(o)} first, which
-	 * settles the type check for the whole chain, and then comparing their own
-	 * fields.</p>
-	 *
-	 * <p>Callable from any thread. Every state in this package is immutable, so
-	 * this reads no mutable shared data and touches no scene graph.</p>
+	 * <p>A subclass that adds fields should call {@code super.equals(o)} first,
+	 * and then compare its own fields.</p>
 	 *
 	 * @param o the object to compare against, may be {@code null}.
 	 *
 	 * @return {@code true} when {@code o} has exactly this runtime type and
 	 * equal values for every persisted field.
 	 */
-	// EqualsGetClass: getClass is the point of this method, not an oversight.
-	// See the exact-runtime-type paragraph above for the two reasons instanceof
-	// is wrong here, and DockContainerRootBranchStateTest for the case that
+	// EqualsGetClass: deliberate. A root branch state adds no field to a branch
+	// state but restores differently, and subclasses may add fields, which
+	// instanceof cannot compare symmetrically. DockContainerRootBranchStateTest
 	// pins it.
 	@SuppressWarnings("EqualsGetClass")
 	@Override
@@ -88,8 +76,8 @@ public abstract class IdentifiableState implements Identifiable {
 	 * {@return a hash code consistent with {@link #equals(Object)}, this class
 	 * contributing the identifier.}
 	 *
-	 * <p>Subclasses fold this in through {@code super.hashCode()}. Callable
-	 * from any thread, for the reason given on {@link #equals(Object)}.</p>
+	 * <p>A subclass that adds fields should include {@code super.hashCode()} in
+	 * its own hash code.</p>
 	 */
 	@Override
 	public int hashCode() {

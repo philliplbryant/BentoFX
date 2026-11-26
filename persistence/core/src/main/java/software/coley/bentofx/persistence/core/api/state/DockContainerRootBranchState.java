@@ -19,6 +19,18 @@ public class DockContainerRootBranchState extends DockContainerBranchState {
 	// ordinary branch state carrying the same values. That distinction matters,
 	// because the two restore differently.
 
+	/**
+	 * Constructor.
+	 * @param identifier the {@code DockContainerRootBranch} identifier.
+	 * @param pruneWhenEmpty whether the container should be pruned when it
+	 * holds nothing, {@code null} leaves it unspecified.
+	 * @param orientation the branch orientation, {@code null} leaves it
+	 * unspecified.
+	 * @param dividerPositions divider index to divider position, each between
+	 * 0.0 and 1.0 (inclusive).
+	 * @param childDockContainerStates the {@link DockContainerState}s for the
+	 * branch's direct children, in order.
+	 */
 	private DockContainerRootBranchState(
 			final String identifier,
 			final @Nullable Boolean pruneWhenEmpty,
@@ -37,15 +49,6 @@ public class DockContainerRootBranchState extends DockContainerBranchState {
 
 	/**
 	 * Builds a {@link DockContainerRootBranchState}.
-	 *
-	 * <p>A root branch state holds nothing a {@link DockContainerBranchState} does
-	 * not, so this collects into a
-	 * {@link DockContainerBranchState.DockContainerBranchStateBuilder} rather than
-	 * repeating its six fields and their null checks. The mutators stay, one line
-	 * each, because they have to return <em>this</em> type for chaining:
-	 * inheriting them instead would hand callers a {@code build()} returning the
-	 * wrong state, and making the return type generic over a self type is a steep
-	 * price for two subclasses.</p>
 	 */
 	public static class DockContainerRootBranchStateBuilder {
 

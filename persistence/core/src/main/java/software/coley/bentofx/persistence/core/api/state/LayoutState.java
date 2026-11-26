@@ -1,7 +1,6 @@
 package software.coley.bentofx.persistence.core.api.state;
 
 import org.jspecify.annotations.Nullable;
-import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,19 +8,16 @@ import java.util.Optional;
 import static java.util.Objects.requireNonNull;
 
 /**
- * The state of a stored layout: the {@link BentoState}s a save captured, and
- * the name and group a {@link LayoutCodec} encodes with them.
- *
- * <p>The name and group travel inside the encoded layout, so a stored layout
- * copied to another machine still knows what it is called.</p>
+ * Represents the state of a stored layout, which is its {@link BentoState}s
+ * together with its display name and group.
  *
  * @param displayName the layout's human-readable name, or {@code null} when it
- * has none, as with the session layout.
+ * has none.
  * @param bentoStates the state that makes up the layout, possibly empty.
  * Copied.
  * @param group the group the layout belongs to, or {@code null} for none.
- * @param groups the groups that exist. Empty except on the group catalog - see
- * {@code LayoutIdentifiers.GROUP_CATALOG_LAYOUT_IDENTIFIER}. Copied.
+ * @param groups the group names when this is a group catalog, otherwise
+ * empty. Copied.
  *
  * @author Phil Bryant
  */
@@ -33,7 +29,7 @@ public record LayoutState(
 ) {
 
 	/**
-	 * Canonical constructor, copying both lists so the layout is immutable.
+	 * Canonical constructor. Copies both lists, so the layout is immutable.
 	 */
 	public LayoutState {
 		requireNonNull(bentoStates, "bentoStates");
@@ -43,7 +39,7 @@ public record LayoutState(
 	}
 
 	/**
-	 * Constructs an ungrouped layout that is not the group catalog.
+	 * Constructs an ungrouped layout that is not a group catalog.
 	 *
 	 * @param displayName the layout's human-readable name, or {@code null} when
 	 * it has none.
@@ -57,8 +53,8 @@ public record LayoutState(
 	}
 
 	/**
-	 * {@return a layout of the supplied state with no display name}, for one
-	 * that is not saved under a name of its own.
+	 * {@return an ungrouped layout of the specified state with no display
+	 * name.}
 	 *
 	 * @param bentoStates the state that makes up the layout.
 	 */
@@ -67,8 +63,8 @@ public record LayoutState(
 	}
 
 	/**
-	 * {@return a group catalog holding the supplied group names, which is a
-	 * layout in name only: it carries no state and is never restored.}
+	 * {@return a group catalog holding the specified group names and no
+	 * state.}
 	 *
 	 * @param groups the groups that exist.
 	 */
@@ -77,12 +73,8 @@ public record LayoutState(
 	}
 
 	/**
-	 * {@return an entry recording which named layout is active, which is a
-	 * layout in name only: it carries no state and is never restored.}
-	 *
-	 * <p>Reuses {@code displayName} to carry the active layout's identifier,
-	 * the same way {@link #ofGroups} reuses {@code groups} for an unrelated
-	 * catalog.</p>
+	 * {@return an entry recording which named layout is active, holding the
+	 * active layout's identifier as its display name and no state.}
 	 *
 	 * @param layoutIdentifier the active layout's identifier, or {@code null}
 	 * when no named layout is active.
@@ -94,9 +86,8 @@ public record LayoutState(
 	}
 
 	/**
-	 * {@return this layout's state under a different name and group}, for a
-	 * rename or a move between groups. The state is carried over untouched
-	 * rather than recaptured from whatever layout is on screen.
+	 * {@return a copy of this layout with the specified display name and group,
+	 * and the same state and groups.}
 	 *
 	 * @param displayName the name to store, or {@code null} to store none.
 	 * @param group the group to store, or {@code null} for no group.

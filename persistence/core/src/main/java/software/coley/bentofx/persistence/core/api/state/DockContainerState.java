@@ -8,9 +8,6 @@ import java.util.Optional;
 /**
  * Represents the layout state of a {@code DockContainer}.
  *
- * <p>Abstract and sealed to the two classes a {@code DockContainer} can
- * actually take, mirroring {@code DockContainer} itself</p>
- *
  * @author Phil Bryant
  */
 public abstract sealed class DockContainerState

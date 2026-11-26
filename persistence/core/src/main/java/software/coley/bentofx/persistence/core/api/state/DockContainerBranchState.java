@@ -83,10 +83,6 @@ public non-sealed class DockContainerBranchState extends DockContainerState {
 	 * divider positions and the ordered child container states. See
 	 * {@link IdentifiableState#equals(Object)} for the contract.
 	 *
-	 * <p>Child order is part of the comparison, because it is part of the layout:
-	 * two branches holding the same containers left-to-right versus right-to-left
-	 * are different layouts.</p>
-	 *
 	 * @param o the object to compare against, may be {@code null}.
 	 *
 	 * @return {@code true} when {@code o} has exactly this runtime type and equal
@@ -98,8 +94,9 @@ public non-sealed class DockContainerBranchState extends DockContainerState {
 			return true;
 		}
 
-		// The instanceof narrows the type for the compiler; super.equals settles the
-		// exact-runtime-type check documented on IdentifiableState.equals.
+		// The instanceof narrows the type for the compiler; super.equals
+		// settles the exact-runtime-type check documented on
+		// IdentifiableState.equals.
 		if (!(o instanceof final DockContainerBranchState that)
 				|| !super.equals(o)) {
 			return false;

@@ -31,11 +31,33 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 	@Nullable
 	private final Boolean isCollapsed;
 
+	/**
+	 * Constructor.
+	 * @param identifier the {@code DockContainerLeaf} identifier.
+	 * @param pruneWhenEmpty whether the leaf should be pruned when it holds
+	 * no {@code Dockable}s, {@code null} leaves prune-when-empty
+	 * unspecified.
+	 * @param dockableIdentifiers the identifiers of the {@code Dockable}s.
+	 * @param side the {@link Side} the leaf displays its headers on,
+	 * {@code null} leaves the {@link Side} unspecified.
+	 * @param selectedDockableIdentifier the identifier of the selected
+	 * {@code Dockable}, {@code null} leaves the selection unspecified.
+	 * @param isResizableWithParent whether the leaf resizes with its parent
+	 * {@code SplitPane}, {@code null} leaves it unspecified.
+	 * @param isCanSplit whether the leaf may be split, {@code null} leaves
+	 * it unspecified.
+	 * @param uncollapsedSizePx the size in pixels the leaf returns to when
+	 * it is expanded, {@code null} leaves it unspecified. Only meaningful
+	 * for a leaf that displays headers, since a leaf with no {@link Side}
+	 * cannot be collapsed.
+	 * @param isCollapsed whether the leaf is collapsed, {@code null} leaves
+	 * it unspecified.
+	 */
 	// This is a read only class whose constructor is used to set all attributes.
 	@SuppressWarnings("java:S107")
 	private DockContainerLeafState(
 			final String identifier,
-			final @Nullable Boolean doPruneWhenEmpty,
+			final @Nullable Boolean pruneWhenEmpty,
 			final List<String> dockableIdentifiers,
 			final @Nullable Side side,
 			final @Nullable String selectedDockableIdentifier,
@@ -46,7 +68,7 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 			) {
 		super(
 				identifier,
-				doPruneWhenEmpty
+				pruneWhenEmpty
 		);
 		this.dockableIdentifiers = List.copyOf(dockableIdentifiers);
 		this.side = side;
@@ -105,9 +127,8 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 	 * returns to when it is expanded, an empty {@link Optional} when
 	 * unspecified.}
 	 *
-	 * <p>Only meaningful for a leaf that displays headers: a leaf with no
-	 * {@link Side} cannot be collapsed, so it has no uncollapsed size to
-	 * record.</p>
+	 * <p>Only meaningful for a leaf that displays headers, because a leaf with
+	 * no {@link Side} cannot be collapsed.</p>
 	 */
 	public Optional<Double> getUncollapsedSizePx() {
 		return Optional.ofNullable(uncollapsedSizePx);
@@ -220,7 +241,9 @@ public non-sealed class DockContainerLeafState extends DockContainerState {
 		 * no {@code Dockable}s, {@code null} leaves prune-when-empty
 		 * unspecified.
 		 */
-		public DockContainerLeafStateBuilder setPruneWhenEmpty(final @Nullable Boolean pruneWhenEmpty) {
+		public DockContainerLeafStateBuilder setPruneWhenEmpty(
+				final @Nullable Boolean pruneWhenEmpty
+		) {
 			this.pruneWhenEmpty = pruneWhenEmpty;
 			return this;
 		}

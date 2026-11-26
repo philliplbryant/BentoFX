@@ -11,6 +11,8 @@ import static java.util.Objects.requireNonNull;
 /**
  * Represents the layout state of a {@code DragDropStage}.
  *
+ * <p>Instances are immutable, so a state can be read from any thread.</p>
+ *
  * @author Phil Bryant
  */
 public class DragDropStageState {
@@ -32,7 +34,42 @@ public class DragDropStageState {
 	private final Boolean isAutoClosedWhenEmpty;
 	private final @Nullable DockContainerRootBranchState dockContainerRootBranchState;
 
-	// Ignore the number or constructor parameters; this is a read-only class
+	/**
+	 * Constructor.
+	 * @param title the value to persist, {@code null} leaves the title
+	 * unspecified.
+	 * @param x the value to persist, {@code null} leaves the x-coordinate
+	 * unspecified.
+	 * @param y the value to persist, {@code null} leaves the y-coordinate
+	 * unspecified.
+	 * @param width the value to persist, {@code null} leaves the width
+	 * unspecified.
+	 * @param height the value to persist, {@code null} leaves the height
+	 * unspecified.
+	 * @param modality the value to persist, {@code null} leaves the
+	 * {@link Modality} unspecified.
+	 * @param opacity the value to persist, {@code null} leaves the opacity
+	 * unspecified.
+	 * @param isIconified the value to persist, {@code null} leaves the
+	 * iconification unspecified.
+	 * @param isFullScreen the value to persist, {@code null} leaves full
+	 * screen unspecified.
+	 * @param isMaximized the value to persist, {@code null} leaves
+	 * maximization unspecified.
+	 * @param isAlwaysOnTop the value to persist, {@code null} leaves
+	 * always-on-top unspecified.
+	 * @param isResizable the value to persist, {@code null} leaves the
+	 * resizability unspecified.
+	 * @param isShowing the value to persist, {@code null} leaves showing
+	 * unspecified.
+	 * @param isFocused the value to persist, {@code null} leaves the
+	 * focused state unspecified.
+	 * @param isAutoClosedWhenEmpty whether the stage closes itself once it
+	 * holds no {@code Dockable}s.
+	 * @param dockContainerRootBranchState the {@link DockContainerRootBranchState}
+	 * to persist, {@code null} leaves the root branch state unspecified.
+	 */
+	// Ignore the number of constructor parameters. This is a read-only class
 	// whose member attributes must be set using the constructor.
 	@SuppressWarnings("java:S107")
 	private DragDropStageState(
@@ -96,7 +133,7 @@ public class DragDropStageState {
 	}
 
 	/**
-	 * {@return an {@link Optional} containing the stage x-width, an empty
+	 * {@return an {@link Optional} containing the stage width, an empty
 	 * {@link Optional} when the width was not specified.}
 	 */
 	public Optional<Double> getWidth() {
@@ -186,9 +223,6 @@ public class DragDropStageState {
 
 	/**
 	 * {@return whether the stage should close automatically when empty.}
-	 *
-	 * <p>Mandatory field and is {@code requireNonNull}-checked, so it has
-	 * no "unspecified" case to represent.</p>
 	 */
 	public Boolean isAutoClosedWhenEmpty() {
 		return isAutoClosedWhenEmpty;
@@ -196,35 +230,28 @@ public class DragDropStageState {
 
 	/**
 	 * {@return an {@link Optional} containing the root branch state for the
-	 * drag/drop stage, and empty {@link Optional} when unspecified.}
+	 * drag/drop stage, an empty {@link Optional} when unspecified.}
 	 */
 	public Optional<DockContainerRootBranchState> getDockContainerRootBranchState() {
 		return Optional.ofNullable(dockContainerRootBranchState);
 	}
 
 	/**
-	 * Compares this state to another by exact runtime type and by every
+	 * Compares this state with another by exact runtime type and by every
 	 * persisted field, including the nested root branch state.
 	 *
 	 * <p>Two states are equal when they would restore the same stage and the
-	 * same layout inside it, which makes this the check for "did the layout
-	 * actually change" without encoding either side.</p>
-	 *
-	 * <p>Exact runtime type rather than {@code instanceof}, because this class
-	 * is not {@code final} and comparing exact types keeps the relation
-	 * symmetric and transitive against a subclass that adds fields.</p>
-	 *
-	 * <p>Callable from any thread: this state is immutable and holds no
-	 * scene-graph reference.</p>
+	 * same layout inside it. The runtime types must match exactly, so a state is
+	 * never equal to an instance of a subclass, even one with the same field
+	 * values.</p>
 	 *
 	 * @param o the object to compare against, may be {@code null}.
 	 *
 	 * @return {@code true} when {@code o} has exactly this runtime type and
 	 * equal values for every persisted field.
 	 */
-	// EqualsGetClass: deliberate, for the reason given above - this class is not
-	// final, and instanceof cannot keep the relation symmetric against a subclass
-	// that adds fields.
+	// EqualsGetClass: deliberate. This class is not final, and instanceof cannot
+	// keep the relation symmetric against a subclass that adds fields.
 	@SuppressWarnings("EqualsGetClass")
 	@Override
 	public boolean equals(final @Nullable Object o) {
@@ -429,8 +456,8 @@ public class DragDropStageState {
 
 		/**
 		 * {@return this builder for chaining method calls.}
-		 * @param isFullScreen the value to persist, {@code null} leaves the
-		 * screen fullness unspecified.
+		 * @param isFullScreen the value to persist, {@code null} leaves full
+		 * screen unspecified.
 		 */
 		public DragDropStageStateBuilder setFullScreen(
 				final @Nullable Boolean isFullScreen
@@ -453,8 +480,8 @@ public class DragDropStageState {
 
 		/**
 		 * {@return this builder for chaining method calls.}
-		 * @param isAlwaysOnTop the value to persist, {@code null} leaves the
-		 * being on top unspecified.
+		 * @param isAlwaysOnTop the value to persist, {@code null} leaves
+		 * always-on-top unspecified.
 		 */
 		public DragDropStageStateBuilder setAlwaysOnTop(
 				final @Nullable Boolean isAlwaysOnTop
@@ -489,7 +516,7 @@ public class DragDropStageState {
 
 		/**
 		 * {@return this builder for chaining method calls.}
-		 * @param isFocused the value to persist, {@code null} to leave the
+		 * @param isFocused the value to persist, {@code null} leaves the
 		 * focused state unspecified.
 		 */
 		public DragDropStageStateBuilder setFocused(
