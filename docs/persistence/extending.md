@@ -213,6 +213,17 @@ Both provider interfaces are discovered the same way, so both implementations mu
 * optionally return `true` from `isDefault()` to be selected automatically when several providers are present
 * be registered twice: with a `provides` clause in `module-info.java` for module-path launches, and with a `META-INF/services` file for class-path launches
 
+<h3 id="supplying-configured-providers">Supplying Configured Providers Instead</h3>
+
+A provider that needs configuration, such as a storage provider that connects to a remote database, can skip registration. The application constructs the codec and storage providers itself and passes them to `DockingLayoutPersistence.getDockingLayoutPersistenceProvider(List, List)`, which selects from those providers only. Providers registered as services are not used.
+
+```java
+final DockingLayoutPersistenceProvider persistence = getDockingLayoutPersistenceProvider(
+        List.of(new JsonLayoutCodecProvider()),
+        List.of(new MyRemoteLayoutStorageProvider(dataSource))
+);
+```
+
 <h2 id="advanced-extension">Advanced Extension: Custom Persistence Provider</h2>
 
 A custom `DockingLayoutPersistenceProvider` replaces the `LayoutCodec`/`LayoutStorage` pipeline entirely. The framework's lifecycle hooks still call it the same way, but what happens below those hooks must be implemented. In such a case, the storage can inspect, index, query, and version the layout content directly, rather than treating it as an opaque byte stream.

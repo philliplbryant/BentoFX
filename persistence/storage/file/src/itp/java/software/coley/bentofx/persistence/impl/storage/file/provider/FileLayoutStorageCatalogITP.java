@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -25,7 +25,7 @@ class FileLayoutStorageCatalogITP {
 	private static final String CODEC_IDENTIFIER = "json";
 	private static final String OTHER_CODEC_IDENTIFIER = "xml";
 	private static final String LAYOUTS_DIRECTORY_PATH =
-			LayoutStorageLocations.BENTOFX_DIRECTORY_NAME + "/layouts";
+			LocalLayoutStorageDirectory.BENTOFX_DIRECTORY_NAME + "/layouts";
 	private static final String LAYOUT_CONTENT = "{}";
 
 	@TempDir
@@ -44,7 +44,7 @@ class FileLayoutStorageCatalogITP {
 	 */
 	@BeforeAll
 	static void redirectUserHomeAndProveItTook() throws IOException {
-		System.setProperty(LayoutStorageLocations.USER_HOME_PROPERTY, temporaryHome.toString());
+		System.setProperty(LocalLayoutStorageDirectory.USER_HOME_PROPERTY, temporaryHome.toString());
 
 		bentoDirectory = Files.createDirectories(
 				temporaryHome.resolve(LAYOUTS_DIRECTORY_PATH)
@@ -85,8 +85,8 @@ class FileLayoutStorageCatalogITP {
 	 */
 	@AfterEach
 	void clearHomeAndNamespaceOverrides() {
-		System.clearProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY);
-		System.clearProperty(LayoutStorageLocations.NAMESPACE_PROPERTY);
+		System.clearProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY);
+		System.clearProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY);
 	}
 
 	@Test
@@ -154,20 +154,20 @@ class FileLayoutStorageCatalogITP {
 	void reportsNoLayoutsWhenTheLayoutsDirectoryDoesNotExistYet(
 			@TempDir final Path freshHome
 	) {
-		final String realUserHome = System.getProperty(LayoutStorageLocations.USER_HOME_PROPERTY);
-		System.setProperty(LayoutStorageLocations.USER_HOME_PROPERTY, freshHome.toString());
+		final String realUserHome = System.getProperty(LocalLayoutStorageDirectory.USER_HOME_PROPERTY);
+		System.setProperty(LocalLayoutStorageDirectory.USER_HOME_PROPERTY, freshHome.toString());
 
 		try {
 			assertThat(new FileLayoutStorageProvider().getLayoutIdentifiers(CODEC_IDENTIFIER))
 					.describedAs("layouts stored when the layouts directory does not exist yet")
 					.isEmpty();
 		} finally {
-			System.setProperty(LayoutStorageLocations.USER_HOME_PROPERTY, realUserHome);
+			System.setProperty(LocalLayoutStorageDirectory.USER_HOME_PROPERTY, realUserHome);
 		}
 	}
 
 	/**
-	 * {@value LayoutStorageLocations#HOME_DIRECTORY_PROPERTY} takes priority
+	 * {@value LocalLayoutStorageDirectory#HOME_DIRECTORY_PROPERTY} takes priority
 	 * over {@code user.home}, so an application can relocate storage without
 	 * touching a property this framework does not own.
 	 */
@@ -176,7 +176,7 @@ class FileLayoutStorageCatalogITP {
 			@TempDir final Path customHome
 	) throws IOException {
 		System.setProperty(
-				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
+				LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY,
 				customHome.toString()
 		);
 
@@ -192,7 +192,7 @@ class FileLayoutStorageCatalogITP {
 
 	/**
 	 * The concrete "two applications on one machine" scenario:
-	 * {@value LayoutStorageLocations#NAMESPACE_PROPERTY} gives each one its
+	 * {@value LocalLayoutStorageDirectory#NAMESPACE_PROPERTY} gives each one its
 	 * own subdirectory of a shared home, so neither sees the other's layouts.
 	 */
 	@Test
@@ -200,21 +200,21 @@ class FileLayoutStorageCatalogITP {
 			@TempDir final Path sharedHome
 	) throws IOException {
 		System.setProperty(
-				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
+				LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY,
 				sharedHome.toString()
 		);
 
-		System.setProperty(LayoutStorageLocations.NAMESPACE_PROPERTY, "app-one");
+		System.setProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY, "app-one");
 		writeThroughProvider(new FileLayoutStorageProvider(), "shared-name");
 
-		System.setProperty(LayoutStorageLocations.NAMESPACE_PROPERTY, "app-two");
+		System.setProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY, "app-two");
 		writeThroughProvider(new FileLayoutStorageProvider(), "shared-name");
 
 		assertThat(new FileLayoutStorageProvider().getLayoutIdentifiers(CODEC_IDENTIFIER))
 				.describedAs("layouts visible to app-two")
 				.containsExactly("shared-name");
 
-		System.setProperty(LayoutStorageLocations.NAMESPACE_PROPERTY, "app-one");
+		System.setProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY, "app-one");
 		assertThat(new FileLayoutStorageProvider().getLayoutIdentifiers(CODEC_IDENTIFIER))
 				.describedAs("layouts visible to app-one")
 				.containsExactly("shared-name");

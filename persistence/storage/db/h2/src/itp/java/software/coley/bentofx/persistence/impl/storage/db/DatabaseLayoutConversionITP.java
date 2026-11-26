@@ -10,7 +10,7 @@ import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 import software.coley.bentofx.persistence.impl.codec.json.JsonLayoutCodec;
 import software.coley.bentofx.persistence.impl.codec.xml.XmlLayoutCodec;
 import software.coley.bentofx.persistence.impl.storage.db.provider.DatabaseLayoutStorageProvider;
@@ -42,7 +42,7 @@ import static software.coley.bentofx.persistence.testfixtures.codec.state.Sample
  *
  * <p>The provider also resolves the database location once, when the first
  * storage is requested, which is why
- * {@link LayoutStorageLocations#HOME_DIRECTORY_PROPERTY} is set before the
+ * {@link LocalLayoutStorageDirectory#HOME_DIRECTORY_PROPERTY} is set before the
  * provider is built rather than per test. Code that decides where to write
  * after it has already requested a storage would write to the wrong
  * database.</p>
@@ -76,7 +76,7 @@ class DatabaseLayoutConversionITP {
 	@BeforeAll
 	static void redirectStorageToATemporaryDirectory() {
 		System.setProperty(
-				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
+				LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY,
 				temporaryDirectory.toString()
 		);
 	}
@@ -87,7 +87,7 @@ class DatabaseLayoutConversionITP {
 		// LayoutStorageProvider has no shutdown to hook into, which the
 		// provider's own documentation calls out. The embedded database goes
 		// when the JVM does, and it lives under a temporary directory.
-		System.clearProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY);
+		System.clearProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY);
 	}
 
 	@ParameterizedTest

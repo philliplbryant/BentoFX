@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
-import static software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations.USER_HOME_PROPERTY;
+import static software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory.USER_HOME_PROPERTY;
 
 /**
  * Exercises the persistence unit the module contains, which the storage tests
@@ -51,12 +51,12 @@ class DatabaseLayoutStorageProviderITP {
 	@AfterEach
 	void tearDown() {
 		setOrClearUserHome(realUserHome);
-		System.clearProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY);
-		System.clearProperty(LayoutStorageLocations.NAMESPACE_PROPERTY);
+		System.clearProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY);
+		System.clearProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY);
 	}
 
 	/**
-	 * Restores {@value LayoutStorageLocations#USER_HOME_PROPERTY} to what it
+	 * Restores {@value LocalLayoutStorageDirectory#USER_HOME_PROPERTY} to what it
 	 * was before this test redirected it - cleared, not set to {@code null},
 	 * on the off chance it was not set to begin with, since
 	 * {@code System.setProperty} rejects a {@code null} value outright.
@@ -99,7 +99,7 @@ class DatabaseLayoutStorageProviderITP {
 			}
 		}
 
-		assertThat(Files.isDirectory(temporaryHome.resolve(LayoutStorageLocations.BENTOFX_DIRECTORY_NAME)))
+		assertThat(Files.isDirectory(temporaryHome.resolve(LocalLayoutStorageDirectory.BENTOFX_DIRECTORY_NAME)))
 				.describedAs("the database was created under the user's home")
 				.isTrue();
 	}
@@ -171,7 +171,7 @@ class DatabaseLayoutStorageProviderITP {
 	}
 
 	/**
-	 * {@value LayoutStorageLocations#HOME_DIRECTORY_PROPERTY} takes priority
+	 * {@value LocalLayoutStorageDirectory#HOME_DIRECTORY_PROPERTY} takes priority
 	 * over {@code user.home}, so an application can relocate the database
 	 * without touching a property this framework does not own.
 	 */
@@ -180,7 +180,7 @@ class DatabaseLayoutStorageProviderITP {
 			@TempDir final Path customHome
 	) throws IOException {
 		System.setProperty(
-				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
+				LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY,
 				customHome.toString()
 		);
 
@@ -191,7 +191,7 @@ class DatabaseLayoutStorageProviderITP {
 					.describedAs("entries directly under the home override")
 					.isNotEmpty();
 		}
-		assertThat(Files.isDirectory(temporaryHome.resolve(LayoutStorageLocations.BENTOFX_DIRECTORY_NAME)))
+		assertThat(Files.isDirectory(temporaryHome.resolve(LocalLayoutStorageDirectory.BENTOFX_DIRECTORY_NAME)))
 				.describedAs("a database created under user.home despite the override")
 				.isFalse();
 	}
@@ -209,16 +209,16 @@ class DatabaseLayoutStorageProviderITP {
 		final DatabaseLayoutStorageProvider provider =
 				new DatabaseLayoutStorageProvider();
 
-		LayoutStorageLocations.configureHome(firstHome);
+		LocalLayoutStorageDirectory.configureHome(firstHome);
 		storeLayout(provider, "first-home-layout");
 
-		LayoutStorageLocations.configureHome(secondHome);
+		LocalLayoutStorageDirectory.configureHome(secondHome);
 
 		assertThat(provider.getLayoutIdentifiers(CODEC_IDENTIFIER))
 				.describedAs("layouts visible after the home changed")
 				.isEmpty();
 
-		LayoutStorageLocations.configureHome(firstHome);
+		LocalLayoutStorageDirectory.configureHome(firstHome);
 
 		assertThat(provider.getLayoutIdentifiers(CODEC_IDENTIFIER))
 				.describedAs("layouts visible after changing the home back")
@@ -227,7 +227,7 @@ class DatabaseLayoutStorageProviderITP {
 
 	/**
 	 * The concrete "two applications on one machine" scenario:
-	 * {@value LayoutStorageLocations#NAMESPACE_PROPERTY} gives each one its
+	 * {@value LocalLayoutStorageDirectory#NAMESPACE_PROPERTY} gives each one its
 	 * own database file under a shared home, so neither sees the other's
 	 * layouts even when they use the same layout identifier.
 	 */
@@ -236,14 +236,14 @@ class DatabaseLayoutStorageProviderITP {
 			@TempDir final Path sharedHome
 	) throws IOException {
 		System.setProperty(
-				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
+				LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY,
 				sharedHome.toString()
 		);
 
-		System.setProperty(LayoutStorageLocations.NAMESPACE_PROPERTY, "app-one");
+		System.setProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY, "app-one");
 		storeLayout(new DatabaseLayoutStorageProvider(), "shared-name");
 
-		System.setProperty(LayoutStorageLocations.NAMESPACE_PROPERTY, "app-two");
+		System.setProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY, "app-two");
 		final DatabaseLayoutStorageProvider appTwoProvider =
 				new DatabaseLayoutStorageProvider();
 		storeLayout(appTwoProvider, "shared-name");
@@ -252,7 +252,7 @@ class DatabaseLayoutStorageProviderITP {
 				.describedAs("layouts visible to app-two")
 				.containsExactly("shared-name");
 
-		System.setProperty(LayoutStorageLocations.NAMESPACE_PROPERTY, "app-one");
+		System.setProperty(LocalLayoutStorageDirectory.NAMESPACE_PROPERTY, "app-one");
 		assertThat(new DatabaseLayoutStorageProvider().getLayoutIdentifiers(CODEC_IDENTIFIER))
 				.describedAs("layouts visible to app-one")
 				.containsExactly("shared-name");

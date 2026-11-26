@@ -124,17 +124,17 @@ final boolean wasRemoved = persistenceProvider.deleteLayout(profile);
 
 In addition to naming persisted layouts, both the location layout and a namespace within it can be customized. Giving an application its own namespace lets several BentoFX-based applications run on the same machine while separating layouts so one application's layouts neither collide with nor overwrite another's.
 
-By default, the bundled `persistence-storage-file` and `persistence-storage-db-h2` providers keep their data under `<user.home>/.bentofx`, with no namespace. Both resolve their location through `LayoutStorageLocations`, which reads two settings on every call. Either can be given as a `System` property or as an environment variable of the matching name, and the property takes precedence when both are set:
+By default, the bundled `persistence-storage-file` and `persistence-storage-db-h2` providers keep their data under `<user.home>/.bentofx`, with no namespace. Both resolve their location through `LocalLayoutStorageDirectory`, which reads two settings on every call. Either can be given as a `System` property or as an environment variable of the matching name, and the property takes precedence when both are set:
 
 | System property | Environment variable | Effect |
 |-----------------|----------------------|--------|
 | `bentofx.persistence.home` | `BENTOFX_PERSISTENCE_HOME` | Replaces the base directory `<user.home>/.bentofx`. |
 | `bentofx.persistence.namespace` | `BENTOFX_PERSISTENCE_NAMESPACE` | Creates a namespace within the resolved home for the application. |
 
-The environment variable form needs no application code: set it before the process starts, the way `JAVA_HOME` does, and the next storage provider to resolve its location picks it up. In code, `LayoutStorageLocations.configureHome(Path)` and `configureNamespace(String)` are typed alternatives to setting the properties directly:
+The environment variable form needs no application code: set it before the process starts, the way `JAVA_HOME` does, and the next storage provider to resolve its location picks it up. In code, `LocalLayoutStorageDirectory.configureHome(Path)` and `configureNamespace(String)` are typed alternatives to setting the properties directly:
 
 ```java
-LayoutStorageLocations.configureNamespace("my-app");
+LocalLayoutStorageDirectory.configureNamespace("my-app");
 
 final DockingLayoutPersistenceProvider persistence =
         DockingLayoutPersistence.provider();

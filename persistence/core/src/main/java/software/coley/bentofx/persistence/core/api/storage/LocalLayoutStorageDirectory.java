@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * The default directory for the data that {@link LayoutStorage}
- * implementations keep on this machine.
+ * implementations keep on the same machine as which the application is running.
  *
  * <p>The directory is {@code <user.home>/.bentofx} unless a home directory is
  * configured. A namespace can also be configured, which is a subdirectory that
@@ -21,33 +21,37 @@ import java.util.function.Function;
  *
  * @author Phil Bryant
  */
-public final class LayoutStorageLocations {
+public final class LocalLayoutStorageDirectory {
 
 	/**
 	 * System property naming the home directory. When it is not set,
 	 * {@value #HOME_DIRECTORY_ENV_VARIABLE} is used, and when neither is set,
 	 * the home directory is {@code <user.home>/.bentofx}.
 	 */
-	public static final String HOME_DIRECTORY_PROPERTY = "bentofx.persistence.home";
+	public static final String HOME_DIRECTORY_PROPERTY =
+			"bentofx.persistence.home";
 
 	/**
 	 * Environment variable naming the home directory, used when
 	 * {@value #HOME_DIRECTORY_PROPERTY} is not set.
 	 */
-	public static final String HOME_DIRECTORY_ENV_VARIABLE = "BENTOFX_PERSISTENCE_HOME";
+	public static final String HOME_DIRECTORY_ENV_VARIABLE =
+			"BENTOFX_PERSISTENCE_HOME";
 
 	/**
 	 * System property naming the namespace, a subdirectory of the home
 	 * directory. When it is not set, {@value #NAMESPACE_ENV_VARIABLE} is used,
 	 * and when neither is set, data is kept directly in the home directory.
 	 */
-	public static final String NAMESPACE_PROPERTY = "bentofx.persistence.namespace";
+	public static final String NAMESPACE_PROPERTY =
+			"bentofx.persistence.namespace";
 
 	/**
 	 * Environment variable naming the namespace, used when
 	 * {@value #NAMESPACE_PROPERTY} is not set.
 	 */
-	public static final String NAMESPACE_ENV_VARIABLE = "BENTOFX_PERSISTENCE_NAMESPACE";
+	public static final String NAMESPACE_ENV_VARIABLE =
+			"BENTOFX_PERSISTENCE_NAMESPACE";
 
 	/**
 	 * The name of the default home directory within {@code user.home}.
@@ -59,7 +63,7 @@ public final class LayoutStorageLocations {
 	 */
 	public static final String USER_HOME_PROPERTY = "user.home";
 
-	private LayoutStorageLocations() {
+	private LocalLayoutStorageDirectory() {
 		throw new IllegalStateException("Utility class");
 	}
 
@@ -70,18 +74,30 @@ public final class LayoutStorageLocations {
 	 * <p>This is the home directory, followed by the namespace when one is
 	 * set.</p>
 	 *
-	 * @throws IllegalArgumentException when the namespace is not usable as a
-	 * layout identifier a user names, as
-	 * {@link LayoutIdentifiers#findUserLayoutProblem(String)} defines.
+	 * @throws IllegalArgumentException
+	 * 		when the namespace is not usable as a
+	 * 		layout identifier a usernames, as
+	 *        {@link LayoutIdentifiers#findUserLayoutProblem(String)} defines.
 	 */
 	public static Path resolveBentoFxHome() {
-		final String homeOverride = readSetting(HOME_DIRECTORY_PROPERTY, HOME_DIRECTORY_ENV_VARIABLE);
+		final String homeOverride = readSetting(
+				HOME_DIRECTORY_PROPERTY,
+				HOME_DIRECTORY_ENV_VARIABLE
+		);
 
 		final Path home = homeOverride != null
 				? Path.of(homeOverride)
-				: Path.of(System.getProperty(USER_HOME_PROPERTY), BENTOFX_DIRECTORY_NAME);
+				: Path.of(
+				System.getProperty(
+						USER_HOME_PROPERTY
+				),
+				BENTOFX_DIRECTORY_NAME
+		);
 
-		final String namespace = readSetting(NAMESPACE_PROPERTY, NAMESPACE_ENV_VARIABLE);
+		final String namespace = readSetting(
+				NAMESPACE_PROPERTY,
+				NAMESPACE_ENV_VARIABLE
+		);
 
 		final Path bentoFxHome = namespace != null && !namespace.isBlank()
 				? home.resolve(requireUsableNamespace(namespace))
@@ -91,17 +107,24 @@ public final class LayoutStorageLocations {
 	}
 
 	/**
-	 * {@return the value of {@code systemProperty}, or {@code environmentVariable}
-	 * when the property is not set, or {@code null} when neither is.}
+	 * {@return the value of {@code systemProperty}, or
+	 * {@code environmentVariable} when the property is not set, or
+	 * {@code null} when neither is.}
 	 *
-	 * @param systemProperty the system property to check first.
-	 * @param environmentVariable the environment variable to fall back to.
+	 * @param systemProperty
+	 * 		the system property to check first.
+	 * @param environmentVariable
+	 * 		the environment variable to fall back to.
 	 */
 	static @Nullable String readSetting(
 			final String systemProperty,
 			final String environmentVariable
 	) {
-		return readSetting(systemProperty, environmentVariable, System::getenv);
+		return readSetting(
+				systemProperty,
+				environmentVariable,
+				System::getenv
+		);
 	}
 
 	/**
@@ -109,9 +132,12 @@ public final class LayoutStorageLocations {
 	 * response for {@code environmentVariable} when the property is not set,
 	 * or {@code null} when neither is.}
 	 *
-	 * @param systemProperty the system property to check first.
-	 * @param environmentVariable the environment variable name to pass to {@code envLookup}.
-	 * @param envLookup the function that resolves environment variable names to values.
+	 * @param systemProperty
+	 * 		the system property to check first.
+	 * @param environmentVariable
+	 * 		the environment variable name to pass to {@code envLookup}.
+	 * @param envLookup
+	 * 		the function that resolves environment variable names to values.
 	 */
 	static @Nullable String readSetting(
 			final String systemProperty,
@@ -119,15 +145,16 @@ public final class LayoutStorageLocations {
 			final Function<String, @Nullable String> envLookup
 	) {
 		final String propertyValue = System.getProperty(systemProperty);
-		return propertyValue != null ? propertyValue : envLookup.apply(environmentVariable);
+		return propertyValue != null
+				? propertyValue
+				: envLookup.apply(environmentVariable);
 	}
 
 	/**
 	 * Sets {@value #HOME_DIRECTORY_PROPERTY}, a typed alternative to calling
 	 * {@link System#setProperty} directly.
 	 *
-	 * @param home the home directory, in place of
-	 * {@code <user.home>/.bentofx}.
+	 * @param home the home directory, in place of {@code <user.home>/.bentofx}.
 	 */
 	public static void configureHome(final Path home) {
 		System.setProperty(
@@ -140,28 +167,35 @@ public final class LayoutStorageLocations {
 	 * Sets {@value #NAMESPACE_PROPERTY}, a typed alternative to calling
 	 * {@link System#setProperty} directly.
 	 *
-	 * @param namespace the subdirectory of the home directory to keep this
-	 * application's data in.
+	 * @param namespace
+	 * 		the subdirectory of the home directory to keep this
+	 * 		application's data in.
+	 *
 	 * @throws IllegalArgumentException when {@code namespace} is not usable as
-	 * a layout identifier a user names, as
+	 * a user-named layout identifier, as
 	 * {@link LayoutIdentifiers#findUserLayoutProblem(String)} defines.
 	 */
 	public static void configureNamespace(final String namespace) {
 		System.setProperty(
 				NAMESPACE_PROPERTY,
-				requireUsableNamespace(Objects.requireNonNull(namespace, "namespace"))
+				requireUsableNamespace(
+						Objects.requireNonNull(namespace, "namespace")
+				)
 		);
 	}
 
 	/**
 	 * {@return {@code namespace}, unchanged, once it has been confirmed usable.}
 	 *
-	 * <p>A namespace must satisfy the same rules as a layout identifier a user
-	 * names.</p>
+	 * <p>A namespace must satisfy the same rules as a user-named
+	 * layout identifier.</p>
 	 *
-	 * @param namespace the value to check.
-	 * @throws IllegalArgumentException when {@code namespace} cannot name a
-	 * single directory.
+	 * @param namespace
+	 * 		the value to check.
+	 *
+	 * @throws IllegalArgumentException
+	 * 		when {@code namespace} cannot name a
+	 * 		single directory.
 	 */
 	private static String requireUsableNamespace(final String namespace) {
 		LayoutIdentifiers.findUserLayoutProblem(namespace).ifPresent(problem -> {

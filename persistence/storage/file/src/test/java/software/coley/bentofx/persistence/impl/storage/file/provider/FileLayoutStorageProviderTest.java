@@ -1,7 +1,7 @@
 package software.coley.bentofx.persistence.impl.storage.file.provider;
 
 import org.junit.jupiter.api.Test;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 import software.coley.bentofx.persistence.impl.storage.file.FileLayoutStorage;
 
 import java.io.File;
@@ -39,8 +39,8 @@ class FileLayoutStorageProviderTest {
 		assertThat(layoutFile((FileLayoutStorage) storage))
 				.describedAs("layoutFile((FileLayoutStorage) storage)")
 				.isEqualTo(new File(
-						System.getProperty(LayoutStorageLocations.USER_HOME_PROPERTY),
-						LayoutStorageLocations.BENTOFX_DIRECTORY_NAME + "/layouts/main-layout.json"
+						System.getProperty(LocalLayoutStorageDirectory.USER_HOME_PROPERTY),
+						LocalLayoutStorageDirectory.BENTOFX_DIRECTORY_NAME + "/layouts/main-layout.json"
 				));
 	}
 
@@ -56,8 +56,8 @@ class FileLayoutStorageProviderTest {
 		assertThat(layoutFile(storage))
 				.describedAs("layoutFile(storage)")
 				.isEqualTo(new File(
-						System.getProperty(LayoutStorageLocations.USER_HOME_PROPERTY),
-						LayoutStorageLocations.BENTOFX_DIRECTORY_NAME + "/layouts/main-layout.xml"
+						System.getProperty(LocalLayoutStorageDirectory.USER_HOME_PROPERTY),
+						LocalLayoutStorageDirectory.BENTOFX_DIRECTORY_NAME + "/layouts/main-layout.xml"
 				));
 	}
 

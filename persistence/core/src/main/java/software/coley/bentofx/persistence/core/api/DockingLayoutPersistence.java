@@ -1,28 +1,26 @@
 package software.coley.bentofx.persistence.core.api;
 
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
+import software.coley.bentofx.persistence.core.impl.provider.DefaultDockingLayoutPersistenceProvider;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.ServiceLoader;
 
 /**
- * Entry point to the persistence API: hands back the
- * {@link DockingLayoutPersistenceProvider} that creates {@link LayoutSaver} and
- * {@link LayoutRestorer} instances.
- *
- * <p>Start here. An application needs no other knowledge of how the
- * implementation is found or named:</p>
+ * Entry point to the persistence API, which supplies the
+ * {@link DockingLayoutPersistenceProvider} that creates {@link LayoutSaver}s
+ * and {@link LayoutRestorer}s.
  *
  * {@snippet lang = java:
  * final DockingLayoutPersistenceProvider persistence = getDockingLayoutPersistenceProvider();
  *}
  *
- * <p>Where a locally-backed implementation keeps its data - and how to give
- * this application its own directory so another BentoFX-based application on
- * the same machine does not share it - is controlled by
- * {@link LayoutStorageLocations}, either from code or from an environment
- * variable that needs no code at all. Configure that, if at all, before
- * calling {@link #getDockingLayoutPersistenceProvider()}.</p>
+ * <p>The directory that locally kept layouts are stored in is configured with
+ * {@link LocalLayoutStorageDirectory}, before a provider is obtained.</p>
  *
  * @author Phil Bryant
  */
@@ -62,5 +60,50 @@ public final class DockingLayoutPersistence {
 								"found. Add a persistence implementation to the " +
 								"module path or the class path."
 				));
+	}
+
+	/**
+	 * {@return a new {@link DockingLayoutPersistenceProvider} that selects its
+	 * codec and storage from the specified providers.}
+	 *
+	 * <p>Codec and storage providers registered as services are not used. Only
+	 * the specified providers are selected from, so they can be constructed
+	 * with whatever configuration they need.</p>
+	 *
+	 * @param layoutCodecProviders the {@link LayoutCodecProvider}s to select a
+	 * codec from.
+	 * @param layoutStorageProviders the {@link LayoutStorageProvider}s to select
+	 * a storage from.
+	 *
+	 * @throws NullPointerException if either list is {@code null} or holds a
+	 * {@code null} element.
+	 * @throws IllegalArgumentException if either list is empty.
+	 */
+	public static DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider(
+			final List<LayoutCodecProvider> layoutCodecProviders,
+			final List<LayoutStorageProvider> layoutStorageProviders
+	) {
+		requireNotEmpty(layoutCodecProviders, "layoutCodecProviders");
+		requireNotEmpty(layoutStorageProviders, "layoutStorageProviders");
+
+		return new DefaultDockingLayoutPersistenceProvider(
+				layoutCodecProviders,
+				layoutStorageProviders
+		);
+	}
+
+	/**
+	 * Checks that a list is neither {@code null} nor empty.
+	 *
+	 * @param list the list to check.
+	 * @param parameterName the name of the parameter the list was passed as.
+	 */
+	private static void requireNotEmpty(
+			final List<?> list,
+			final String parameterName
+	) {
+		if (Objects.requireNonNull(list, parameterName).isEmpty()) {
+			throw new IllegalArgumentException(parameterName + " must not be empty.");
+		}
 	}
 }

@@ -1,7 +1,7 @@
 package software.coley.bentofx.persistence.impl.storage.db.provider;
 
 import org.junit.jupiter.api.Test;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 
 import java.nio.file.Path;
 
@@ -50,10 +50,10 @@ class DatabaseLayoutStorageProviderTest {
 	@Test
 	void refusesAHomeDirectoryH2WouldMisreadAsSettings() {
 		final String previousHome =
-				System.getProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY);
+				System.getProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY);
 
 		try {
-			LayoutStorageLocations.configureHome(Path.of("layouts;INIT=nothing"));
+			LocalLayoutStorageDirectory.configureHome(Path.of("layouts;INIT=nothing"));
 			final DatabaseLayoutStorageProvider provider =
 					new DatabaseLayoutStorageProvider();
 
@@ -63,9 +63,9 @@ class DatabaseLayoutStorageProviderTest {
 					.hasMessageContaining(";");
 		} finally {
 			if (previousHome == null) {
-				System.clearProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY);
+				System.clearProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY);
 			} else {
-				System.setProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY, previousHome);
+				System.setProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY, previousHome);
 			}
 		}
 	}

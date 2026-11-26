@@ -10,7 +10,7 @@ import software.coley.bentofx.persistence.core.api.codec.LayoutCodec;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
 import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 import software.coley.bentofx.persistence.impl.codec.json.JsonLayoutCodec;
 import software.coley.bentofx.persistence.impl.codec.xml.XmlLayoutCodec;
 import software.coley.bentofx.persistence.impl.storage.file.provider.FileLayoutStorageProvider;
@@ -61,14 +61,14 @@ class FileLayoutConversionITP {
 	@BeforeEach
 	void redirectStorageToATemporaryDirectory() {
 		System.setProperty(
-				LayoutStorageLocations.HOME_DIRECTORY_PROPERTY,
+				LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY,
 				temporaryDirectory.toString()
 		);
 	}
 
 	@AfterEach
 	void stopRedirectingStorage() {
-		System.clearProperty(LayoutStorageLocations.HOME_DIRECTORY_PROPERTY);
+		System.clearProperty(LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY);
 	}
 
 	@ParameterizedTest

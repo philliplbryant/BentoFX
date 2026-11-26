@@ -5,7 +5,7 @@ import jakarta.persistence.Persistence;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 import software.coley.bentofx.persistence.impl.storage.db.DatabaseLayoutStorage;
 
 import java.nio.file.Path;
@@ -32,8 +32,8 @@ import java.util.Map;
  * and {@link LayoutStorageProvider} has no shutdown of its own to hook into.</p>
  *
  * <p>The database file location is determined by
- * {@link LayoutStorageLocations#HOME_DIRECTORY_PROPERTY} and
- * {@link LayoutStorageLocations#NAMESPACE_PROPERTY}.</p>
+ * {@link LocalLayoutStorageDirectory#HOME_DIRECTORY_PROPERTY} and
+ * {@link LocalLayoutStorageDirectory#NAMESPACE_PROPERTY}.</p>
  *
  * <p><b>Deployment surface.</b> Supported on the class path and on the module
  * path (JPMS). The module descriptor already declares the Jakarta Persistence,
@@ -148,7 +148,7 @@ public class DatabaseLayoutStorageProvider implements LayoutStorageProvider {
 	 * thread.</p>
 	 *
 	 * <p>The JDBC URL {@code META-INF/persistence.xml} declares is overridden
-	 * here with one built from {@link LayoutStorageLocations#resolveBentoFxHome()},
+	 * here with one built from {@link LocalLayoutStorageDirectory#resolveBentoFxHome()},
 	 * so the two properties it reads apply to this provider the same way they
 	 * apply to the file-backed one - the XML value is what a JPA tool sees if
 	 * it opens this persistence unit directly, not what this class actually
@@ -158,7 +158,7 @@ public class DatabaseLayoutStorageProvider implements LayoutStorageProvider {
 		// Resolved on every call, as the file-backed provider does, so a home
 		// changed after this provider was first used takes effect here too.
 		final Path databaseFile =
-				LayoutStorageLocations.resolveBentoFxHome().resolve(DATABASE_FILE_NAME);
+				LocalLayoutStorageDirectory.resolveBentoFxHome().resolve(DATABASE_FILE_NAME);
 
 		return entityManagerFactories.computeIfAbsent(
 				databaseFile,
@@ -185,7 +185,7 @@ public class DatabaseLayoutStorageProvider implements LayoutStorageProvider {
 					"The H2 layout database cannot be kept at '" + path + "': "
 							+ "H2 reads ';' in a database path as the start of its "
 							+ "settings. Choose a home directory without one ("
-							+ LayoutStorageLocations.HOME_DIRECTORY_PROPERTY + ")."
+							+ LocalLayoutStorageDirectory.HOME_DIRECTORY_PROPERTY + ")."
 			);
 		}
 

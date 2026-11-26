@@ -20,7 +20,7 @@
                    value="org.h2.Driver"/>
 
           <!-- DatabaseLayoutStorageProvider always overrides this value with one
-               built from LayoutStorageLocations.resolveBentoFxHome(), so this is
+               built from LocalLayoutStorageDirectory.resolveBentoFxHome(), so this is
                only what a JPA tool sees if it opens this persistence unit
                directly rather than through that provider. -->
          <property name="jakarta.persistence.jdbc.url"

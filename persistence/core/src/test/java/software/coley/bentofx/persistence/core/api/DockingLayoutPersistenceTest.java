@@ -1,16 +1,88 @@
 package software.coley.bentofx.persistence.core.api;
 
 import org.junit.jupiter.api.Test;
+import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
+import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultDockingLayoutPersistenceProvider;
+import software.coley.bentofx.persistence.testfixtures.provider.ConfigurableLayoutCodecProvider;
+import software.coley.bentofx.persistence.testfixtures.provider.InMemoryLayoutStorageProvider;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static software.coley.bentofx.persistence.core.api.DockingLayoutPersistence.getDockingLayoutPersistenceProvider;
+import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 
 class DockingLayoutPersistenceTest {
+
+	/**
+	 * No storage provider is registered on this module's test class path, so a
+	 * provider that still answers a storage question can only have used the
+	 * supplied one. The codec count shows the supplied codec was used too.
+	 */
+	@Test
+	void createdProviderSelectsFromTheSuppliedProviders() throws BentoStateException {
+		final ConfigurableLayoutCodecProvider codecProvider =
+				new ConfigurableLayoutCodecProvider("supplied-codec", true);
+
+		final DockingLayoutPersistenceProvider provider =
+				DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+						List.of(codecProvider),
+						List.of(new InMemoryLayoutStorageProvider())
+				);
+
+		assertThat(provider.isLayoutStored(getLayoutPersistenceProfile("named")))
+				.describedAs("whether the empty supplied storage holds a layout")
+				.isFalse();
+		assertThat(codecProvider.getCreatedCodecCount())
+				.describedAs("codecs created by the supplied codec provider")
+				.isEqualTo(1);
+	}
+
+	@Test
+	void createRejectsEmptyCodecProviders() {
+		final List<LayoutStorageProvider> storageProviders =
+				List.of(new InMemoryLayoutStorageProvider());
+
+		assertThatThrownBy(() -> DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+				List.of(),
+				storageProviders
+		))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessage("layoutCodecProviders must not be empty.");
+	}
+
+	@Test
+	void createRejectsEmptyStorageProviders() {
+		final List<LayoutCodecProvider> codecProviders =
+				List.of(new ConfigurableLayoutCodecProvider("codec", true));
+
+		assertThatThrownBy(() -> DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+				codecProviders,
+				List.of()
+		))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessage("layoutStorageProviders must not be empty.");
+	}
+
+	// Passing null to a non-null parameter is what this test checks.
+	@SuppressWarnings("NullAway")
+	@Test
+	void createRejectsNullProviders() {
+		final List<LayoutStorageProvider> storageProviders =
+				List.of(new InMemoryLayoutStorageProvider());
+
+		assertThatThrownBy(() -> DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+				null,
+				storageProviders
+		))
+				.isInstanceOf(NullPointerException.class)
+				.hasMessage("layoutCodecProviders");
+	}
 
 	/**
 	 * This module registers {@code DefaultDockingLayoutPersistenceProvider} for

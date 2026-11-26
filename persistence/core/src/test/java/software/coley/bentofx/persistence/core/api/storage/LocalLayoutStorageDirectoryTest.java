@@ -12,12 +12,12 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations.*;
+import static software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory.*;
 
 /**
  * Coverage for resolving where storage providers keep their data.
  *
- * <p>{@link LayoutStorageLocations#readSetting} is tested through its
+ * <p>{@link LocalLayoutStorageDirectory#readSetting} is tested through its
  * package-private seam that takes an environment-lookup function, so the
  * "falls back to the environment variable" branch exercises against a
  * caller-supplied map rather than the real process environment - which a JVM
@@ -26,7 +26,7 @@ import static software.coley.bentofx.persistence.core.api.storage.LayoutStorageL
  *
  * @author Phil Bryant
  */
-class LayoutStorageLocationsTest {
+class LocalLayoutStorageDirectoryTest {
 
 	private static final String NAMESPACE = "acme-widgets";
 
@@ -68,7 +68,7 @@ class LayoutStorageLocationsTest {
 
 	@Test
 	void resolvesUnderUserHomeByDefault() {
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() with neither property set")
 				.isEqualTo(
 						Path.of(
@@ -83,7 +83,7 @@ class LayoutStorageLocationsTest {
 	void homePropertyOverridesTheBaseDirectory(@TempDir final Path customHome) {
 		System.setProperty(HOME_DIRECTORY_PROPERTY, customHome.toString());
 
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() with the home property set")
 				.isEqualTo(customHome.toAbsolutePath().normalize());
 	}
@@ -92,7 +92,7 @@ class LayoutStorageLocationsTest {
 	void namespacePropertyAddsASubdirectoryOfTheDefaultBase() {
 		System.setProperty(NAMESPACE_PROPERTY, NAMESPACE);
 
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() with the namespace property set")
 				.isEqualTo(
 						Path.of(
@@ -109,7 +109,7 @@ class LayoutStorageLocationsTest {
 		System.setProperty(HOME_DIRECTORY_PROPERTY, customHome.toString());
 		System.setProperty(NAMESPACE_PROPERTY, NAMESPACE);
 
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() with both properties set")
 				.isEqualTo(
 						customHome.resolve(NAMESPACE)
@@ -122,7 +122,7 @@ class LayoutStorageLocationsTest {
 	void aBlankNamespacePropertyIsTreatedAsAbsent() {
 		System.setProperty(NAMESPACE_PROPERTY, "   ");
 
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() with a blank namespace property")
 				.isEqualTo(
 						Path.of(
@@ -138,7 +138,7 @@ class LayoutStorageLocationsTest {
 	void aNamespacePropertyContainingASeparatorIsRejected() {
 		System.setProperty(NAMESPACE_PROPERTY, "nested/namespace");
 
-		assertThatThrownBy(LayoutStorageLocations::resolveBentoFxHome)
+		assertThatThrownBy(LocalLayoutStorageDirectory::resolveBentoFxHome)
 				.describedAs("resolveBentoFxHome() with a namespace containing a separator")
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining(NAMESPACE_PROPERTY)
@@ -147,24 +147,24 @@ class LayoutStorageLocationsTest {
 
 	@Test
 	void configureHomeSetsThePropertyResolveBentoFxHomeReads(@TempDir final Path customHome) {
-		LayoutStorageLocations.configureHome(customHome);
+		LocalLayoutStorageDirectory.configureHome(customHome);
 
 		assertThat(System.getProperty(HOME_DIRECTORY_PROPERTY))
 				.describedAs("home property after configureHome")
 				.isEqualTo(customHome.toString());
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() after configureHome")
 				.isEqualTo(customHome.toAbsolutePath().normalize());
 	}
 
 	@Test
 	void configureNamespaceSetsThePropertyResolveBentoFxHomeReads() {
-		LayoutStorageLocations.configureNamespace(NAMESPACE);
+		LocalLayoutStorageDirectory.configureNamespace(NAMESPACE);
 
 		assertThat(System.getProperty(NAMESPACE_PROPERTY))
 				.describedAs("namespace property after configureNamespace")
 				.isEqualTo(NAMESPACE);
-		assertThat(LayoutStorageLocations.resolveBentoFxHome())
+		assertThat(LocalLayoutStorageDirectory.resolveBentoFxHome())
 				.describedAs("resolveBentoFxHome() after configureNamespace")
 				.isEqualTo(
 						Path.of(
@@ -179,7 +179,7 @@ class LayoutStorageLocationsTest {
 
 	@Test
 	void configureNamespaceRejectsAnUnusableValueImmediately() {
-		assertThatThrownBy(() -> LayoutStorageLocations.configureNamespace("nested/namespace"))
+		assertThatThrownBy(() -> LocalLayoutStorageDirectory.configureNamespace("nested/namespace"))
 				.describedAs("configureNamespace with a separator")
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining(NAMESPACE_PROPERTY);
@@ -191,7 +191,7 @@ class LayoutStorageLocationsTest {
 
 	@Test
 	void configureNamespaceRejectsABlankValue() {
-		assertThatThrownBy(() -> LayoutStorageLocations.configureNamespace(""))
+		assertThatThrownBy(() -> LocalLayoutStorageDirectory.configureNamespace(""))
 				.describedAs("configureNamespace with a blank value")
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining(NAMESPACE_PROPERTY);
@@ -202,12 +202,12 @@ class LayoutStorageLocationsTest {
 	// non-null; that's what we're testing.
 	@SuppressWarnings("NullAway")
 	void configureHomeAndConfigureNamespaceRejectNull() {
-		assertThatThrownBy(() -> LayoutStorageLocations.configureHome(null))
+		assertThatThrownBy(() -> LocalLayoutStorageDirectory.configureHome(null))
 				.describedAs("configureHome(null)")
 				.isInstanceOf(NullPointerException.class)
 				.hasMessage("home");
 
-		assertThatThrownBy(() -> LayoutStorageLocations.configureNamespace(null))
+		assertThatThrownBy(() -> LocalLayoutStorageDirectory.configureNamespace(null))
 				.describedAs("configureNamespace(null)")
 				.isInstanceOf(NullPointerException.class)
 				.hasMessage("namespace");
@@ -219,7 +219,7 @@ class LayoutStorageLocationsTest {
 		System.clearProperty(UNSET_TEST_PROPERTY);
 
 		assertThat(
-				LayoutStorageLocations.readSetting(
+				LocalLayoutStorageDirectory.readSetting(
 						UNSET_TEST_PROPERTY,
 						TEST_ENV_VARIABLE,
 						fakeEnv::get
@@ -235,7 +235,7 @@ class LayoutStorageLocationsTest {
 		System.setProperty(UNSET_TEST_PROPERTY, "property-wins");
 		try {
 			assertThat(
-					LayoutStorageLocations.readSetting(
+					LocalLayoutStorageDirectory.readSetting(
 							UNSET_TEST_PROPERTY,
 							TEST_ENV_VARIABLE,
 							fakeEnv::get
@@ -252,7 +252,7 @@ class LayoutStorageLocationsTest {
 	void readSettingReturnsNullWhenNeitherIsSet() {
 		System.clearProperty(UNSET_TEST_PROPERTY);
 
-		assertThat(LayoutStorageLocations.readSetting(
+		assertThat(LocalLayoutStorageDirectory.readSetting(
 				UNSET_TEST_PROPERTY,
 				"BENTOFX_TEST_ENV_DOES_NOT_EXIST_XYZ123"
 		))
@@ -267,8 +267,8 @@ class LayoutStorageLocationsTest {
 	 */
 	@Test
 	void utilityClassConstructorThrowsIllegalStateException() throws Exception {
-		final Constructor<LayoutStorageLocations> constructor =
-				LayoutStorageLocations.class.getDeclaredConstructor();
+		final Constructor<LocalLayoutStorageDirectory> constructor =
+				LocalLayoutStorageDirectory.class.getDeclaredConstructor();
 		constructor.setAccessible(true);
 
 		assertThatThrownBy(constructor::newInstance)

@@ -1,7 +1,7 @@
 package software.coley.bentofx.demo.persistence;
 
 import javafx.application.Application;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 
 import java.io.InputStream;
 import java.util.logging.LogManager;
@@ -19,7 +19,7 @@ public class Runner {
 
 	/**
 	 * This demo's own subdirectory of the resolved BentoFX home - see
-	 * {@link LayoutStorageLocations#configureNamespace}. Set here mainly to
+	 * {@link LocalLayoutStorageDirectory#configureNamespace}. Set here mainly to
 	 * demonstrate the mechanism; a real application would pick something
 	 * that identifies itself, such as its own application ID.
 	 */
@@ -59,8 +59,8 @@ public class Runner {
 		// before Application.launch(...) below, not from inside BoxApp
 		// itself. An application can reach the same setting with no code at
 		// all, through the BENTOFX_PERSISTENCE_NAMESPACE environment
-		// variable - see LayoutStorageLocations.
-		LayoutStorageLocations.configureNamespace(PERSISTENCE_NAMESPACE);
+		// variable - see LocalLayoutStorageDirectory.
+		LocalLayoutStorageDirectory.configureNamespace(PERSISTENCE_NAMESPACE);
 
 		// Launch the application
 		Application.launch(BoxApp.class, args);

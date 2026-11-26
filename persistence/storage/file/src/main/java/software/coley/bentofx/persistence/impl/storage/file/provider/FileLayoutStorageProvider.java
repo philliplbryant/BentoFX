@@ -3,7 +3,7 @@ package software.coley.bentofx.persistence.impl.storage.file.provider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
 import software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers;
 import software.coley.bentofx.persistence.core.api.storage.LayoutStorage;
-import software.coley.bentofx.persistence.core.api.storage.LayoutStorageLocations;
+import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 import software.coley.bentofx.persistence.impl.storage.file.FileLayoutStorage;
 
 import java.io.File;
@@ -22,8 +22,8 @@ import static java.util.Objects.requireNonNull;
  * Bento layouts to a file.
  *
  * <p>Where those files are kept is controlled by
- * {@link LayoutStorageLocations#HOME_DIRECTORY_PROPERTY} and
- * {@link LayoutStorageLocations#NAMESPACE_PROPERTY}.</p>
+ * {@link LocalLayoutStorageDirectory#HOME_DIRECTORY_PROPERTY} and
+ * {@link LocalLayoutStorageDirectory#NAMESPACE_PROPERTY}.</p>
  *
  * <p><b>On-disk layout.</b> {@code FileLayoutStorageProvider} keeps layouts
  * under {@code <home>/.bentofx[/<namespace>]/layouts/}, named
@@ -37,7 +37,7 @@ import static java.util.Objects.requireNonNull;
  * point: enumerate under the old codec, re-save under the new one, delete
  * the originals.</p>
  *
- * <p>See {@link LayoutStorageLocations} for how {@code <home>} and
+ * <p>See {@link LocalLayoutStorageDirectory} for how {@code <home>} and
  * {@code <namespace>} are resolved - the {@code <namespace>} subdirectory is
  * the mechanism for keeping multiple BentoFX-based applications on the same
  * machine from sharing one layouts directory. Groups are layout-level
@@ -162,16 +162,16 @@ public class FileLayoutStorageProvider implements LayoutStorageProvider {
 	/**
 	 * {@return the absolute, normalized directory layouts are kept in.}
 	 *
-	 * <p>Resolved fresh from {@link LayoutStorageLocations#resolveBentoFxHome()}
+	 * <p>Resolved fresh from {@link LocalLayoutStorageDirectory#resolveBentoFxHome()}
 	 * on every call rather than cached, so that redirecting it - which is
 	 * otherwise unobservable from outside this class - takes effect
 	 * immediately rather than only for whichever caller happens to run before
-	 * this class is first loaded. See {@link LayoutStorageLocations} for how
+	 * this class is first loaded. See {@link LocalLayoutStorageDirectory} for how
 	 * to point this at a different directory, or namespace it so more than
 	 * one application's layouts do not share this one.</p>
 	 */
 	private static Path getLayoutDirectory() {
-		return LayoutStorageLocations.resolveBentoFxHome()
+		return LocalLayoutStorageDirectory.resolveBentoFxHome()
 				.resolve(LAYOUTS_DIRECTORY_NAME)
 				.normalize();
 	}
