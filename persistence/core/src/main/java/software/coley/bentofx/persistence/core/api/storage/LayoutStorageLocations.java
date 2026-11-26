@@ -7,77 +7,55 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * Where a {@link LayoutStorage} implementation that keeps its data on this
- * machine - rather than, say, a remote database - should put it by default.
+ * The default directory for the data that {@link LayoutStorage}
+ * implementations keep on this machine.
  *
- * <p>Every storage provider included with this framework is discovered by
- * {@code ServiceLoader}, which requires a public no-arg constructor or a
- * public static {@code provider()} factory: neither can take a caller's
- * configuration as an argument. This class is the alternative - ambient state
- * a provider reads for itself, the same way it already reads {@code user.home} -
- * so an application can still choose where its data goes and, when more than
- * one BentoFX-based application runs on the same machine, give each one a
- * directory of its own rather than have them overwrite each other's layouts
- * under one shared default.</p>
+ * <p>The directory is {@code <user.home>/.bentofx} unless a home directory is
+ * configured. A namespace can also be configured, which is a subdirectory that
+ * keeps one application's data apart from another's.</p>
  *
- * <p>Each setting can be given either as a system property or as an
- * environment variable, checked in that order - a system property always wins
- * over an environment variable of the same name. An environment variable
- * needs no application code at all: set it before the process starts and this
- * class picks it up the first time a storage provider asks. Both are read
- * fresh on every call rather than cached, so that setting a property -
- * directly with {@link System#setProperty}, with a {@code -D} JVM flag, or
- * through {@link #configureHome} and {@link #configureNamespace} - takes
- * effect immediately as long as it happens before the first save, restore, or
- * catalog call. Calling either after a storage provider has already been used
- * has no effect on what that provider already opened.</p>
+ * <p>Each setting can be given as a system property or as an environment
+ * variable, and a system property takes precedence. Both are read on every
+ * call, so a setting applies to storage opened after it is made, and not to
+ * storage already open.</p>
  *
  * @author Phil Bryant
  */
 public final class LayoutStorageLocations {
 
 	/**
-	 * System property overriding the directory this framework's data lives
-	 * under. Unset by default, in which case {@value #HOME_DIRECTORY_ENV_VARIABLE}
-	 * is checked next, and if that is unset too, {@code user.home} plus
-	 * {@value #BENTOFX_DIRECTORY_NAME} is used instead.
+	 * System property naming the home directory. When it is not set,
+	 * {@value #HOME_DIRECTORY_ENV_VARIABLE} is used, and when neither is set,
+	 * the home directory is {@code <user.home>/.bentofx}.
 	 */
 	public static final String HOME_DIRECTORY_PROPERTY = "bentofx.persistence.home";
 
 	/**
-	 * Environment variable checked when {@value #HOME_DIRECTORY_PROPERTY} is
-	 * not set. Needs no application code: set it before launching the
-	 * process.
+	 * Environment variable naming the home directory, used when
+	 * {@value #HOME_DIRECTORY_PROPERTY} is not set.
 	 */
 	public static final String HOME_DIRECTORY_ENV_VARIABLE = "BENTOFX_PERSISTENCE_HOME";
 
 	/**
-	 * System property naming a subdirectory of the resolved home that this
-	 * application's data lives under, distinguishing it from another
-	 * BentoFX-based application's data. Unset by default, in which case
-	 * {@value #NAMESPACE_ENV_VARIABLE} is checked next, and if that is unset
-	 * too, nothing is inserted and every application shares one directory.
+	 * System property naming the namespace, a subdirectory of the home
+	 * directory. When it is not set, {@value #NAMESPACE_ENV_VARIABLE} is used,
+	 * and when neither is set, data is kept directly in the home directory.
 	 */
 	public static final String NAMESPACE_PROPERTY = "bentofx.persistence.namespace";
 
 	/**
-	 * Environment variable checked when {@value #NAMESPACE_PROPERTY} is not
-	 * set. Needs no application code: set it before launching the process.
+	 * Environment variable naming the namespace, used when
+	 * {@value #NAMESPACE_PROPERTY} is not set.
 	 */
 	public static final String NAMESPACE_ENV_VARIABLE = "BENTOFX_PERSISTENCE_NAMESPACE";
 
 	/**
-	 * The directory name this framework's data lives under, below the
-	 * resolved base directory. Public so that anything needing to describe or
-	 * locate that directory - a test, a diagnostic, an uninstaller - has one
-	 * place to read it from rather than repeating the literal.
+	 * The name of the default home directory within {@code user.home}.
 	 */
 	public static final String BENTOFX_DIRECTORY_NAME = ".bentofx";
 
 	/**
-	 * The JDK system property this class resolves the default base directory
-	 * from. Public for the same reason as {@link #BENTOFX_DIRECTORY_NAME}:
-	 * one place to read the name from instead of repeating the literal.
+	 * The system property the default home directory is resolved from.
 	 */
 	public static final String USER_HOME_PROPERTY = "user.home";
 
@@ -86,18 +64,15 @@ public final class LayoutStorageLocations {
 	}
 
 	/**
-	 * {@return the absolute, normalized directory this framework's storage
-	 * providers should keep their data under.}
+	 * {@return the absolute, normalized directory that locally kept layout data
+	 * should be stored in.}
 	 *
-	 * <p>{@code <user.home>/.bentofx}, unless {@value #HOME_DIRECTORY_PROPERTY}
-	 * (or {@value #HOME_DIRECTORY_ENV_VARIABLE}) overrides the base directory
-	 * and/or {@value #NAMESPACE_PROPERTY} (or {@value #NAMESPACE_ENV_VARIABLE})
-	 * names a subdirectory of it.</p>
+	 * <p>This is the home directory, followed by the namespace when one is
+	 * set.</p>
 	 *
-	 * @throws IllegalArgumentException when the resolved namespace setting
-	 * cannot name a single directory - see
-	 * {@link LayoutIdentifiers#findUserLayoutProblem(String)} for the exact
-	 * rule.
+	 * @throws IllegalArgumentException when the namespace is not usable as a
+	 * layout identifier a user names, as
+	 * {@link LayoutIdentifiers#findUserLayoutProblem(String)} defines.
 	 */
 	public static Path resolveBentoFxHome() {
 		final String homeOverride = readSetting(HOME_DIRECTORY_PROPERTY, HOME_DIRECTORY_ENV_VARIABLE);
@@ -134,11 +109,6 @@ public final class LayoutStorageLocations {
 	 * response for {@code environmentVariable} when the property is not set,
 	 * or {@code null} when neither is.}
 	 *
-	 * <p>Package-private seam: tests pass a map-backed {@code envLookup} to
-	 * exercise the fallback branch deterministically on every platform,
-	 * without touching the real process environment - which a JVM cannot
-	 * change once it is already running.</p>
-	 *
 	 * @param systemProperty the system property to check first.
 	 * @param environmentVariable the environment variable name to pass to {@code envLookup}.
 	 * @param envLookup the function that resolves environment variable names to values.
@@ -156,8 +126,8 @@ public final class LayoutStorageLocations {
 	 * Sets {@value #HOME_DIRECTORY_PROPERTY}, a typed alternative to calling
 	 * {@link System#setProperty} directly.
 	 *
-	 * @param home the directory this framework's storage providers should
-	 * keep their data under, in place of {@code <user.home>/.bentofx}.
+	 * @param home the home directory, in place of
+	 * {@code <user.home>/.bentofx}.
 	 */
 	public static void configureHome(final Path home) {
 		System.setProperty(
@@ -170,12 +140,11 @@ public final class LayoutStorageLocations {
 	 * Sets {@value #NAMESPACE_PROPERTY}, a typed alternative to calling
 	 * {@link System#setProperty} directly.
 	 *
-	 * @param namespace the subdirectory of the resolved home this
-	 * application's data should live under.
-	 * @throws IllegalArgumentException when {@code namespace} cannot name a
-	 * single directory - see
-	 * {@link LayoutIdentifiers#findUserLayoutProblem(String)} for the exact
-	 * rule.
+	 * @param namespace the subdirectory of the home directory to keep this
+	 * application's data in.
+	 * @throws IllegalArgumentException when {@code namespace} is not usable as
+	 * a layout identifier a user names, as
+	 * {@link LayoutIdentifiers#findUserLayoutProblem(String)} defines.
 	 */
 	public static void configureNamespace(final String namespace) {
 		System.setProperty(
@@ -187,10 +156,8 @@ public final class LayoutStorageLocations {
 	/**
 	 * {@return {@code namespace}, unchanged, once it has been confirmed usable.}
 	 *
-	 * <p>Reuses {@link LayoutIdentifiers#findUserLayoutProblem(String)} rather
-	 * than a namespace-specific check: a namespace becomes a single path
-	 * component exactly the way a layout identifier does, so the same rule
-	 * applies.</p>
+	 * <p>A namespace must satisfy the same rules as a layout identifier a user
+	 * names.</p>
 	 *
 	 * @param namespace the value to check.
 	 * @throws IllegalArgumentException when {@code namespace} cannot name a

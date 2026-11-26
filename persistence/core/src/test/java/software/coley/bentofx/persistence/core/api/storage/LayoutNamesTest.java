@@ -24,34 +24,34 @@ class LayoutNamesTest {
 
 	@Test
 	void derivesAnIdentifierFromWhatAUserWouldType() {
-		assertThat(LayoutNames.toIdentifier("Multi-Monitor"))
+		assertThat(LayoutNames.getIdentifier("Multi-Monitor"))
 				.describedAs("a hyphenated name")
 				.isEqualTo("multi-monitor");
 
-		assertThat(LayoutNames.toIdentifier("Compact"))
+		assertThat(LayoutNames.getIdentifier("Compact"))
 				.describedAs("a one-word name")
 				.isEqualTo("compact");
 
-		assertThat(LayoutNames.toIdentifier("Wide Editor 2"))
+		assertThat(LayoutNames.getIdentifier("Wide Editor 2"))
 				.describedAs("a name with spaces and a digit")
 				.isEqualTo("wide-editor-2");
 
-		assertThat(LayoutNames.toIdentifier("  Debugging  "))
+		assertThat(LayoutNames.getIdentifier("  Debugging  "))
 				.describedAs("a name padded with spaces")
 				.isEqualTo("debugging");
 
-		assertThat(LayoutNames.toIdentifier("Wide   Editor"))
+		assertThat(LayoutNames.getIdentifier("Wide   Editor"))
 				.describedAs("a run of separators between words")
 				.isEqualTo("wide-editor");
 	}
 
 	@Test
 	void reducesANameWithNothingUsableInItToNothing() {
-		assertThat(LayoutNames.toIdentifier("!!!"))
+		assertThat(LayoutNames.getIdentifier("!!!"))
 				.describedAs("a name of punctuation only")
 				.isEmpty();
 
-		assertThat(LayoutNames.toIdentifier("   "))
+		assertThat(LayoutNames.getIdentifier("   "))
 				.describedAs("a name of spaces only")
 				.isEmpty();
 	}
@@ -63,7 +63,7 @@ class LayoutNamesTest {
 		final String longName = "a".repeat(MAX_LAYOUT_IDENTIFIER_LENGTH - 1)
 				+ "!!!!!!!!!!" + "b".repeat(20);
 
-		final String layoutIdentifier = LayoutNames.toIdentifier(longName);
+		final String layoutIdentifier = LayoutNames.getIdentifier(longName);
 
 		assertThat(layoutIdentifier)
 				.describedAs("identifier derived from an over-long name")
@@ -114,7 +114,7 @@ class LayoutNamesTest {
 		for (final String displayName : displayNames) {
 			final Optional<Rule> rule = LayoutIdentifiers
 					.findUserLayoutProblem(
-							LayoutNames.toIdentifier(displayName)
+							LayoutNames.getIdentifier(displayName)
 					)
 					.map(LayoutIdentifierProblem::rule);
 
@@ -158,7 +158,7 @@ class LayoutNamesTest {
 			final String displayName
 	) {
 		return LayoutIdentifiers
-				.findUserLayoutProblem(LayoutNames.toIdentifier(displayName))
+				.findUserLayoutProblem(LayoutNames.getIdentifier(displayName))
 				.map(LayoutIdentifierProblem::rule);
 	}
 

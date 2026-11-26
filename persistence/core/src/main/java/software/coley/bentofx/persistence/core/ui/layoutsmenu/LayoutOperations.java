@@ -149,7 +149,7 @@ class LayoutOperations {
 		}
 
 		final String layoutIdentifier =
-				LayoutNames.toIdentifier(displayName.get());
+				LayoutNames.getIdentifier(displayName.get());
 
 		// The name a user types is not an identifier, and deriving one is this
 		// menu's step rather than the framework's. What the framework does is
@@ -467,7 +467,7 @@ class LayoutOperations {
 	 * {@return why a name a user typed cannot address a layout.}
 	 *
 	 * <p>Only the three rules below can be broken by an identifier that came
-	 * out of {@link LayoutNames#toIdentifier(String)}, which keeps nothing but
+	 * out of {@link LayoutNames#getIdentifier(String)}, which keeps nothing but
 	 * letters and digits; the rest are about characters that cannot survive it.
 	 * The framework's sentence is still the default arm, because a rule added
 	 * later would otherwise arrive here as nothing.</p>

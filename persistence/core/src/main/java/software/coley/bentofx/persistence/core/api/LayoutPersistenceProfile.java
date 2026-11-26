@@ -38,7 +38,7 @@ public record LayoutPersistenceProfile(
 	 * <p>Validates the fields that a programmer sets, so that a profile which
 	 * could not be saved is refused where it was built rather than at the save
 	 * that needed it. The {@code layoutIdentifier} must satisfy
-	 * {@link LayoutIdentifiers#requireValidLayoutIdentifier}, and the
+	 * {@link LayoutIdentifiers#requireValid}, and the
 	 * provider-selector fields {@code codecIdentifier} and {@code
 	 * storageIdentifier} may be {@code null} but not blank, because {@code null}
 	 * means "framework selects one" and a blank string names no provider.</p>
@@ -49,7 +49,7 @@ public record LayoutPersistenceProfile(
 	 * {@code LayoutGroups.mergeGroupNames} drops blank group names).</p>
 	 */
 	public LayoutPersistenceProfile {
-		LayoutIdentifiers.requireValidLayoutIdentifier(layoutIdentifier);
+		LayoutIdentifiers.requireValid(layoutIdentifier);
 		requireNullOrNonBlank(codecIdentifier, "codecIdentifier");
 		requireNullOrNonBlank(storageIdentifier, "storageIdentifier");
 	}

@@ -12,72 +12,46 @@ import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifi
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifierProblem.Rule.*;
 
 /**
- * The rule for the two identifiers that name a stored docking layout, in one
- * place because a pair has to satisfy every {@link LayoutStorage}
- * implementation at once.
+ * The rules for the two identifiers that name a stored docking layout, and the
+ * layout identifiers this framework reserves.
  *
- * <p>A layout is addressed by a layout identifier and a codec identifier.
- * Database-backed storage keeps them in two columns; file-backed storage joins
- * them into one file name. A pair that suits one and not the other is not a
- * usable pair, so the rule here is the intersection: what a column will hold,
- * and what a filesystem will accept as a single path component.</p>
- *
- * <p>Providers apply this where the application's strings arrive, so that a
- * layout which cannot be stored is refused at the call that named it rather than
- * at the save that needed it.</p>
- *
- * <p>The naming rules below are Windows' by origin, and deliberately applied
- * everywhere. A POSIX filesystem reserves no names at all and forbids only
- * {@code /} and a zero byte, so a rule wide enough for Windows is wide enough for
- * Linux and macOS - while a rule that only held on the platform it was written on
- * would let an application name a layout it cannot restore on the next machine
- * it runs on.</p>
+ * <p>A stored layout is named by a layout identifier together with a codec
+ * identifier. A usable pair can be stored by every {@link LayoutStorage}
+ * implementation, so the rules are those of a single file name, applied on
+ * every platform.</p>
  *
  * @author Phil Bryant
- * @see <a href="https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file">
- * Naming Files, Paths, and Namespaces</a>, which is where the reserved names and
- * characters come from.
  */
 public final class LayoutIdentifiers {
 
 	/**
 	 * The most characters the two identifiers may take together, counting the
 	 * separator between them.
-	 *
-	 * <p>File-backed storage joins the pair into one path component, and every
-	 * mainstream filesystem stops at 255 characters per component. That is the
-	 * tightest ceiling any implementation imposes, so it is the one they all
-	 * publish - a database column wide enough for this is wide enough.</p>
 	 */
 	public static final int MAX_JOINED_LENGTH = 255;
 
 	/**
-	 * The layout an application saves to while it runs and restores when it
-	 * starts.
+	 * The identifier of the session layout, the layout that follows the
+	 * session.
 	 *
-	 * <p>Reserved, not invalid. Every operation accepts it, because saving to
-	 * it, restoring it and deleting it are all things an application
-	 * legitimately does; what is reserved is a user's freedom to take the name
-	 * for a layout of their own. See {@link #isReserved(String)}.</p>
+	 * <p>Reserved, not invalid. Every operation accepts it, but a layout a user
+	 * names cannot use it. See {@link #isReserved(String)}.</p>
 	 */
 	public static final String SESSION_LAYOUT_IDENTIFIER = "session";
 
 	/**
-	 * The entry that records which groups exist.
+	 * The identifier of the entry that records which groups exist.
 	 */
 	public static final String GROUP_CATALOG_LAYOUT_IDENTIFIER = "groups";
 
 	/**
-	 * The entry that records which named layout is active, so an application
-	 * can show it selected again after a restart even though it restores the
-	 * session layout rather than the named one directly.
+	 * The identifier of the entry that records which named layout is active.
 	 */
 	public static final String ACTIVE_LAYOUT_IDENTIFIER = "activeLayout";
 
 	/**
-	 * The entry that records how the default layout was arranged when it was
-	 * last applied, so an application can tell whether what is showing is
-	 * still the default layout, including after a restart.
+	 * The identifier of the entry that records the default layout's
+	 * arrangement as it was last applied.
 	 */
 	public static final String DEFAULT_LAYOUT_IDENTIFIER = "defaultLayout";
 
@@ -95,29 +69,52 @@ public final class LayoutIdentifiers {
 	);
 
 	/**
-	 * Names that Windows resolves to a device rather than to a file, whichever
-	 * directory they are used in. Matched against the identifier and against what
-	 * precedes its first {@code .}, because {@code NUL.txt} and {@code NUL.tar.gz}
-	 * are both the device.
+	 * Names that resolve to a device rather than to a file, whichever directory
+	 * they are used in. Matched against the identifier and against what
+	 * precedes its first {@code .}, because {@code NUL.txt} and
+	 * {@code NUL.tar.gz} are both the device.
 	 *
-	 * <p>The superscript forms are reserved as well: Windows reads the ISO/IEC
-	 * 8859-1 superscript digits as digits, so {@code COM} followed by a superscript
-	 * one is a device too. They are written as escapes to keep this source ASCII,
-	 * because a literal mangled by a source encoding would silently stop
-	 * matching.</p>
+	 * <p>The superscript forms are reserved as well. Windows reads the ISO/IEC
+	 * 8859-1 superscript digits as digits, so {@code COM} followed by a
+	 * superscript one is a device too. They are written as escapes to keep this
+	 * source ASCII, because a literal mangled by a source encoding would
+	 * silently stop matching.</p>
 	 */
 	private static final Set<String> RESERVED_DEVICE_NAMES = Set.of(
-			"CON", "PRN", "AUX", "NUL",
-			"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-			"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
-			"COM\u00B9", "COM\u00B2", "COM\u00B3",
-			"LPT\u00B9", "LPT\u00B2", "LPT\u00B3"
+			"CON",
+			"PRN",
+			"AUX",
+			"NUL",
+			"COM1",
+			"COM2",
+			"COM3",
+			"COM4",
+			"COM5",
+			"COM6",
+			"COM7",
+			"COM8",
+			"COM9",
+			"LPT1",
+			"LPT2",
+			"LPT3",
+			"LPT4",
+			"LPT5",
+			"LPT6",
+			"LPT7",
+			"LPT8",
+			"LPT9",
+			"COM¹",
+			"COM²",
+			"COM³",
+			"LPT¹",
+			"LPT²",
+			"LPT³"
 	);
 
 	/**
 	 * Characters no file name may contain. {@code /} and {@code \} are handled
-	 * separately, so that a name containing one is reported as a path rather than
-	 * as a bad character.
+	 * separately, so that a name containing one is reported as a path rather
+	 * than as a bad character.
 	 */
 	private static final String FORBIDDEN_CHARACTERS = "<>:\"|?*";
 
@@ -128,13 +125,8 @@ public final class LayoutIdentifiers {
 	}
 
 	/**
-	 * {@return {@code true} when the identifier is one this framework has taken
-	 * for itself; otherwise, {@code false}.}
-	 *
-	 * <p>Reserved identifiers are worth leaving out of a menu of layouts a user
-	 * may restore. However, {@code getStoredLayoutIdentifiers} reports them
-	 * like any other, because a catalog that hid a stored layout would
-	 * misreport what the destination holds.</p>
+	 * {@return {@code true} when the identifier is one this framework reserves,
+	 * otherwise {@code false}.}
 	 *
 	 * @param layoutIdentifier the identifier to test. Compared without regard
 	 * to case.
@@ -148,67 +140,59 @@ public final class LayoutIdentifiers {
 	}
 
 	/**
-	 * Accepts a pair of identifiers that every storage implementation can use,
-	 * and rejects the rest.
+	 * Checks that a pair of identifiers is usable.
 	 *
-	 * <p>The codec identifier may carry a leading {@code .}, since that is how
-	 * an extension is often written and file-backed storage strips it.</p>
+	 * <p>Reserved identifiers are usable. {@link #findLayoutIdentifierProblem(String, String)}
+	 * reports the same problems without throwing.</p>
 	 *
-	 * @param layoutIdentifier identifies the layout. Additionally may not be a
-	 * name reserved for a device, because file-backed storage makes it the
-	 * beginning of a file name.
+	 * @param layoutIdentifier identifies the layout.
 	 * @param codecIdentifier identifies the codec whose output is stored.
 	 * @throws NullPointerException if either identifier is {@code null}, naming
 	 * the one that was missing.
-	 * @throws IllegalArgumentException if either identifier is blank, contains a
-	 * path separator, names a directory, holds a character no file name may hold
-	 * ({@code < > : " | ? *} or a control character), ends with a space or a
-	 * period, or if the two together exceed {@link #MAX_JOINED_LENGTH}.
+	 * @throws IllegalArgumentException if either identifier is blank, contains
+	 * a path separator, is {@code .} or {@code ..}, holds one of
+	 * {@code < > : " | ? *} or a control character, or ends with a space or a
+	 * period, if the layout identifier is a device name, or if the two together
+	 * exceed {@link #MAX_JOINED_LENGTH}.
 	 */
 	public static void requireValid(
 			final @Nullable String layoutIdentifier,
 			final @Nullable String codecIdentifier
 	) {
 		// 'throw' at the call site rather than inside 'ifPresent', so that null
-		// analysis (Sonar's S2259) can see that neither identifier is null after
-		// this returns.
+		// analysis (Sonar's S2259) can see that neither identifier is null
+		// after this returns.
 		final Optional<LayoutIdentifierProblem> problem =
-				findProblem(layoutIdentifier, codecIdentifier);
+				findLayoutIdentifierProblem(layoutIdentifier, codecIdentifier);
 
 		if (problem.isPresent()) {
-			throw toException(problem.get());
+			throw getException(problem.get());
 		}
 	}
 
 	/**
-	 * Accepts a layout identifier that every storage implementation can use, and
-	 * rejects the rest.
+	 * Checks that a layout identifier is usable.
 	 *
-	 * <p>Does not check whether the identifier is one this framework reserves,
-	 * because reserved identifiers are legitimate for the layouts this framework
-	 * writes itself. The {@link #findUserLayoutProblem(String)} overload adds the
-	 * reserved check for user-chosen identifiers.</p>
+	 * <p>This applies every rule {@link #requireValid} applies to the layout
+	 * identifier, except the joined length, which needs a codec identifier.
+	 * Reserved identifiers are usable. {@link #findLayoutIdentifierProblem(String)} reports the
+	 * same problems without throwing.</p>
 	 *
-	 * <p>Does not check joined length, because that rule needs the codec
-	 * identifier the layout will pair with; storage implementations check it as
-	 * the pair arrives via {@link #requireValid}.</p>
-	 *
-	 * @param layoutIdentifier identifies the layout. Additionally may not be a
-	 * name reserved for a device, because file-backed storage makes it the
-	 * beginning of a file name.
+	 * @param layoutIdentifier identifies the layout.
 	 * @throws NullPointerException if the identifier is {@code null}.
 	 * @throws IllegalArgumentException if the identifier is blank, contains a
-	 * path separator, names a directory, holds a character no file name may hold
-	 * ({@code < > : " | ? *} or a control character), ends with a space or a
-	 * period, or is a name reserved for a device.
+	 * path separator, is {@code .} or {@code ..}, holds one of
+	 * {@code < > : " | ? *} or a control character, ends with a space or a
+	 * period, or is a device name.
 	 */
-	public static void requireValidLayoutIdentifier(
+	public static void requireValid(
 			final @Nullable String layoutIdentifier
 	) {
-		final Optional<LayoutIdentifierProblem> problem = findProblem(layoutIdentifier);
+		final Optional<LayoutIdentifierProblem> problem =
+				findLayoutIdentifierProblem(layoutIdentifier);
 
 		if (problem.isPresent()) {
-			throw toException(problem.get());
+			throw getException(problem.get());
 		}
 	}
 
@@ -216,15 +200,13 @@ public final class LayoutIdentifiers {
 	 * {@return why the layout identifier cannot be used, or an empty
 	 * {@link Optional} when it can.}
 	 *
-	 * <p>Checks the format rules {@link #requireValid} applies to the layout
-	 * identifier alone, without the joined-length rule that needs a codec and
-	 * without the reserved-name rule for user-chosen identifiers. Never throws,
-	 * including for {@code null}, which is reported as
+	 * <p>This reports the problems {@link #requireValid} throws
+	 * for, and never throws itself. A {@code null} identifier is reported as
 	 * {@link LayoutIdentifierProblem.Rule#MISSING}.</p>
 	 *
 	 * @param layoutIdentifier identifies the layout.
 	 */
-	public static Optional<LayoutIdentifierProblem> findProblem(
+	public static Optional<LayoutIdentifierProblem> findLayoutIdentifierProblem(
 			final @Nullable String layoutIdentifier
 	) {
 		final LayoutIdentifierProblem nameProblem =
@@ -244,18 +226,16 @@ public final class LayoutIdentifiers {
 	 * {@return why the pair cannot be used, or an empty {@link Optional} when it
 	 * can.}
 	 *
-	 * <p>The same rules {@link #requireValid} enforces, reported rather than thrown,
-	 * for a caller that is asking: a dialog validating what a user typed, or code
-	 * choosing between identifiers. Never throws, including for {@code null}, which
-	 * is reported as {@link LayoutIdentifierProblem.Rule#MISSING}.</p>
-	 *
-	 * <p>A reserved identifier is <em>not</em> reported here, because it is valid -
-	 * see {@link #findUserLayoutProblem} for the check a "save as" dialog wants.</p>
+	 * <p>This reports the problems {@link #requireValid} throws for, and never
+	 * throws itself. A {@code null} identifier is reported as
+	 * {@link LayoutIdentifierProblem.Rule#MISSING}. A reserved identifier is
+	 * not a problem here. {@link #findUserLayoutProblem(String, String)} also
+	 * reports it.</p>
 	 *
 	 * @param layoutIdentifier identifies the layout.
 	 * @param codecIdentifier identifies the codec whose output is stored.
 	 */
-	public static Optional<LayoutIdentifierProblem> findProblem(
+	public static Optional<LayoutIdentifierProblem> findLayoutIdentifierProblem(
 			final @Nullable String layoutIdentifier,
 			final @Nullable String codecIdentifier
 	) {
@@ -287,14 +267,12 @@ public final class LayoutIdentifiers {
 	}
 
 	/**
-	 * {@return why the pair cannot be used for a layout a user named, or an empty
-	 * {@link Optional} when it can.}
+	 * {@return why the pair cannot be used for a layout a user names, or an
+	 * empty {@link Optional} when it can.}
 	 *
-	 * <p>{@link #findProblem}'s rules plus
-	 * {@link LayoutIdentifierProblem.Rule#RESERVED}, which is the one difference
-	 * between an identifier an application chose and one a user did. This is the
-	 * check for a "save as" dialog, and for whatever turns a display name into an
-	 * identifier.</p>
+	 * <p>This reports every problem {@link #findLayoutIdentifierProblem(String, String)}
+	 * reports, and also reports a reserved layout identifier as
+	 * {@link LayoutIdentifierProblem.Rule#RESERVED}.</p>
 	 *
 	 * @param layoutIdentifier identifies the layout the user named.
 	 * @param codecIdentifier identifies the codec whose output is stored.
@@ -304,7 +282,7 @@ public final class LayoutIdentifiers {
 			final @Nullable String codecIdentifier
 	) {
 		final Optional<LayoutIdentifierProblem> problem =
-				findProblem(layoutIdentifier, codecIdentifier);
+				findLayoutIdentifierProblem(layoutIdentifier, codecIdentifier);
 
 		// A null layoutIdentifier always reaches here with problem already
 		// present - findProblem's own first check, findUsableNameProblem,
@@ -318,22 +296,13 @@ public final class LayoutIdentifiers {
 	}
 
 	/**
-	 * {@return why the layout identifier alone cannot be used for a layout a
-	 * user named, or an empty {@link Optional} when it can.}
+	 * {@return why the layout identifier cannot be used for a layout a user
+	 * names, or an empty {@link Optional} when it can.}
 	 *
-	 * <p>Every rule {@link #findUserLayoutProblem(String, String)} applies
-	 * except {@link LayoutIdentifierProblem.Rule#TOO_LONG}, which measures the
-	 * two identifiers together and so cannot be judged from one of them. For an
-	 * application that leaves the codec to this framework's own selection, that
-	 * is the check a "save as" dialog can actually make: it has a name from the
-	 * user and no codec identifier to pair it with.</p>
-	 *
-	 * <p>Skipping that one rule loses nothing that matters, because it is not
-	 * this method a save relies on. Storage implementations call
-	 * {@link #requireValid} as the pair arrives, with the codec identifier that
-	 * was really selected, so a pair too long together is still refused there,
-	 * with the right numbers. What is lost is only the earlier and friendlier
-	 * telling.</p>
+	 * <p>This reports every problem
+	 * {@link #findUserLayoutProblem(String, String)} reports, except
+	 * {@link LayoutIdentifierProblem.Rule#TOO_LONG}, which needs a codec
+	 * identifier.</p>
 	 *
 	 * @param layoutIdentifier identifies the layout the user named.
 	 */
@@ -387,14 +356,15 @@ public final class LayoutIdentifiers {
 	/**
 	 * {@return the exception a problem describes, for the caller to throw.}
 	 *
-	 * <p>A missing identifier is a {@link NullPointerException} naming the parameter,
-	 * because that is what a missing argument is; everything else is an
-	 * {@link IllegalArgumentException} carrying the problem's own message, so that
-	 * what is thrown and what {@link #findProblem} reports are the same sentence.</p>
+	 * <p>A missing identifier is a {@link NullPointerException} naming the
+	 * parameter. Every other problem is an {@link IllegalArgumentException}
+	 * carrying the problem's own message.</p>
 	 *
 	 * @param problem the problem to describe.
 	 */
-	private static RuntimeException toException(final LayoutIdentifierProblem problem) {
+	private static RuntimeException getException(
+			final LayoutIdentifierProblem problem
+	) {
 		return problem.rule() == MISSING ?
 				new NullPointerException(problem.message()) :
 				new IllegalArgumentException(problem.message());
@@ -411,7 +381,7 @@ public final class LayoutIdentifiers {
 			final @Nullable String identifier,
 			final Parameter parameter
 	) {
-		final String parameterName = nameOf(parameter);
+		final String parameterName = getName(parameter);
 
 		if (identifier == null) {
 			return new LayoutIdentifierProblem(MISSING, parameter, parameterName);
@@ -494,7 +464,7 @@ public final class LayoutIdentifiers {
 			return new LayoutIdentifierProblem(
 					FORBIDDEN_CHARACTER,
 					parameter,
-					nameOf(parameter) + " must not contain " + description
+					getName(parameter) + " must not contain " + description
 							+ ", but has one at index " + index + "."
 			);
 		}
@@ -563,7 +533,7 @@ public final class LayoutIdentifiers {
 	 *
 	 * @param parameter the parameter to name.
 	 */
-	private static String nameOf(final Parameter parameter) {
+	private static String getName(final Parameter parameter) {
 		return parameter == CODEC_IDENTIFIER ?
 				"codecIdentifier" :
 				"layoutIdentifier";

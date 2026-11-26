@@ -224,32 +224,32 @@ class LayoutIdentifiersTest {
 
 	@Test
 	void findProblemReportsNothingForAUsablePair() {
-		assertThat(LayoutIdentifiers.findProblem(LAYOUT_IDENTIFIER, CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem(LAYOUT_IDENTIFIER, CODEC_IDENTIFIER))
 				.describedAs("findProblem for an ordinary pair")
 				.isEmpty();
 	}
 
 	@Test
 	void findProblemNamesTheRuleAndTheParameter() {
-		assertThat(LayoutIdentifiers.findProblem("  ", CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem("  ", CODEC_IDENTIFIER))
 				.describedAs("findProblem for a blank layout identifier")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule, LayoutIdentifierProblem::parameter)
 				.containsExactly(Rule.BLANK, Parameter.LAYOUT_IDENTIFIER);
 
-		assertThat(LayoutIdentifiers.findProblem(LAYOUT_IDENTIFIER, "json/x"))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem(LAYOUT_IDENTIFIER, "json/x"))
 				.describedAs("findProblem for a codec identifier holding a separator")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule, LayoutIdentifierProblem::parameter)
 				.containsExactly(Rule.PATH, Parameter.CODEC_IDENTIFIER);
 
-		assertThat(LayoutIdentifiers.findProblem("nul", CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem("nul", CODEC_IDENTIFIER))
 				.describedAs("findProblem for a layout identifier naming a device")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule)
 				.isEqualTo(Rule.DEVICE_NAME);
 
-		assertThat(LayoutIdentifiers.findProblem("main-layout.", CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem("main-layout.", CODEC_IDENTIFIER))
 				.describedAs("findProblem for a layout identifier ending with a period")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule)
@@ -261,7 +261,7 @@ class LayoutIdentifiersTest {
 		final String tooLong =
 				"a".repeat(MAX_JOINED_LENGTH - CODEC_IDENTIFIER.length());
 
-		assertThat(LayoutIdentifiers.findProblem(tooLong, CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem(tooLong, CODEC_IDENTIFIER))
 				.describedAs("findProblem for a pair that is too long together")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule, LayoutIdentifierProblem::parameter)
@@ -270,13 +270,13 @@ class LayoutIdentifiersTest {
 
 	@Test
 	void findProblemReportsAMissingIdentifierRatherThanThrowing() {
-		assertThat(LayoutIdentifiers.findProblem(null, CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem(null, CODEC_IDENTIFIER))
 				.describedAs("findProblem for a null layout identifier")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule, LayoutIdentifierProblem::parameter)
 				.containsExactly(Rule.MISSING, Parameter.LAYOUT_IDENTIFIER);
 
-		assertThat(LayoutIdentifiers.findProblem(LAYOUT_IDENTIFIER, null))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem(LAYOUT_IDENTIFIER, null))
 				.describedAs("findProblem for a null codec identifier")
 				.get()
 				.extracting(LayoutIdentifierProblem::rule, LayoutIdentifierProblem::parameter)
@@ -288,7 +288,7 @@ class LayoutIdentifiersTest {
 		final String blank = "  ";
 
 		final LayoutIdentifierProblem problem =
-				LayoutIdentifiers.findProblem(blank, CODEC_IDENTIFIER).orElseThrow();
+				LayoutIdentifiers.findLayoutIdentifierProblem(blank, CODEC_IDENTIFIER).orElseThrow();
 
 		assertThatIllegalArgumentException()
 				.describedAs("what requireValid throws for the same pair")
@@ -300,7 +300,7 @@ class LayoutIdentifiersTest {
 	void onlyTheUserLayoutCheckReportsAReservedIdentifier() {
 		final String reserved = LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
-		assertThat(LayoutIdentifiers.findProblem(reserved, CODEC_IDENTIFIER))
+		assertThat(LayoutIdentifiers.findLayoutIdentifierProblem(reserved, CODEC_IDENTIFIER))
 				.describedAs("findProblem for the session layout identifier")
 				.isEmpty();
 
@@ -438,7 +438,7 @@ class LayoutIdentifiersTest {
 	@Test
 	void requireValidLayoutIdentifierAcceptsAnOrdinaryIdentifier() {
 		assertThatCode(() ->
-				LayoutIdentifiers.requireValidLayoutIdentifier(LAYOUT_IDENTIFIER)
+				LayoutIdentifiers.requireValid(LAYOUT_IDENTIFIER)
 		)
 				.describedAs("an ordinary layout identifier")
 				.doesNotThrowAnyException();
@@ -448,7 +448,7 @@ class LayoutIdentifiersTest {
 	void requireValidLayoutIdentifierRejectsNull() {
 		assertThatNullPointerException()
 				.describedAs("null layout identifier")
-				.isThrownBy(() -> LayoutIdentifiers.requireValidLayoutIdentifier(null))
+				.isThrownBy(() -> LayoutIdentifiers.requireValid(null))
 				.withMessage("layoutIdentifier");
 	}
 
@@ -456,7 +456,7 @@ class LayoutIdentifiersTest {
 	void requireValidLayoutIdentifierRejectsBlank() {
 		assertThatIllegalArgumentException()
 				.describedAs("blank layout identifier")
-				.isThrownBy(() -> LayoutIdentifiers.requireValidLayoutIdentifier(" "))
+				.isThrownBy(() -> LayoutIdentifiers.requireValid(" "))
 				.withMessageContaining("blank");
 	}
 
@@ -464,7 +464,7 @@ class LayoutIdentifiersTest {
 	void requireValidLayoutIdentifierRejectsDeviceName() {
 		assertThatIllegalArgumentException()
 				.describedAs("device name as layout identifier")
-				.isThrownBy(() -> LayoutIdentifiers.requireValidLayoutIdentifier("CON"))
+				.isThrownBy(() -> LayoutIdentifiers.requireValid("CON"))
 				.withMessageContaining("device");
 	}
 
@@ -474,7 +474,7 @@ class LayoutIdentifiersTest {
 		// because it skips the reserved-name rule; that rule is for
 		// user-chosen identifiers via 'findUserLayoutProblem'.
 		assertThatCode(() ->
-				LayoutIdentifiers.requireValidLayoutIdentifier("session")
+				LayoutIdentifiers.requireValid("session")
 		)
 				.describedAs("framework-reserved identifier 'session'")
 				.doesNotThrowAnyException();
