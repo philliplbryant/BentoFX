@@ -1,15 +1,16 @@
 package software.coley.bentofx.persistence.core.api.state;
 
 import org.jspecify.annotations.Nullable;
+import software.coley.bentofx.Identifiable;
 
 import java.util.Objects;
 
 /**
- * Represents the layout state of an {@code Identifiable}.
+ * Represents the layout state of an {@link Identifiable}.
  *
  * @author Phil Bryant
  */
-public abstract class IdentifiableState {
+public abstract class IdentifiableState implements Identifiable {
 
 	private final String identifier;
 
@@ -28,6 +29,7 @@ public abstract class IdentifiableState {
 	 * {@return the identifier distinguishing this state from other states of
 	 * the same type.}
 	 */
+	@Override
 	public String getIdentifier() {
 		return identifier;
 	}
