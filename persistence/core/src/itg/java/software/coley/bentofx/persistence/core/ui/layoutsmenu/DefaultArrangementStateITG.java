@@ -32,8 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Coverage for {@link DefaultArrangementState}, the default-arrangement tracking.
  *
  * <p>Runs as an integration-test graphical because the constructor schedules a
- * recording through {@link javafx.application.Platform#runLater} when no
- * session layout is stored, so the FX toolkit must be running.</p>
+ * recording through {@code Platform.runLater} when no session layout is stored,
+ * so the FX toolkit must be running.</p>
  *
  * @author Phil Bryant
  */

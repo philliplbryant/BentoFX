@@ -53,8 +53,7 @@ public class DockingLayoutRestorer implements LayoutRestorer {
 	 * @param bentoProvider the {@link BentoProvider} to use to get {@link Bento}
 	 * instances from their identifier.
 	 * @param dockableContentProvider the {@link DockableContentProvider} to use to
-	 * get {@link software.coley.bentofx.dockable.Dockable} instances from their
-	 * identifier.
+	 * get {@code Dockable} instances from their identifier.
 	 * @param stageIconImageProvider the {@link StageIconImageProvider} to use
 	 * to get icons for restored {@link DragDropStage} instances.
 	 * @param dockContainerLeafMenuFactoryProvider the

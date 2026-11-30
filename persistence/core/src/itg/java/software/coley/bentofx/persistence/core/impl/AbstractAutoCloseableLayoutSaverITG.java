@@ -24,9 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * to it. Requires the JavaFX toolkit only to build a real {@link DockContainerLeaf}
  * for a {@link DockEvent} - {@link AbstractAutoCloseableLayoutSaver} does not
  * touch JavaFX itself, but every {@link DockEvent} variant carries a real
- * {@link software.coley.bentofx.layout.DockContainer} or
- * {@link software.coley.bentofx.dockable.Dockable}, and those are JavaFX nodes
- * that require the toolkit to construct.
+ * {@code DockContainer} or {@code Dockable}, and those are JavaFX nodes that
+ * require the toolkit to construct.
  */
 @ExtendWith(ApplicationExtension.class)
 class AbstractAutoCloseableLayoutSaverITG {
@@ -97,7 +96,7 @@ class AbstractAutoCloseableLayoutSaverITG {
 	}
 
 	private static DockContainerLeaf buildLeaf(final FxRobot robot, final Bento bento) {
-		final AtomicReference<DockContainerLeaf> leafReference =
+		final AtomicReference<@Nullable DockContainerLeaf> leafReference =
 				new AtomicReference<>();
 		robot.interact(() ->
 				leafReference.set(bento.dockBuilding().leaf(LEAF_IDENTIFIER))

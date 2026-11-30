@@ -144,8 +144,8 @@ class DefaultArrangementState {
 
 	/**
 	 * Records the arrangement showing now as the default layout's, under
-	 * {@link software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers#DEFAULT_LAYOUT_IDENTIFIER},
-	 * so it survives a restart. Must be called on the JavaFX Application Thread.
+	 * {@code LayoutIdentifiers.DEFAULT_LAYOUT_IDENTIFIER}, so it survives a
+	 * restart. Must be called on the JavaFX Application Thread.
 	 */
 	private void recordDefaultArrangement() {
 		try {

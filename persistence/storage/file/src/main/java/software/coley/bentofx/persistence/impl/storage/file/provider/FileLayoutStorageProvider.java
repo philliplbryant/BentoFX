@@ -41,8 +41,7 @@ import static java.util.Objects.requireNonNull;
  * {@code <namespace>} are resolved - the {@code <namespace>} subdirectory is
  * the mechanism for keeping multiple BentoFX-based applications on the same
  * machine from sharing one layouts directory. Groups are layout-level
- * metadata recorded in the
- * {@link software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers#GROUP_CATALOG_LAYOUT_IDENTIFIER}
+ * metadata recorded in the {@link LayoutIdentifiers#GROUP_CATALOG_LAYOUT_IDENTIFIER}
  * catalog layout, not in the file path.</p>
  *
  * @author Phil Bryant

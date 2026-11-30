@@ -6,8 +6,8 @@ import org.slf4j.LoggerFactory;
 import software.coley.bentofx.Bento;
 import software.coley.bentofx.event.DockEvent;
 import software.coley.bentofx.event.DockEventListener;
-import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.AutoSavingLayoutSaver;
+import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 
 import java.time.Duration;
@@ -37,9 +37,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * {@link Bento}'s event bus before subclass fields had been assigned, so a save
  * firing in that window could observe a half-built object. Subclasses cannot fix
  * that themselves - the superclass constructor always runs first. Instances
- * obtained from
- * {@link software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider}
- * already have auto-save running.</p>
+ * obtained from {@code DockingLayoutPersistenceProvider} already have auto-save
+ * running.</p>
  *
  * <p><b>Thread safety.</b> {@link #enableAutoSave(long, TimeUnit)},
  * {@link #disableAutoSave()} and {@link #close()} may be called from any thread

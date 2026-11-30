@@ -63,19 +63,19 @@ import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifi
  * observable from the state it produces: a restored item's checkmark, and
  * whether {@code Save changes}/{@code Rename} are enabled.</p>
  *
- * <p>A menu item's action handler that opens an {@link javafx.scene.control.Alert}
- * or {@link javafx.scene.control.TextInputDialog} calls {@code showAndWait()},
- * which enters a nested JavaFX event loop that blocks the calling frame until
- * the dialog is dismissed. Firing such an item from inside a plain
- * {@code robot.interact(...)} would therefore never return. Instead, {@link #fireMenuAction}
- * queues each dialog's dismissal with {@link Platform#runLater} <em>before</em>
- * firing the item that opens the first one, all from a single outer task: a
- * dialog's nested loop still pumps the platform's task queue while it runs, so
- * each queued dismissal runs - in order, one dialog at a time - and closes its
- * dialog before {@code showAndWait()} (and eventually {@code item.fire()})
- * returns. A disabled item's {@code fire()} does nothing at all, which is why
- * every test that needs {@code Save changes} or {@code Rename} enabled goes
- * through {@link #makeActiveLayout()} first.</p>
+ * <p>A menu item's action handler that opens an {@code Alert} or
+ * {@code TextInputDialog} calls {@code showAndWait()}, which enters a nested
+ * JavaFX event loop that blocks the calling frame until the dialog is dismissed.
+ * Firing such an item from inside a plain {@code robot.interact(...)} would
+ * therefore never return. Instead, {@link #fireMenuAction} queues each dialog's
+ * dismissal with {@link Platform#runLater} <em>before</em> firing the item that
+ * opens the first one, all from a single outer task: a dialog's nested loop
+ * still pumps the platform's task queue while it runs, so each queued dismissal
+ * runs - in order, one dialog at a time - and closes its dialog before
+ * {@code showAndWait()} (and eventually {@code item.fire()}) returns. A
+ * disabled item's {@code fire()} does nothing at all, which is why every test
+ * that needs {@code Save changes} or {@code Rename} enabled goes through
+ * {@link #makeActiveLayout()} first.</p>
  *
  * @author Phil Bryant
  */

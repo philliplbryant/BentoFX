@@ -1,6 +1,7 @@
 package software.coley.bentofx.persistence.core.impl;
 
 import javafx.application.Platform;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -48,7 +49,7 @@ class PersistenceThreadingITG {
 
 	@Test
 	void callOnFxThreadRunsImmediatelyWhenAlreadyOnFxThread(FxRobot robot) {
-		final AtomicReference<Boolean> ranOnFxThread = new AtomicReference<>();
+		final AtomicReference<@Nullable Boolean> ranOnFxThread = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {
@@ -80,7 +81,7 @@ class PersistenceThreadingITG {
 
 	@Test
 	void callOffFxThreadDispatchesWhenCalledOnFxThread(FxRobot robot) {
-		final AtomicReference<Boolean> ranOnFxThread = new AtomicReference<>();
+		final AtomicReference<@Nullable Boolean> ranOnFxThread = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {
@@ -107,8 +108,8 @@ class PersistenceThreadingITG {
 	@Test
 	void callOffFxThreadReusesOneSharedThreadAcrossCalls(FxRobot robot) {
 
-		final AtomicReference<Thread> firstThread = new AtomicReference<>();
-		final AtomicReference<Thread> secondThread = new AtomicReference<>();
+		final AtomicReference<@Nullable Thread> firstThread = new AtomicReference<>();
+		final AtomicReference<@Nullable Thread> secondThread = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {
@@ -238,7 +239,7 @@ class PersistenceThreadingITG {
 		final CountDownLatch releaseFxThread = new CountDownLatch(1);
 		occupyFxThread(fxThreadOccupied, releaseFxThread);
 
-		final AtomicReference<BentoStateException> caught = new AtomicReference<>();
+		final AtomicReference<@Nullable BentoStateException> caught = new AtomicReference<>();
 		final AtomicBoolean interruptFlagAfterCatch = new AtomicBoolean();
 
 		final Thread worker = new Thread(() -> {
@@ -320,7 +321,7 @@ class PersistenceThreadingITG {
 
 	/**
 	 * A task's own unchecked failure must not be lost - it becomes the cause of
-	 * the {@link BentoStateException} {@link PersistenceThreading#call} wraps it
+	 * the {@link BentoStateException} {@code PersistenceThreading#call} wraps it
 	 * in.
 	 */
 	@Test
@@ -328,7 +329,7 @@ class PersistenceThreadingITG {
 			FxRobot robot
 	) {
 		final RuntimeException taskFailure = new RuntimeException("boom");
-		final AtomicReference<BentoStateException> caught = new AtomicReference<>();
+		final AtomicReference<@Nullable BentoStateException> caught = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {
@@ -356,7 +357,7 @@ class PersistenceThreadingITG {
 			FxRobot robot
 	) {
 		final BentoStateException taskFailure = new BentoStateException("task's own failure");
-		final AtomicReference<BentoStateException> caught = new AtomicReference<>();
+		final AtomicReference<@Nullable BentoStateException> caught = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {
@@ -376,11 +377,10 @@ class PersistenceThreadingITG {
 	/**
 	 * The dispatched path - called off the FX thread, run via
 	 * {@link Platform#runLater(Runnable)} - goes through {@code unwrap}'s
-	 * {@link java.util.concurrent.ExecutionException} branch instead of {@code
-	 * call}'s. Unlike the immediate path, an unchecked task failure here keeps
-	 * the {@link java.util.concurrent.ExecutionException} {@link Future#get()}
-	 * raised as the immediate cause, one level deeper than the task's own
-	 * exception.
+	 * {@link ExecutionException} branch instead of {@code call}'s. Unlike the
+	 * immediate path, an unchecked task failure here keeps the
+	 * {@link ExecutionException} {@link Future#get()} raised as the immediate
+	 * cause, one level deeper than the task's own exception.
 	 */
 	@Test
 	void callOnFxThreadWhenDispatchedWrapsATaskFailureAsBentoStateException() {
@@ -428,7 +428,7 @@ class PersistenceThreadingITG {
 			FxRobot robot
 	) {
 		final RuntimeException taskFailure = new RuntimeException("boom");
-		final AtomicReference<BentoStateException> caught = new AtomicReference<>();
+		final AtomicReference<@Nullable BentoStateException> caught = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {
@@ -455,7 +455,7 @@ class PersistenceThreadingITG {
 			FxRobot robot
 	) {
 		final BentoStateException taskFailure = new BentoStateException("task's own failure");
-		final AtomicReference<BentoStateException> caught = new AtomicReference<>();
+		final AtomicReference<@Nullable BentoStateException> caught = new AtomicReference<>();
 
 		robot.interact(() -> {
 			try {

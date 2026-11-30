@@ -14,9 +14,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>The menu itself needs the JavaFX toolkit and shows modal dialogs, so it is
  * not what these tests reach. What they reach is the one part of it that fails
  * at runtime rather than at compile time: a key the bundle does not carry
- * raises {@link java.util.MissingResourceException} the first time the menu
- * opens, and a placeholder a translator quoted or dropped shows the pattern
- * instead of the layout name.</p>
+ * raises {@code MissingResourceException} the first time the menu opens, and a
+ * placeholder a translator quoted or dropped shows the pattern instead of the
+ * layout name.</p>
  *
  * @author Phil Bryant
  */

@@ -60,8 +60,8 @@ import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifi
  *
  * <p>Runs as an integration-test graphical because the constructor builds
  * {@link DefaultArrangementState}, which schedules a recording through
- * {@link javafx.application.Platform#runLater} when no session layout is
- * stored, so the FX toolkit must be running.</p>
+ * {@link Platform#runLater} when no session layout is stored, so the FX toolkit
+ * must be running.</p>
  *
  * @author Phil Bryant
  */
@@ -241,11 +241,10 @@ class LayoutOperationsITG {
 
 	/**
 	 * Happy path: {@link LayoutOperations#saveCurrentLayoutAsNew} opens a
-	 * {@link javafx.scene.control.TextInputDialog}, saves the layout under the
+	 * {@code TextInputDialog}, saves the layout under the
 	 * typed name, and marks it active through {@link ActiveLayoutState}.
 	 *
-	 * <p>No groups are pre-loaded, so no
-	 * {@link javafx.scene.control.ChoiceDialog} appears.</p>
+	 * <p>No groups are pre-loaded, so no {@code ChoiceDialog} appears.</p>
 	 */
 	@Test
 	void saveCurrentLayoutAsNewPersistsAndActivatesProfile() {
@@ -275,8 +274,8 @@ class LayoutOperationsITG {
 
 	/**
 	 * Happy path: {@link LayoutOperations#renameStoredLayout} opens a
-	 * {@link javafx.scene.control.TextInputDialog} pre-filled with the current
-	 * name, stores the new name, and keeps {@link ActiveLayoutState} in step.
+	 * {@code TextInputDialog} pre-filled with the current name, stores the new
+	 * name, and keeps {@link ActiveLayoutState} in step.
 	 */
 	@Test
 	void renameStoredLayoutUpdatesDisplayNameAndKeepsActiveLayoutInStep()
@@ -315,8 +314,8 @@ class LayoutOperationsITG {
 
 	/**
 	 * Happy path: {@link LayoutOperations#moveStoredLayoutToGroup} opens a
-	 * {@link javafx.scene.control.ChoiceDialog} with the available groups, and
-	 * stores the chosen group on the profile.
+	 * {@code ChoiceDialog} with the available groups, and stores the chosen
+	 * group on the profile.
 	 */
 	@Test
 	void moveStoredLayoutToGroupUpdatesGroupOnStoredProfile()
@@ -387,15 +386,14 @@ class LayoutOperationsITG {
 	 * already run.}
 	 *
 	 * <p>{@link DefaultArrangementState}'s constructor schedules
-	 * {@link javafx.application.Platform#runLater} to record the arrangement
-	 * showing now as the default layout's. That queued task calls
-	 * {@code provider.saveLayout} on the FX thread, which iterates the
-	 * {@code BentoProvider}'s state. A test that constructs
-	 * {@code DefaultArrangementState} and immediately calls
+	 * {@link Platform#runLater} to record the arrangement showing now as the
+	 * default layout's. That queued task calls {@code provider.saveLayout} on
+	 * the FX thread, which iterates the {@code BentoProvider}'s state. A test
+	 * that constructs {@code DefaultArrangementState} and immediately calls
 	 * {@code provider.saveLayout} on the test thread races the bootstrap: both
 	 * sides iterate the same state concurrently and the second one throws
-	 * {@link java.util.ConcurrentModificationException}. Draining the FX event
-	 * queue here lets the bootstrap complete before the caller continues.</p>
+	 * {@code ConcurrentModificationException}. Draining the FX event queue here
+	 * lets the bootstrap complete before the caller continues.</p>
 	 *
 	 * @param layoutOwner the application whose persistence providers the
 	 * default arrangement is read and written through.
