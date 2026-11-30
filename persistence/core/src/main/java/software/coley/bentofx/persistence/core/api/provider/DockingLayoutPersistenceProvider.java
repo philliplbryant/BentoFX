@@ -227,9 +227,8 @@ public interface DockingLayoutPersistenceProvider {
 	 * @param layoutPersistenceProfile identifies the layout to remove, and
 	 * optionally the codec and storage holding it.
 	 *
-	 * @return {@code true} when a layout was removed; {@code false} when there
-	 * was nothing to remove or the storage implementation does not support
-	 * removal.
+	 * @return {@code true} when a layout was removed, {@code false} when there
+	 * was nothing to remove.
 	 *
 	 * @throws BentoStateException when the codec or storage cannot be selected.
 	 */
