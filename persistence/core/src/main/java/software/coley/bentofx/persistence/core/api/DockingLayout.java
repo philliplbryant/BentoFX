@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Defines the BentoFX docking layout for persistence.
+ * Represents a docking layout, made of one {@link BentoLayout} per
+ * {@code Bento}.
  *
  * @author Phil Bryant
  */

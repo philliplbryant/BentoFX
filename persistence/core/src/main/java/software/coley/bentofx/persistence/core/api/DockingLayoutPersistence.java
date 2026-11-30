@@ -3,7 +3,6 @@ package software.coley.bentofx.persistence.core.api;
 import software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutCodecProvider;
 import software.coley.bentofx.persistence.core.api.provider.LayoutStorageProvider;
-import software.coley.bentofx.persistence.core.api.storage.LocalLayoutStorageDirectory;
 import software.coley.bentofx.persistence.core.impl.provider.DefaultDockingLayoutPersistenceProvider;
 
 import java.util.List;
@@ -15,13 +14,6 @@ import java.util.ServiceLoader;
  * {@link DockingLayoutPersistenceProvider} that creates {@link LayoutSaver}s
  * and {@link LayoutRestorer}s.
  *
- * {@snippet lang = java:
- * final DockingLayoutPersistenceProvider persistence = getDockingLayoutPersistenceProvider();
- *}
- *
- * <p>The directory that locally kept layouts are stored in is configured with
- * {@link LocalLayoutStorageDirectory}, before a provider is obtained.</p>
- *
  * @author Phil Bryant
  */
 public final class DockingLayoutPersistence {
@@ -31,17 +23,13 @@ public final class DockingLayoutPersistence {
 	}
 
 	/**
-	 * {@return the {@link DockingLayoutPersistenceProvider} implementation found
-	 * on the module path.}
+	 * {@return a new instance of the {@link DockingLayoutPersistenceProvider}
+	 * implementation registered as a service.}
 	 *
-	 * <p>Call this once during start-up and hold the result. The method
-	 * re-resolves on every call rather than caching so that an application
-	 * that reconfigures its module layer or persistence setup after start-up
-	 * sees the new provider on the next call.</p>
+	 * <p>Each call looks the implementation up again and returns a new
+	 * instance.</p>
 	 *
-	 * @throws IllegalStateException when no implementation can be found, which
-	 * means no persistence implementation is on the module path or the class
-	 * path.
+	 * @throws IllegalStateException when no implementation is registered.
 	 */
 	public static DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
 
@@ -66,9 +54,7 @@ public final class DockingLayoutPersistence {
 	 * {@return a new {@link DockingLayoutPersistenceProvider} that selects its
 	 * codec and storage from the specified providers.}
 	 *
-	 * <p>Codec and storage providers registered as services are not used. Only
-	 * the specified providers are selected from, so they can be constructed
-	 * with whatever configuration they need.</p>
+	 * <p>Codec and storage providers registered as services are not used.</p>
 	 *
 	 * @param layoutCodecProviders the {@link LayoutCodecProvider}s to select a
 	 * codec from.

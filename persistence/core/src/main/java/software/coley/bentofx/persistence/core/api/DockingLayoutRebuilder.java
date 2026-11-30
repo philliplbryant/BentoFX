@@ -12,38 +12,21 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Rebuilds a live {@link DockingLayout} from a list of serializable
- * {@link BentoState} records.
- *
- * <p>The builder side of the restore pipeline, extracted as a public API so
- * a custom {@link software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider}
- * can reuse it. The default {@link LayoutRestorer} chains a
- * {@link software.coley.bentofx.persistence.core.api.storage.LayoutStorage} and
- * a {@link software.coley.bentofx.persistence.core.api.codec.LayoutCodec} to
- * produce the input list; a provider that reads structured relational storage
- * assembles the list from its own schema and calls {@link #rebuild} on it.</p>
- *
- * <p>JavaFX Application Thread only. {@link #rebuild} creates
- * {@link software.coley.bentofx.control.DragDropStage} instances and assigns
- * {@code Scene} objects to them. The default {@link LayoutRestorer} runs it on
- * the FX thread for you; a caller using this interface directly is responsible
- * for the same.</p>
+ * Rebuilds a {@link DockingLayout} from {@link BentoState}s.
  *
  * @author Phil Bryant
  */
 public interface DockingLayoutRebuilder {
 
 	/**
-	 * {@return a {@link DockingLayoutRebuilder} backed by the framework's default
-	 * builder implementation.}
+	 * {@return a new {@link DockingLayoutRebuilder}.}
 	 *
-	 * @param bentoProvider supplies the {@code Bento} instances the rebuilt
-	 * state will be applied to.
-	 * @param dockableContentProvider finds, for each persisted dockable
-	 * identifier, the content the application wants to show for it.
-	 * @param stageIconImageProvider supplies icons for restored
-	 * {@link software.coley.bentofx.control.DragDropStage} instances, or
-	 * {@code null} to restore them without icons.
+	 * @param bentoProvider supplies the {@code Bento}s the rebuilt layout
+	 * belongs to.
+	 * @param dockableContentProvider supplies the content for each dockable
+	 * identifier.
+	 * @param stageIconImageProvider supplies icons for rebuilt
+	 * {@code DragDropStage}s, or {@code null} to rebuild them without icons.
 	 * @param leafMenuFactoryProvider supplies the per-leaf menu factory, or
 	 * {@code null} to restore leaves without a factory.
 	 * @throws NullPointerException when {@code bentoProvider} or
@@ -69,18 +52,14 @@ public interface DockingLayoutRebuilder {
 	/**
 	 * {@return a {@link DockingLayout} rebuilt from the supplied state.}
 	 *
-	 * <p>The returned layout's containers are not yet attached to a
-	 * {@code Scene}, matching what {@link LayoutRestorer#restoreLayout} returns.
-	 * The caller is expected to attach them before the next save; see
-	 * {@link LayoutSaver#saveLayout()} for the window where a save would find
-	 * nothing to capture.</p>
+	 * <p>The returned layout's root branches are not attached to a
+	 * {@code Scene}, and its drag/drop stages are not shown. A dockable whose
+	 * content the {@link DockableContentProvider} cannot supply is left out. A
+	 * drag/drop stage whose state does not record whether it was showing is
+	 * treated as showing.</p>
 	 *
-	 * <p>A dockable the {@link DockableContentProvider} cannot resolve is skipped
-	 * rather than failing the rebuild - matching the framework's existing
-	 * tolerance for a persisted layout that outlived the application component
-	 * it names.</p>
-	 *
-	 * <p>Must be called on the JavaFX Application Thread.</p>
+	 * <p>This method should only be called on the JavaFX Application
+	 * Thread.</p>
 	 *
 	 * @param bentoStates the state to rebuild.
 	 * @throws NullPointerException when {@code bentoStates} is {@code null}.

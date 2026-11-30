@@ -311,6 +311,14 @@ The persistence demo applies the matching `BentoLayout` to the primary stage thi
 
 The default `LayoutSaver` implementation also supports automatic scheduled saves. A saver obtained from a `DockingLayoutPersistenceProvider` arrives with auto-save running: it listens for `DockEvent` notifications from every `Bento` supplied by the `BentoProvider` and schedules a save task at a default interval of five minutes. `AbstractAutoCloseableLayoutSaver` deliberately does not start auto-save from its constructor, because that would hand a partly-built object to a scheduler thread and to every `Bento` event bus; a saver constructed directly starts auto-save with `enableAutoSave(long, TimeUnit)`.
 
+A saver that saves automatically implements `AutoSavingLayoutSaver`, which can change the interval or stop automatic saving:
+
+```java
+if (layoutSaver instanceof AutoSavingLayoutSaver autoSavingLayoutSaver) {
+    autoSavingLayoutSaver.enableAutoSave(Duration.ofMinutes(1));
+}
+```
+
 The scheduled task does not write the layout on every interval. It first checks whether any `DockEvent` was received since the previous save attempt. If no docking changes were detected, the task skips the save operation.
 
 Because auto-save runs for as long as the saver exists, obtain one saver while the application starts and keep it. A saver built where the layout is saved arms a scheduler for an application that is already exiting.

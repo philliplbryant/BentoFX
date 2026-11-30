@@ -7,7 +7,7 @@ import software.coley.bentofx.Bento;
 import software.coley.bentofx.event.DockEvent;
 import software.coley.bentofx.event.DockEventListener;
 import software.coley.bentofx.persistence.core.api.BentoStateException;
-import software.coley.bentofx.persistence.core.api.LayoutSaver;
+import software.coley.bentofx.persistence.core.api.AutoSavingLayoutSaver;
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 
 import java.time.Duration;
@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Abstract {@link LayoutSaver} that automatically saves the docking layout at
+ * Abstract {@link AutoSavingLayoutSaver} that automatically saves the docking layout at
  * scheduled intervals and can be called when the application exits. To do so
  * efficiently, this class listens for {@link DockEvent}s to track whether changes have been made
  * to the layout and only saves when changes have actually been made. Because
@@ -57,7 +57,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author Phil Bryant
  */
 public abstract class AbstractAutoCloseableLayoutSaver
-		implements LayoutSaver {
+		implements AutoSavingLayoutSaver {
 
 	private static final Logger logger =
 			LoggerFactory.getLogger(AbstractAutoCloseableLayoutSaver.class);
@@ -195,6 +195,7 @@ public abstract class AbstractAutoCloseableLayoutSaver
 	 * @return {@code true} when auto save is enabled; otherwise, returns
 	 * {@code false}.
 	 */
+	@Override
 	public boolean isAutoSaveEnabled() {
 		return isAutoSaveEnabled;
 	}
@@ -250,10 +251,27 @@ public abstract class AbstractAutoCloseableLayoutSaver
 	}
 
 	/**
+	 * {@inheritDoc}
+	 *
+	 * @see #enableAutoSave(long, TimeUnit) for the same with a separate unit.
+	 */
+	@Override
+	public void enableAutoSave(final Duration interval) {
+		Objects.requireNonNull(interval, "interval");
+
+		if (interval.isZero() || interval.isNegative()) {
+			throw new IllegalArgumentException("interval must be greater than zero");
+		}
+
+		enableAutoSave(interval.toNanos(), TimeUnit.NANOSECONDS);
+	}
+
+	/**
 	 * Disables functionality to automatically save the docking layout.
 	 *
 	 * @see #enableAutoSave(long, TimeUnit) to enable automatic saving.
 	 */
+	@Override
 	public void disableAutoSave() {
 		synchronized (autoSaveLock) {
 			disableAutoSaveInternal();

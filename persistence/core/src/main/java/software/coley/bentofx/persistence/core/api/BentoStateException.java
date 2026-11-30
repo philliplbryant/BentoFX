@@ -1,8 +1,7 @@
 package software.coley.bentofx.persistence.core.api;
 
 /**
- * Indicates conditions that applications might want to catch when the saving
- * and restoring the layout of BentoFX docking components.
+ * Indicates that a docking layout could not be saved or restored.
  *
  * @author Phil Bryant
  */

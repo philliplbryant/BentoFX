@@ -11,10 +11,8 @@ import java.util.Optional;
  * and storage provider implementations to use and the human-readable name to
  * store with it.
  *
- * <p>A profile with only a layout identifier allows the persistence framework
- * to select codec and storage providers from the runtime dependencies.
- * Supplying codec and/or storage identifiers allows applications to select
- * specific providers when multiple implementations are available.</p>
+ * <p>When the codec or storage identifier is {@code null}, the persistence
+ * provider selects one.</p>
  *
  * @param layoutIdentifier stable identifier for the saved layout
  * @param codecIdentifier optional codec provider identifier
@@ -35,18 +33,14 @@ public record LayoutPersistenceProfile(
 	/**
 	 * Canonical constructor.
 	 *
-	 * <p>Validates the fields that a programmer sets, so that a profile which
-	 * could not be saved is refused where it was built rather than at the save
-	 * that needed it. The {@code layoutIdentifier} must satisfy
-	 * {@link LayoutIdentifiers#requireValid}, and the
-	 * provider-selector fields {@code codecIdentifier} and {@code
-	 * storageIdentifier} may be {@code null} but not blank, because {@code null}
-	 * means "framework selects one" and a blank string names no provider.</p>
+	 * <p>The layout identifier must satisfy
+	 * {@link LayoutIdentifiers#requireValid(String)}. The codec and storage
+	 * identifiers may be {@code null} but must not be blank. The display name
+	 * and group are not checked.</p>
 	 *
-	 * <p>{@code displayName} and {@code group} are user data that may arrive from
-	 * hand-edited storage, so blank values on those two fields pass through to
-	 * the layers above for defensive handling (for example,
-	 * {@code LayoutGroups.mergeGroupNames} drops blank group names).</p>
+	 * @throws NullPointerException if the layout identifier is {@code null}.
+	 * @throws IllegalArgumentException if the layout identifier is not usable,
+	 * or the codec or storage identifier is blank.
 	 */
 	public LayoutPersistenceProfile {
 		LayoutIdentifiers.requireValid(layoutIdentifier);
@@ -94,8 +88,7 @@ public record LayoutPersistenceProfile(
 	}
 
 	/**
-	 * Create a profile that lets the framework choose codec and storage
-	 * providers from runtime dependencies.
+	 * Create a profile with no codec, storage, display name or group.
 	 *
 	 * @param layoutIdentifier stable identifier for the saved layout
 	 * @return layout persistence profile
@@ -113,11 +106,7 @@ public record LayoutPersistenceProfile(
 	/**
 	 * Create a profile that carries a display name to store with the layout.
 	 *
-	 * <p>The caller supplies the layout identifier; this does not derive one
-	 * from the display name. Turning a user's chosen name into a valid
-	 * identifier is a separate step; see
-	 * {@link software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers}
-	 * for what makes an identifier usable.</p>
+	 * <p>The layout identifier is not derived from the display name.</p>
 	 *
 	 * @param layoutIdentifier stable identifier for the saved layout
 	 * @param displayName human-readable name to store with the layout
@@ -146,9 +135,8 @@ public record LayoutPersistenceProfile(
 	 * {@return this profile with a different display name and group, and the
 	 * same selections otherwise.}
 	 *
-	 * <p>What a rename and a move to another group are asked for with. Both
-	 * values are stored as given, so a {@code null} clears rather than
-	 * leaving what is stored alone.</p>
+	 * <p>A {@code null} value means no display name or no group, not the
+	 * current one.</p>
 	 *
 	 * @param displayName the name to store, or {@code null} to store none.
 	 * @param group the group to store, or {@code null} for no group.

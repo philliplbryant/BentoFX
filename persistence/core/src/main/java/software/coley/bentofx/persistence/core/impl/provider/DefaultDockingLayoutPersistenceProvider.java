@@ -96,7 +96,8 @@ public class DefaultDockingLayoutPersistenceProvider
 	/**
 	 * {@inheritDoc}
 	 *
-	 * <p>The returned {@link LayoutSaver} saves automatically. At each
+	 * <p>The returned {@link LayoutSaver} is an {@code AutoSavingLayoutSaver}
+	 * that is already saving automatically. At each
 	 * {@link AbstractAutoCloseableLayoutSaver#DEFAULT_AUTO_SAVE_INTERVAL}, it
 	 * saves the layout if a {@code DockEvent} has been received since the last
 	 * save. Closing it stops automatic saving and saves any change still

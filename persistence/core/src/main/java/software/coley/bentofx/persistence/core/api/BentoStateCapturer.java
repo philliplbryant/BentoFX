@@ -2,40 +2,23 @@ package software.coley.bentofx.persistence.core.api;
 
 import software.coley.bentofx.persistence.core.api.provider.BentoProvider;
 import software.coley.bentofx.persistence.core.api.state.BentoState;
-import software.coley.bentofx.persistence.core.api.state.LayoutState;
 import software.coley.bentofx.persistence.core.impl.DefaultBentoStateCapturer;
 
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Captures the current state of every available {@code Bento} as a list of
- * serializable {@link BentoState} records.
- *
- * <p>The walker side of the save pipeline, extracted as a public API so a
- * custom {@link software.coley.bentofx.persistence.core.api.provider.DockingLayoutPersistenceProvider}
- * can reuse it. The default {@link LayoutSaver} chains this with a
- * {@link software.coley.bentofx.persistence.core.api.codec.LayoutCodec} and a
- * {@link software.coley.bentofx.persistence.core.api.storage.LayoutStorage}; a
- * provider that wants structured relational storage calls {@link #capture()}
- * directly and decomposes the result into its own schema. See {@link
- * LayoutState} for the record a codec would normally wrap this output
- * in before encoding.</p>
- *
- * <p>JavaFX Application Thread only. {@link #capture()} reads container tree,
- * scene, and stage state that must be touched on the FX thread. The default
- * {@link LayoutSaver} runs it on the FX thread for you; a caller using this
- * interface directly is responsible for the same.</p>
+ * Captures the state of every available {@code Bento} as {@link BentoState}s.
  *
  * @author Phil Bryant
  */
 public interface BentoStateCapturer {
 
 	/**
-	 * {@return a {@link BentoStateCapturer} backed by the framework's default
-	 * implementation.}
+	 * {@return a new {@link BentoStateCapturer} for the {@code Bento}s the
+	 * provider supplies.}
 	 *
-	 * @param bentoProvider supplies the {@code Bento} instances to walk.
+	 * @param bentoProvider supplies the {@code Bento}s to capture.
 	 * @throws NullPointerException when {@code bentoProvider} is {@code null}.
 	 */
 	static BentoStateCapturer create(final BentoProvider bentoProvider) {
@@ -48,9 +31,12 @@ public interface BentoStateCapturer {
 	 * {@return the captured state of every available {@code Bento}, in the order
 	 * the {@link BentoProvider} reports them.}
 	 *
-	 * <p>Each {@link BentoState} carries the identifier of its {@code Bento},
-	 * its root branches, and the {@code DragDropStage}s whose scene root is a root
-	 * branch of that {@code Bento}. Must be called on the JavaFX Application
+	 * <p>Each {@link BentoState} holds the identifier of its {@code Bento}, its
+	 * root branches, and the {@code DragDropStage}s whose scene root is one of
+	 * its root branches. Only root branches attached to a {@code Scene} are
+	 * captured.</p>
+	 *
+	 * <p>This method should only be called on the JavaFX Application
 	 * Thread.</p>
 	 */
 	List<BentoState> capture();

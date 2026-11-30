@@ -34,6 +34,33 @@ class AbstractAutoCloseableLayoutSaverTest {
 		}
 	}
 
+	@Test
+	void enableAutoSaveWithADurationArmsAndRejectsANonPositiveInterval() {
+		try (DockingLayoutSaver saver = new DockingLayoutSaver(
+				new InMemoryLayoutCodec(),
+				new InMemoryLayoutStorage(),
+				new DefaultBentoProvider()
+		)) {
+			assertThatThrownBy(() -> saver.enableAutoSave(Duration.ZERO))
+					.describedAs("enableAutoSave(Duration.ZERO)")
+					.isInstanceOf(IllegalArgumentException.class);
+
+			assertThatThrownBy(() -> saver.enableAutoSave(Duration.ofSeconds(-1)))
+					.describedAs("enableAutoSave(-1 second)")
+					.isInstanceOf(IllegalArgumentException.class);
+
+			saver.enableAutoSave(Duration.ofMinutes(1));
+			assertThat(saver.isAutoSaveEnabled())
+					.describedAs("auto-save after enableAutoSave(1 minute)")
+					.isTrue();
+
+			saver.disableAutoSave();
+			assertThat(saver.isAutoSaveEnabled())
+					.describedAs("auto-save after disableAutoSave()")
+					.isFalse();
+		}
+	}
+
 	/**
 	 * A save that fails leaves the layout changed, so the next scheduled save
 	 * tries again instead of treating the change as saved.

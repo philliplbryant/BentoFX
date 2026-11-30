@@ -12,7 +12,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Defines the layout of a {@code Bento} for persisting it.
+ * Represents the layout of a {@code Bento}, which is the root branches and
+ * drag/drop stages it holds.
+ *
+ * <p>An instance holds JavaFX controls, so it should only be used on the
+ * JavaFX Application Thread.</p>
  *
  * @author Phil Bryant
  */
@@ -52,51 +56,29 @@ public class BentoLayout implements Identifiable {
 	}
 
 	/**
-	 * {@return an immutable {@link List} of the restored
+	 * {@return an immutable {@link List} of the
 	 * {@link DockContainerRootBranch}es, in the order they were added.}
 	 *
-	 * <p>These are not attached to a {@code Scene}. The application is
-	 * responsible for placing them, and must do so before the next save - a
-	 * {@link DockContainerRootBranch} only registers itself with its
-	 * {@code Bento} once it has a {@code Scene}, so an unattached branch is
-	 * invisible to a capture.</p>
+	 * <p>The branches are not attached to a {@code Scene}.</p>
 	 */
 	public List<DockContainerRootBranch> getRootBranches() {
 		return rootBranches;
 	}
 
 	/**
-	 * {@return an immutable {@link List} of the restored
-	 * {@link DragDropStage}s, in the order they were added.}
+	 * {@return an immutable {@link List} of the {@link DragDropStage}s, in the
+	 * order they were added.}
 	 *
-	 * <p>These are not shown. Whether a restored stage should be visible is the
-	 * application's decision - see {@link #wasShowing(DragDropStage)} for what
-	 * the persisted layout recorded.</p>
+	 * <p>The stages are not shown. {@link #wasShowing(DragDropStage)} reports
+	 * whether each one was showing when its layout was saved.</p>
 	 */
 	public List<DragDropStage> getDragDropStages() {
 		return dragDropStages;
 	}
 
 	/**
-	 * {@return {@code true} when the persisted layout recorded this
-	 * {@link DragDropStage} as showing.}
-	 *
-	 * <p>This module never shows a stage, so this is the value an application
-	 * needs in order to restore visibility along with the rest of the layout:</p>
-	 *
-	 * {@snippet lang = java:
-	 * for (final DragDropStage stage : bentoLayout.getDragDropStages()) {
-	 *     if (bentoLayout.wasShowing(stage)) {
-	 *         stage.show();
-	 *     }
-	 * }
-	 *}
-	 *
-	 * <p>A stage the persisted state said nothing about counts as showing. The
-	 * captor always records the flag, so an absent value means either a
-	 * hand-built state or a layout written before this was honoured, and showing
-	 * it matches what those layouts already did - the alternative would silently
-	 * stop restoring detached windows.</p>
+	 * {@return {@code true} when the {@link DragDropStage} was showing when its
+	 * layout was saved, otherwise {@code false}.}
 	 *
 	 * @param dragDropStage the stage to ask about, compared by identity.
 	 */
@@ -140,14 +122,9 @@ public class BentoLayout implements Identifiable {
 		/**
 		 * {@return this builder for chaining method calls.}
 		 *
-		 * <p>There is deliberately no overload without {@code wasShowing}: the
-		 * flag was previously captured and then dropped on the floor, and an
-		 * overload that defaulted it would let a caller reintroduce that silently.
-		 * </p>
-		 *
 		 * @param dragDropStage the {@link DragDropStage} to add.
-		 * @param wasShowing whether the persisted layout recorded the stage as
-		 * showing - see {@link BentoLayout#wasShowing(DragDropStage)}.
+		 * @param wasShowing whether the stage was showing when its layout was
+		 * saved.
 		 */
 		public BentoLayoutBuilder addDragDropStage(
 				final DragDropStage dragDropStage,
