@@ -54,7 +54,7 @@ public class Runner {
 		// Gives this demo's persisted layouts their own subdirectory of the
 		// resolved BentoFX home, rather than the shared default every
 		// unconfigured BentoFX-based application on this machine would use.
-		// Must happen before DockingLayoutPersistence.provider() is first
+		// Must happen before createDockingLayoutPersistenceProvider() is first
 		// called, which for BoxApp is as soon as its constructor runs - i.e.
 		// before Application.launch(...) below, not from inside BoxApp
 		// itself. An application can reach the same setting with no code at

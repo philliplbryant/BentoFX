@@ -215,10 +215,10 @@ Both provider interfaces are discovered the same way, so both implementations mu
 
 <h3 id="supplying-configured-providers">Supplying Configured Providers Instead</h3>
 
-A provider that needs configuration, such as a storage provider that connects to a remote database, can skip registration. The application constructs the codec and storage providers itself and passes them to `DockingLayoutPersistence.getDockingLayoutPersistenceProvider(List, List)`, which selects from those providers only. Providers registered as services are not used.
+A provider that needs configuration, such as a storage provider that connects to a remote database, can skip registration. The application constructs the codec and storage providers itself and passes them to `DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider(List, List)`, which selects from those providers only. Providers registered as services are not used.
 
 ```java
-final DockingLayoutPersistenceProvider persistence = getDockingLayoutPersistenceProvider(
+final DockingLayoutPersistenceProvider persistence = createDockingLayoutPersistenceProvider(
         List.of(new JsonLayoutCodecProvider()),
         List.of(new MyRemoteLayoutStorageProvider(dataSource))
 );

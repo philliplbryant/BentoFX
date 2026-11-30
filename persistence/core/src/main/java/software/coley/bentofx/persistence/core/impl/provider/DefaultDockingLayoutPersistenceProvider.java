@@ -62,7 +62,7 @@ public class DefaultDockingLayoutPersistenceProvider
 	 * thread happens to construct this. An implementation living in a class loader
 	 * that this module cannot see - a container or plugin loader - will not be
 	 * found, and has to be passed to
-	 * {@code DockingLayoutPersistence.getDockingLayoutPersistenceProvider}
+	 * {@code DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider}
 	 * instead.</p>
 	 */
 	public DefaultDockingLayoutPersistenceProvider() {
@@ -616,7 +616,8 @@ public class DefaultDockingLayoutPersistenceProvider
 					"No " + providerType.getSimpleName() + " implementation was found. " +
 							"Add a runtime dependency that provides " + providerType.getSimpleName() + ". " +
 							"If one is present but in a class loader this module cannot see, " +
-							"pass it to DockingLayoutPersistence.getDockingLayoutPersistenceProvider(List, List)."
+							"pass it to DockingLayoutPersistenceProviderFactory" +
+							".createDockingLayoutPersistenceProvider(List, List)."
 			);
 		}
 

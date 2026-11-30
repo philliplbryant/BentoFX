@@ -16,9 +16,9 @@ import java.util.ServiceLoader;
  *
  * @author Phil Bryant
  */
-public final class DockingLayoutPersistence {
+public final class DockingLayoutPersistenceProviderFactory {
 
-	private DockingLayoutPersistence() {
+	private DockingLayoutPersistenceProviderFactory() {
 		throw new IllegalStateException("Utility class");
 	}
 
@@ -31,7 +31,7 @@ public final class DockingLayoutPersistence {
 	 *
 	 * @throws IllegalStateException when no implementation is registered.
 	 */
-	public static DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider() {
+	public static DockingLayoutPersistenceProvider createDockingLayoutPersistenceProvider() {
 
 		// Resolved against this class's own loader rather than the thread context
 		// loader. The two are the same in an ordinary launch, but a container or
@@ -40,7 +40,7 @@ public final class DockingLayoutPersistence {
 		// implementation found" and sends the reader looking in the wrong place.
 		return ServiceLoader.load(
 						DockingLayoutPersistenceProvider.class,
-						DockingLayoutPersistence.class.getClassLoader()
+						DockingLayoutPersistenceProviderFactory.class.getClassLoader()
 				)
 				.findFirst()
 				.orElseThrow(() -> new IllegalStateException(
@@ -65,7 +65,7 @@ public final class DockingLayoutPersistence {
 	 * {@code null} element.
 	 * @throws IllegalArgumentException if either list is empty.
 	 */
-	public static DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider(
+	public static DockingLayoutPersistenceProvider createDockingLayoutPersistenceProvider(
 			final List<LayoutCodecProvider> layoutCodecProviders,
 			final List<LayoutStorageProvider> layoutStorageProviders
 	) {

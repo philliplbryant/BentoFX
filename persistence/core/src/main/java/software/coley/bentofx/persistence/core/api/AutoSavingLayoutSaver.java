@@ -20,15 +20,14 @@ public interface AutoSavingLayoutSaver extends LayoutSaver {
 	 *
 	 * @param interval the time between automatic saves.
 	 *
-	 * @throws IllegalArgumentException if {@code interval} is zero or
-	 * negative.
+	 * @throws IllegalArgumentException if {@code interval} is zero or negative.
 	 * @throws IllegalStateException if this saver has been closed.
 	 */
 	void enableAutoSave(Duration interval);
 
 	/**
 	 * Stops saving the layout automatically. A later call to
-	 * {@link #enableAutoSave(Duration)} starts it again.
+	 * {@link #enableAutoSave(Duration)} should start it again.
 	 */
 	void disableAutoSave();
 

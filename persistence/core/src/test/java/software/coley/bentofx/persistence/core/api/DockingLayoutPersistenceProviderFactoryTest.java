@@ -14,10 +14,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static software.coley.bentofx.persistence.core.api.DockingLayoutPersistence.getDockingLayoutPersistenceProvider;
+import static software.coley.bentofx.persistence.core.api.DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider;
 import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 
-class DockingLayoutPersistenceTest {
+class DockingLayoutPersistenceProviderFactoryTest {
 
 	/**
 	 * No storage provider is registered on this module's test class path, so a
@@ -30,7 +30,7 @@ class DockingLayoutPersistenceTest {
 				new ConfigurableLayoutCodecProvider("supplied-codec", true);
 
 		final DockingLayoutPersistenceProvider provider =
-				DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+				createDockingLayoutPersistenceProvider(
 						List.of(codecProvider),
 						List.of(new InMemoryLayoutStorageProvider())
 				);
@@ -48,7 +48,7 @@ class DockingLayoutPersistenceTest {
 		final List<LayoutStorageProvider> storageProviders =
 				List.of(new InMemoryLayoutStorageProvider());
 
-		assertThatThrownBy(() -> DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+		assertThatThrownBy(() -> createDockingLayoutPersistenceProvider(
 				List.of(),
 				storageProviders
 		))
@@ -61,7 +61,7 @@ class DockingLayoutPersistenceTest {
 		final List<LayoutCodecProvider> codecProviders =
 				List.of(new ConfigurableLayoutCodecProvider("codec", true));
 
-		assertThatThrownBy(() -> DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+		assertThatThrownBy(() -> createDockingLayoutPersistenceProvider(
 				codecProviders,
 				List.of()
 		))
@@ -76,7 +76,7 @@ class DockingLayoutPersistenceTest {
 		final List<LayoutStorageProvider> storageProviders =
 				List.of(new InMemoryLayoutStorageProvider());
 
-		assertThatThrownBy(() -> DockingLayoutPersistence.getDockingLayoutPersistenceProvider(
+		assertThatThrownBy(() -> createDockingLayoutPersistenceProvider(
 				null,
 				storageProviders
 		))
@@ -89,13 +89,13 @@ class DockingLayoutPersistenceTest {
 	 * {@code ServiceLoader} both ways: a {@code provides} directive in
 	 * {@code module-info.java} for the module path, and a
 	 * {@code META-INF/services} file for the class path. The test runs on the
-	 * class path, so {@code provider()} resolves the default rather than
+	 * class path, so {@code createDockingLayoutPersistenceProvider()} resolves the default rather than
 	 * throwing, which is the behavior a class-path application depends on.
 	 */
 	@Test
 	void providerResolvesTheDefaultImplementation() {
-		assertThat(getDockingLayoutPersistenceProvider())
-				.describedAs("provider() resolved from the class path")
+		assertThat(createDockingLayoutPersistenceProvider())
+				.describedAs("createDockingLayoutPersistenceProvider() resolved from the class path")
 				.isInstanceOf(DefaultDockingLayoutPersistenceProvider.class);
 	}
 
@@ -106,8 +106,8 @@ class DockingLayoutPersistenceTest {
 	 */
 	@Test
 	void utilityClassConstructorThrowsIllegalStateException() throws Exception {
-		final Constructor<DockingLayoutPersistence> constructor =
-				DockingLayoutPersistence.class.getDeclaredConstructor();
+		final Constructor<DockingLayoutPersistenceProviderFactory> constructor =
+				DockingLayoutPersistenceProviderFactory.class.getDeclaredConstructor();
 		constructor.setAccessible(true);
 
 		assertThatThrownBy(constructor::newInstance)

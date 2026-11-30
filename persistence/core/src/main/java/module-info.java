@@ -19,10 +19,11 @@ module bento.fx.persistence.core {
 
 	/*
 	 * This module both provides and uses the persistence provider, which is
-	 * deliberate: DockingLayoutPersistence.provider() performs the lookup here so
-	 * that consumers do not have to. Without this clause that call fails with a
-	 * ServiceConfigurationError, and every consuming application would need a
-	 * 'uses' clause of its own instead.
+	 * deliberate:
+	 * DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()
+	 * performs the lookup here so that consumers do not have to. Without this
+	 * clause that call fails with a ServiceConfigurationError, and every
+	 * consuming application would need a 'uses' clause of its own instead.
 	 */
 	uses DockingLayoutPersistenceProvider;
 
@@ -64,7 +65,8 @@ module bento.fx.persistence.core {
 	 *
 	 * The provides clause here does not need its package exported: the module
 	 * system instantiates a service implementation reflectively. Consumers obtain
-	 * the provider through DockingLayoutPersistence.provider().
+	 * the provider through
+	 * DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider().
 	 */
 	provides DockingLayoutPersistenceProvider with DefaultDockingLayoutPersistenceProvider;
 }

@@ -3,7 +3,7 @@
 # module-info.java declares the same provider with a `provides` directive, and the
 # JVM honors that only when this jar is on the module path. An application that
 # puts it on the class path - still the default for most - finds no provider at
-# all, and DockingLayoutPersistence.provider() fails with "No
+# all, and createDockingLayoutPersistenceProvider() fails with "No
 # DockingLayoutPersistenceProvider implementation was found." even though
 # persistence-core is present.
 #

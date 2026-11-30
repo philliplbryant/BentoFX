@@ -137,10 +137,10 @@ The environment variable form needs no application code: set it before the proce
 LocalLayoutStorageDirectory.configureNamespace("my-app");
 
 final DockingLayoutPersistenceProvider persistence =
-        DockingLayoutPersistence.provider();
+        createDockingLayoutPersistenceProvider();
 ```
 
-Order matters. Whichever way these are set, it has to happen before the first save, restore, or query, because that's when a storage provider reads their values. In practice that means before `DockingLayoutPersistence.getDockingLayoutPersistenceProvider()` is first called. The persistence demo does exactly this in [Runner.java](../../demos/persistence/src/main/java/software/coley/bentofx/demo/persistence/Runner.java).
+Order matters. Whichever way these are set, it has to happen before the first save, restore, or query, because that's when a storage provider reads their values. In practice that means before `DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()` is first called. The persistence demo does exactly this in [Runner.java](../../demos/persistence/src/main/java/software/coley/bentofx/demo/persistence/Runner.java).
 
 A namespace separates one application's layouts from another's, not how a user's own layouts are separated from each other (which is referred to as a group). Layouts are distinguished by their identifiers, and grouped for display with [layout groups](#managing-several-layouts).
 

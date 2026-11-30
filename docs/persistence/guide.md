@@ -229,13 +229,13 @@ Both providers resolve their location through `software.coley.bentofx.persistenc
 
 The environment variable form needs no application code at all - set it before the process starts, the same way `JAVA_HOME` or `GRADLE_USER_HOME` work, and the next storage provider that resolves its location picks it up. The persistence demo's [Runner.java](../../demos/persistence/src/main/java/software/coley/bentofx/demo/persistence/Runner.java) sets its namespace this way, in code, using `LocalLayoutStorageDirectory.configureNamespace("persistence-demo")`.
 
-`LocalLayoutStorageDirectory.configureNamespace` and `configureHome(Path)` are typed alternatives to calling `System.setProperty` directly. Whichever way these options are set, the call has to happen before the first save, restore, or catalog call. In practice, this is before `DockingLayoutPersistence.getDockingLayoutPersistenceProvider()` is first called, since that is when a storage provider actually reads the location:
+`LocalLayoutStorageDirectory.configureNamespace` and `configureHome(Path)` are typed alternatives to calling `System.setProperty` directly. Whichever way these options are set, the call has to happen before the first save, restore, or catalog call. In practice, this is before `DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()` is first called, since that is when a storage provider actually reads the location:
 
 ```java
 LocalLayoutStorageDirectory.configureNamespace("my-app");
 
 final DockingLayoutPersistenceProvider persistence =
-        DockingLayoutPersistence.provider();
+        createDockingLayoutPersistenceProvider();
 ```
 
 <h4 id="restoring-the-layout">Restoring the Layout</h4>

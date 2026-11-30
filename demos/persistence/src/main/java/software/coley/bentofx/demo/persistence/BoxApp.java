@@ -37,7 +37,6 @@ import software.coley.bentofx.persistence.core.api.BentoLayout.BentoLayoutBuilde
 import software.coley.bentofx.persistence.core.api.BentoStateException;
 import software.coley.bentofx.persistence.core.api.DockingLayout;
 import software.coley.bentofx.persistence.core.api.DockingLayout.DockingLayoutBuilder;
-import software.coley.bentofx.persistence.core.api.DockingLayoutPersistence;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
 import software.coley.bentofx.persistence.core.api.LayoutRestorer;
 import software.coley.bentofx.persistence.core.api.LayoutSaver;
@@ -52,17 +51,8 @@ import software.coley.bentofx.persistence.core.api.provider.StageIconImageProvid
 import java.util.List;
 import java.util.function.Supplier;
 
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.BOOKMARKS;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_1;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_2;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_3;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_4;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.CLASS_5;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.LOGGING;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.MODIFICATIONS;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.PROBLEMS;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.TERMINAL;
-import static software.coley.bentofx.demo.persistence.provider.DockableProperties.WORKSPACE;
+import static software.coley.bentofx.demo.persistence.provider.DockableProperties.*;
+import static software.coley.bentofx.persistence.core.api.DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider;
 import static software.coley.bentofx.persistence.core.api.provider.BentoProvider.createBentoProvider;
 import static software.coley.bentofx.persistence.core.api.storage.LayoutIdentifiers.SESSION_LAYOUT_IDENTIFIER;
 
@@ -82,7 +72,7 @@ public class BoxApp extends Application implements DockingLayoutOwner {
 	private final Bento bento = new Bento("box-app-bento");
 
 	private final DockingLayoutPersistenceProvider persistenceProvider =
-			DockingLayoutPersistence.getDockingLayoutPersistenceProvider();
+			createDockingLayoutPersistenceProvider();
 
 	private final DockableContentProvider dockableContentProvider =
 			new BoxAppDockableContentProvider(

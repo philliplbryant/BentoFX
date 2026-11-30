@@ -59,7 +59,7 @@ public interface DockingLayoutOwner {
 	 * {@return the provider this application reads and writes layouts through.}
 	 *
 	 * <p>This should be the application's own instance. Each call to
-	 * {@code DockingLayoutPersistence.getDockingLayoutPersistenceProvider()}
+	 * {@code DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()}
 	 * resolves the service again, so it is meant to be made once at start-up
 	 * and the result held.</p>
 	 */

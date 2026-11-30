@@ -16,7 +16,7 @@ import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfi
  * about any existing layouts that are already stored.
  *
  * <p>Obtain the default instance using
- * {@code DockingLayoutPersistence.getDockingLayoutPersistenceProvider()}.</p>
+ * {@code DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()}.</p>
  *
  * @author Phil Bryant
  */

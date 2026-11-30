@@ -23,6 +23,6 @@ module bento.fx.demo.persistence {
 	// application classes in them.
 	exports software.coley.bentofx.demo.persistence;
 
-	// No 'uses' clause for the persistence provider: DockingLayoutPersistence
+	// No 'uses' clause for the persistence provider: DockingLayoutPersistenceProviderFactory
 	// performs that lookup inside the persistence API module.
 }
