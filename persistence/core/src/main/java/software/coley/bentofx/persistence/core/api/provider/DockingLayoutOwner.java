@@ -2,7 +2,6 @@ package software.coley.bentofx.persistence.core.api.provider;
 
 import software.coley.bentofx.persistence.core.api.DockingLayout;
 import software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile;
-import software.coley.bentofx.persistence.core.ui.layoutsmenu.LayoutsMenu;
 
 import java.util.function.Supplier;
 
@@ -10,31 +9,23 @@ import java.util.function.Supplier;
  * The owner of an application's docking layout, which can replace the layout
  * on screen with another.
  *
- * <p>Offered for applications to implement, but nothing in the persistence
- * framework calls it during a save or a restore. It is intended for use by
- * application user controls such as the {@link LayoutsMenu}.</p>
- *
  * @author Phil Bryant
  */
 public interface DockingLayoutOwner {
 
 	/**
-	 * {@return the layout the application builds for itself.}
-	 *
-	 * <p>What a restore falls back to when nothing has been saved, and what the
-	 * {@code Default} menu item switches to.</p>
+	 * {@return the layout the application builds for itself, without reading
+	 * any stored layout.}
 	 */
 	DockingLayout getDefaultDockingLayout();
 
 	/**
-	 * {@return the identified {@link DockingLayout} when one has been saved, or
-	 * the fallback supplier's layout when none has or it cannot be read.}
+	 * {@return the stored {@link DockingLayout}, or the supplier's layout when
+	 * the layout is not stored or cannot be restored.}
 	 *
 	 * @param layoutPersistenceProfile identifies the layout to restore.
-	 * @param fallbackLayoutSupplier supplies the layout to use instead when
-	 * nothing can be restored. Startup passes the default layout; a switch
-	 * between saved layouts passes an empty one, so that a failure shows up as
-	 * nothing to apply rather than as the default layout arriving unasked.
+	 * @param fallbackLayoutSupplier supplies the layout to return when the
+	 * layout is not stored or cannot be restored.
 	 *
 	 * @see #getDefaultDockingLayout()
 	 */
@@ -44,34 +35,31 @@ public interface DockingLayoutOwner {
 	);
 
 	/**
-	 * {@return {@code true} when the supplied layout was applied; otherwise,
-	 * {@code false}, meaning the layout on screen was left alone.}
+	 * Replaces the layout on screen with the supplied layout.
 	 *
-	 * <p>Telling the user about a switch that did not happen is left to the
-	 * caller, which is where the wording for a restore that could not be
-	 * carried out belongs.</p>
+	 * <p>This method should only be called on the JavaFX Application
+	 * Thread.</p>
 	 *
 	 * @param dockingLayoutSupplier supplies the layout to switch to.
+	 *
+	 * @return {@code true} when the supplied layout was applied, {@code false}
+	 * when the layout on screen is unchanged.
 	 */
 	boolean switchToLayout(Supplier<DockingLayout> dockingLayoutSupplier);
 
 	/**
 	 * {@return the provider this application reads and writes layouts through.}
 	 *
-	 * <p>This should be the application's own instance. Each call to
-	 * {@code DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()}
-	 * resolves the service again, so it is meant to be made once at start-up
-	 * and the result held.</p>
+	 * <p>Each call should return the same instance.</p>
 	 */
 	DockingLayoutPersistenceProvider getDockingLayoutPersistenceProvider();
 
 	/**
-	 * {@return the provider naming the {@code Bento}s whose layouts this
+	 * {@return the provider of the {@code Bento}s whose layouts this
 	 * application saves and restores.}
 	 *
-	 * <p>A registry of live objects that only the application can supply, and
-	 * the same one it hands to a restorer, so that what a control saves is what
-	 * the application would have saved itself.</p>
+	 * <p>This should be the same provider the application passes to its own
+	 * savers and restorers.</p>
 	 */
 	BentoProvider getBentoProvider();
 }

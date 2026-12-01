@@ -11,12 +11,8 @@ import java.util.List;
 import static software.coley.bentofx.persistence.core.api.LayoutPersistenceProfile.getLayoutPersistenceProfile;
 
 /**
- * Provides the {@link LayoutSaver} and {@link LayoutRestorer} an application
- * uses to persist and restore its docking layout. Also provides information
- * about any existing layouts that are already stored.
- *
- * <p>Obtain the default instance using
- * {@code DockingLayoutPersistenceProviderFactory.createDockingLayoutPersistenceProvider()}.</p>
+ * Creates the {@link LayoutSaver}s and {@link LayoutRestorer}s for docking
+ * layouts, and reads and changes the layouts already stored.
  *
  * @author Phil Bryant
  */
@@ -26,12 +22,11 @@ public interface DockingLayoutPersistenceProvider {
 	 * {@return a {@link LayoutSaver} for the layout with the specified
 	 * identifier.}
 	 *
-	 * @param layoutIdentifier the identifier to use to distinguish the
-	 * {@link LayoutSaver} from other {@link LayoutSaver}s.
-	 * @param bentoProvider used to acquire {@code Bento}.
+	 * @param layoutIdentifier identifies the layout to save.
+	 * @param bentoProvider supplies the {@code Bento}s whose layout is saved.
 	 *
 	 * @throws BentoStateException when the {@link LayoutSaver} cannot be
-	 * returned.
+	 * created.
 	 */
 	default LayoutSaver getLayoutSaver(
 			final String layoutIdentifier,
@@ -50,12 +45,12 @@ public interface DockingLayoutPersistenceProvider {
 	 * before the JavaFX toolkit shuts down, as {@link LayoutSaver#close()}
 	 * describes.</p>
 	 *
-	 * @param layoutPersistenceProfile identifies the {@link LayoutSaver} to
-	 * return.
-	 * @param bentoProvider used to acquire {@code Bento}.
+	 * @param layoutPersistenceProfile identifies the layout to save, and
+	 * optionally the codec and storage to save it with.
+	 * @param bentoProvider supplies the {@code Bento}s whose layout is saved.
 	 *
 	 * @throws BentoStateException when the {@link LayoutSaver} cannot be
-	 * returned.
+	 * created.
 	 */
 	LayoutSaver getLayoutSaver(
 			final LayoutPersistenceProfile layoutPersistenceProfile,
@@ -63,21 +58,21 @@ public interface DockingLayoutPersistenceProvider {
 	) throws BentoStateException;
 
 	/**
-	 * {@return a {@code LayoutRestorer} with the specified identifier.}
+	 * {@return a {@link LayoutRestorer} for the layout with the specified
+	 * identifier.}
 	 *
-	 * @param layoutIdentifier the identifier to use to distinguish the
-	 * {@code LayoutRestorer} from other {@code LayoutRestorer}s.
-	 * @param bentoProvider used to acquire {@code Bento}.
-	 * @param dockableContentProvider used to acquire {@code DockableContent}
-	 * @param stageIconImageProvider used to acquire {@code Stage} icon
-	 * {@code Image}s, {@code null} when a restored {@code Stage} should not
-	 * have its icon {@code Image}s set.
-	 * @param dockContainerLeafMenuFactoryProvider used to acquire
-	 * {@code DockContainerLeafMenuFactory}, {@code null} when the
-	 * {@code DockContainerLeafMenu} should not be set.
+	 * @param layoutIdentifier identifies the layout to restore.
+	 * @param bentoProvider supplies the {@code Bento}s to restore into.
+	 * @param dockableContentProvider supplies the content of restored
+	 * {@code Dockable}s.
+	 * @param stageIconImageProvider supplies the icons of restored
+	 * {@code DragDropStage}s, or {@code null} to leave their icons unset.
+	 * @param dockContainerLeafMenuFactoryProvider supplies the menu factory of
+	 * restored {@code DockContainerLeaf}s, or {@code null} to leave their menus
+	 * unset.
 	 *
-	 * @throws BentoStateException when the {@code LayoutRestorer} cannot be
-	 * returned.
+	 * @throws BentoStateException when the {@link LayoutRestorer} cannot be
+	 * created.
 	 */
 	default LayoutRestorer getLayoutRestorer(
 			final String layoutIdentifier,
@@ -96,21 +91,21 @@ public interface DockingLayoutPersistenceProvider {
 	}
 
 	/**
-	 * {@return a {@code LayoutRestorer} with the specified identifier.}
+	 * {@return a {@link LayoutRestorer} for the specified profile.}
 	 *
-	 * @param layoutPersistenceProfile identifies the {@link LayoutRestorer} to
-	 * return.
-	 * @param bentoProvider used to acquire {@code Bento}.
-	 * @param dockableContentProvider used to acquire {@code DockableContent}
-	 * @param stageIconImageProvider used to acquire {@code Stage} icon
-	 * {@code Image}s, {@code null} when a restored {@code Stage} should not
-	 * have its icon {@code Image}s set.
-	 * @param dockContainerLeafMenuFactoryProvider used to acquire
-	 * {@code DockContainerLeafMenuFactory}, {@code null} when the
-	 * {@code DockContainerLeafMenu} should not be set.
+	 * @param layoutPersistenceProfile identifies the layout to restore, and
+	 * optionally the codec and storage holding it.
+	 * @param bentoProvider supplies the {@code Bento}s to restore into.
+	 * @param dockableContentProvider supplies the content of restored
+	 * {@code Dockable}s.
+	 * @param stageIconImageProvider supplies the icons of restored
+	 * {@code DragDropStage}s, or {@code null} to leave their icons unset.
+	 * @param dockContainerLeafMenuFactoryProvider supplies the menu factory of
+	 * restored {@code DockContainerLeaf}s, or {@code null} to leave their menus
+	 * unset.
 	 *
-	 * @throws BentoStateException when the {@code LayoutRestorer} cannot be
-	 * returned.
+	 * @throws BentoStateException when the {@link LayoutRestorer} cannot be
+	 * created.
 	 */
 	LayoutRestorer getLayoutRestorer(
 			final LayoutPersistenceProfile layoutPersistenceProfile,
@@ -124,7 +119,7 @@ public interface DockingLayoutPersistenceProvider {
 	 * Saves the current docking layout once, under the specified identifier.
 	 *
 	 * @param layoutIdentifier identifies the layout to write.
-	 * @param bentoProvider used to acquire {@code Bento}.
+	 * @param bentoProvider supplies the {@code Bento}s whose layout is saved.
 	 *
 	 * @throws BentoStateException when the layout cannot be saved.
 	 */
@@ -141,20 +136,18 @@ public interface DockingLayoutPersistenceProvider {
 	/**
 	 * Saves the current docking layout once, for the specified profile.
 	 *
-	 * <p>This provides "save as" functionality. Nothing is left running and no
-	 * storage is held once the call returns. Use this for a layout a user asked
-	 * to keep under a name. Use {@link #getLayoutSaver} for
-	 * the layout that follows the session.</p>
+	 * <p>Nothing is left running and no storage is held once the call
+	 * returns.</p>
 	 *
-	 * <p>This reads the root branches that have a {@code Scene}, so it must be
-	 * called while the layout it should capture is showing.</p>
+	 * <p>Capturing the layout requires the JavaFX Application Thread, so this
+	 * method must be called while the JavaFX toolkit is running. Only root
+	 * branches attached to a {@code Scene} are saved.</p>
 	 *
 	 * @param layoutPersistenceProfile identifies the layout to write, and
 	 * optionally the codec and storage to write it with.
-	 * @param bentoProvider used to acquire {@code Bento}.
+	 * @param bentoProvider supplies the {@code Bento}s whose layout is saved.
 	 *
 	 * @throws BentoStateException when the layout cannot be saved.
-	 * @see #getLayoutSaver for the layout that follows the session.
 	 */
 	void saveLayout(
 			final LayoutPersistenceProfile layoutPersistenceProfile,
@@ -162,16 +155,12 @@ public interface DockingLayoutPersistenceProvider {
 	) throws BentoStateException;
 
 	/**
-	 * {@return the identifiers of the layouts already stored, in no particular
-	 * order.}
+	 * {@return the identifiers of every layout the profile's storage holds, in
+	 * no particular order.}
 	 *
-	 * <p>The profile selects the codec and the storage. This reports every
-	 * layout the destination holds. That includes the layout a
-	 * {@link LayoutSaver} from {@link #getLayoutSaver} saves to, so a list of
-	 * layouts a user may restore should filter that one out.</p>
-	 *
-	 * <p>An empty list means the destination holds no layouts, or that the
-	 * storage implementation cannot enumerate them.</p>
+	 * <p>The list includes layouts written by a {@link LayoutSaver}, such as the
+	 * session layout. An empty list means the storage holds no layouts, or that
+	 * it cannot enumerate them.</p>
 	 *
 	 * @param layoutPersistenceProfile selects the codec and storage to ask.
 	 *
@@ -182,23 +171,16 @@ public interface DockingLayoutPersistenceProvider {
 	) throws BentoStateException;
 
 	/**
-	 * {@return a profile for each layout already stored, carrying its
-	 * identifier and its display name, in no particular order.}
+	 * {@return a profile for each layout the profile's storage holds, carrying
+	 * its identifier, display name and group, in no particular order.}
 	 *
-	 * <p>Unlike {@link #getStoredLayoutIdentifiers}, this reads each layout's
-	 * display name, which means opening and decoding every stored layout - the
-	 * display name lives inside the layout, not in its identifier. Use it to
-	 * populate a menu that shows users the names they chose; use the identifier
-	 * listing when the names are not needed.</p>
+	 * <p>The same layouts are listed as by {@link #getStoredLayoutIdentifiers}.
+	 * Each stored layout is read and decoded to get its display name and
+	 * group. A layout that cannot be read is listed with no display name and
+	 * no group.</p>
 	 *
 	 * <p>Each returned profile carries the codec and storage identifiers of the
-	 * profile passed in, so it can be handed straight back to
-	 * {@link #getLayoutRestorer} or {@link #deleteLayout}. The session layout
-	 * is included, as it is in the identifier listing.</p>
-	 *
-	 * <p>A stored layout that cannot be read is still listed, with no display
-	 * name and no group, so that one damaged layout neither hides the others
-	 * nor becomes impossible to delete.</p>
+	 * profile passed in.</p>
 	 *
 	 * @param layoutPersistenceProfile selects the codec and storage to ask.
 	 *
@@ -209,8 +191,8 @@ public interface DockingLayoutPersistenceProvider {
 	) throws BentoStateException;
 
 	/**
-	 * {@return {@code true} when the profile's layout is already stored;
-	 * otherwise, {@code false}.}
+	 * {@return {@code true} when the profile's layout is stored, otherwise
+	 * {@code false}.}
 	 *
 	 * @param layoutPersistenceProfile identifies the layout, and optionally the
 	 * codec and storage holding it.
@@ -237,14 +219,14 @@ public interface DockingLayoutPersistenceProvider {
 	) throws BentoStateException;
 
 	/**
-	 * Stores a different display name and group for a layout already in
-	 * storage, leaving the docking state it holds exactly as it is.
+	 * Stores a different display name and group for a stored layout, leaving
+	 * its docking state unchanged.
 	 *
 	 * @param layoutPersistenceProfile identifies the layout, and carries the
 	 * display name and group to store.
 	 *
-	 * @return {@code true} when a layout was rewritten; {@code false} when
-	 * there was nothing stored under that identifier, in which case nothing is
+	 * @return {@code true} when the layout was rewritten, {@code false} when
+	 * nothing is stored under that identifier, in which case nothing is
 	 * written.
 	 *
 	 * @throws BentoStateException when the codec or storage cannot be selected,
