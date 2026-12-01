@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 
+import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.*;
 import static software.coley.bentofx.persistence.core.impl.PersistenceThreading.OFF_FX_EXECUTOR_THREAD_NAME;
 
@@ -124,10 +125,13 @@ class PersistenceThreadingITG {
 				.describedAs("thread running the first hand-off")
 				.isNotNull()
 				.isSameAs(secondThread.get());
-		assertThat(firstThread.get().getName())
+
+		final Thread thread = requireNonNull(firstThread.get());
+
+		assertThat(thread.getName())
 				.describedAs("worker thread name")
 				.isEqualTo(OFF_FX_EXECUTOR_THREAD_NAME);
-		assertThat(firstThread.get().isDaemon())
+		assertThat(thread.isDaemon())
 				.describedAs("worker thread is a daemon")
 				.isTrue();
 	}
@@ -444,7 +448,10 @@ class PersistenceThreadingITG {
 				.describedAs("exception thrown by callOffFxThread dispatched to the shared executor when the task fails")
 				.isInstanceOf(BentoStateException.class)
 				.hasMessage("Persistence task failed");
-		assertThat(caught.get().getCause())
+
+		final BentoStateException bentoStateException = requireNonNull(caught.get());
+
+		assertThat(bentoStateException.getCause())
 				.describedAs("cause of the exception thrown by callOffFxThread dispatched to the shared executor when the task fails")
 				.isInstanceOf(ExecutionException.class)
 				.hasCause(taskFailure);

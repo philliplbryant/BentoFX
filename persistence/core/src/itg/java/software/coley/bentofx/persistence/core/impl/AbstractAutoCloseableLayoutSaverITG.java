@@ -95,7 +95,7 @@ class AbstractAutoCloseableLayoutSaverITG {
 				.isEqualTo(1);
 	}
 
-	private static DockContainerLeaf buildLeaf(final FxRobot robot, final Bento bento) {
+	private static @Nullable DockContainerLeaf buildLeaf(final FxRobot robot, final Bento bento) {
 		final AtomicReference<@Nullable DockContainerLeaf> leafReference =
 				new AtomicReference<>();
 		robot.interact(() ->
