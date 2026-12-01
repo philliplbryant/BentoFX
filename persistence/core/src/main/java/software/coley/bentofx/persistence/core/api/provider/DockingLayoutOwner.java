@@ -16,6 +16,9 @@ public interface DockingLayoutOwner {
 	/**
 	 * {@return the layout the application builds for itself, without reading
 	 * any stored layout.}
+	 *
+	 * <p>This method should only be called on the JavaFX Application
+	 * Thread.</p>
 	 */
 	DockingLayout getDefaultDockingLayout();
 
