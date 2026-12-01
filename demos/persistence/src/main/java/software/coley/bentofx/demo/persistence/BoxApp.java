@@ -330,10 +330,10 @@ public class BoxApp extends Application implements DockingLayoutOwner {
 								dockableContent.getDockableConsumer()
 										.ifPresent(consumer -> consumer.accept(dockable));
 							} else {
-								logger.warn("Could not add dockable {}.", dockableProperties);
+								logger.warn("The dock container refused the dockable {}.", dockableProperties);
 							}
 						},
-						() -> logger.warn("Could not add dockable {}.", dockableProperties)
+						() -> logger.warn("No content could be found for dockable {}.", dockableProperties)
 				);
 	}
 
