@@ -4,9 +4,9 @@ maven-group = "software.coley.bento-fx"
 # noinspection UnusedVersionCatalogEntry
 bentofx = "0.16.1-SNAPSHOT"
 # noinspection UnusedVersionCatalogEntry
-gradle-wrapper = "9.8.2"
+gradle-wrapper = "9.9.3"
 # noinspection UnusedVersionCatalogEntry
-gradle-checksum = "21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607"
+gradle-checksum = "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
 # noinspection UnusedVersionCatalogEntry
 java-jdk = "21"
 
