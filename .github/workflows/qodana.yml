@@ -49,7 +49,7 @@ jobs:
       # image accepts them. Passing them here puts the gate config where
       # the runner actually reads it.
       - name: Run Qodana
-        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f # v2026.3.1
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         with:
           args: |
             --within-docker,false
